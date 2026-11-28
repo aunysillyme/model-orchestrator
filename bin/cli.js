@@ -11,10 +11,8 @@ import { which } from '../src/detect.js';
 import { AIS, LEVELS, TOOLS, PROVIDERS, aisForLevel, agentCandidates, byId, npmSpec, summaryWithEvidence } from '../src/catalog.js';
 import { planFiles, writeFiles, writePreflightProblems, resolveSelection, resolveTools, resolveApis, dirProblems, readManifest, activationSteps,
    MACHINE_OWNED, RUNTIME, toPosixRel, GENERATOR_VERSION } from '../src/install.js';
-import { uninstallFiles } from '../src/uninstall.js';
 import { assertSnippetPrimary, planSnippetApplication } from '../src/apply-snippets.js';
 import { assignRoles, inferPrimary, roleTable } from '../src/roles.js';
-import { installHealthCheck, signInStatus } from '../src/postinstall.js';
 import { planCompanionApplication } from '../src/apply-companions.js';
 import { readSnapshot, validateSnapshot } from '../src/models.js';
 
@@ -445,6 +443,7 @@ async function main() {
     const dir = resolve(opt('dir') || './ai-orchestrator');
     const project = resolve(opt('project') || '.');
     const dry = flag('dry') || flag('dry-run');
+    const { uninstallFiles } = await import('../src/uninstall.js');
     const actions = uninstallFiles({ dir, project, dry });
     console.log(dry ? 'Uninstall preview (--dry): nothing changed.' : 'Uninstall complete.');
     for (const action of actions) console.log(action);
@@ -654,6 +653,7 @@ async function main() {
   // Check the same path safety writeFiles() will check, before any subprocess.
   const earlyProblems = writePreflightProblems(files, { dir, project });
   if (earlyProblems.length) bad('refusing to write:\n  ' + earlyProblems.join('\n  '));
+  const { installHealthCheck, signInStatus } = await import('../src/postinstall.js');
   const authStatuses = signInStatus(selected);
   // Final remaining steps include the observed sign-in and MCP merge results.
   // Render before writing so README ownership and preservation stay unchanged.

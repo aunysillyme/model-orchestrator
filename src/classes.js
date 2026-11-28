@@ -1,7 +1,7 @@
 // Capability classes: an ordered lane preference plus one shared eligibility block.
 // Installed-lane detection and Claude tier names come from the existing modules.
 import { dirname, join, resolve } from 'node:path';
-import { LANES } from '../bin/cli-run.mjs';
+import { CLI_LANES as LANES } from './catalog.js';
 import { readRegularFile } from './bounded-file.js';
 import { which } from './detect.js';
 import { resolveClassModel, validateSnapshot } from './models.js';

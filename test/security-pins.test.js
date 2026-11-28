@@ -13,7 +13,7 @@ function companionFiles() {
 function assertPinnedPackages(text, label) {
   for (const [pattern, spec] of [
     [/codecalc\[full\](?:==[^\s'"`\]]+)?/g, `codecalc[full]==${toolById.codecalc.pin}`],
-    [/(?<=["'])reliquary-tc(?:@[^"\']+)?(?=["'])/g, `reliquary-tc@${toolById['reliquary-tc'].pin}`],
+    [/(?<=["'])reliquary-tc(?:@[^"']+)?(?=["'])/g, `reliquary-tc@${toolById['reliquary-tc'].pin}`],
     [/@upstash\/context7-mcp(?:@[^\s'"`\]]+)?/g, `@upstash/context7-mcp@${toolById.context7.pin}`]
   ]) {
     for (const match of text.matchAll(pattern)) assert.equal(match[0], spec, label);

@@ -1,8 +1,8 @@
-import { LANES } from '../bin/cli-run.mjs';
+import { LANES, LANE_FLAGS } from '../bin/cli-run.mjs';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
-import { AIS, LEVELS, TOOLS, aisForLevel, agentCandidates, byId } from '../src/catalog.js';
+import { AIS, LEVELS, TOOLS, aisForLevel, agentCandidates, byId, CLI_LANES, EFFORT_LANES } from '../src/catalog.js';
 import { catalogMarkdown, protocolCount, vendorTableMarkdown, fixtureManifest, VENDOR_TABLE_START, VENDOR_TABLE_END } from '../scripts/gen-catalog.js';
 import { PROVIDERS, IMAGES, npmSpec } from '../src/catalog.js';
 
@@ -181,6 +181,12 @@ test('every AI carries every fact', () => {
 test('no AI entry has a role key or duplicate legacy capability fields', () => {
   const retired = ['role', 'laneCategories', 'lane', 'access', 'modelFamily', 'subagentsLoadRules', 'cliRun', 'agentsDir', 'kind'];
   for (const ai of AIS) for (const key of retired) assert.ok(!Object.hasOwn(ai, key), `${ai.id}: legacy ${key}`);
+});
+
+test('CLI_LANES and EFFORT_LANES stay in sync with bin/cli-run.mjs', () => {
+  assert.deepEqual([...CLI_LANES].sort(), [...LANES].sort());
+  const runnerEffort = Object.entries(LANE_FLAGS).filter(([, spec]) => Boolean(spec.effort)).map(([lane]) => lane).sort();
+  assert.deepEqual([...EFFORT_LANES].sort(), runnerEffort);
 });
 
 test('no plan carries a tierModels value', () => {

@@ -668,13 +668,13 @@ function authoritativeBlob(lane, out, err, detail, rc) {
   return `${detail || ''}\n${err || ''}`; // grok: no auth, quota or rejected signal is defined
 }
 
+const CLAUDE_AUTH_RE = new RegExp(
+  "authentication_error|permission_error|invalid api key|not logged in|please run \\/login|failed to " +
+  "authenticate|oauth (?:token|session).*expired|api_error_status=(?:401|403)|api error: (?:401|403)\\b"
+);
 export function sigAuth(lane, blob) {
   const b = blob.toLowerCase();
-  if (lane === 'claude') return new RegExp(
-    "authentication_error|permission_error|invalid api key|not logged in|please run \\/login|failed to " +
-    "authenticate|oauth (?:token|session).*expired|api_error_status=(?:401|403)|api error: (?:401|403)\\b",
-    ""
-  ).test(b);
+  if (lane === 'claude') return CLAUDE_AUTH_RE.test(b);
   if (lane === 'qwen') return b.includes('missing api key');
   if (lane === 'agy') return b.includes('you are not logged into antigravity') || b.includes('not authenticated');
   return false; // codex, grok, hermes: no documented native auth signal
@@ -848,16 +848,17 @@ export function countRefused(lane, out, err, opts) {
 // the input is bounded and every repeat is bounded. Redacted before any match
 // can clip a secret.
 const DENIAL_SCAN_BYTES = 256 * 1024;
+const DENIAL_PATTERNS = [
+  /Permission denied for command\([^)\n]{0,200}\)\. Matches user-configured deny rule\./,
+  /Denied by permission policy:[^\n"]{0,160}/,
+  /Hook denied:[^\n"]{0,160}/,
+  /denied:[^\n"]{0,160}/,
+  /[Rr]ejected:[^\n"]{0,160}/,
+  /error=exec_command failed:[^\n]{0,160}/
+];
 function firstDenialText(out, err) {
   const blob = redact(`${String(out || '').slice(0, DENIAL_SCAN_BYTES)}\n${String(err || '').slice(0, DENIAL_SCAN_BYTES)}`);
-  for (const pat of [
-    /Permission denied for command\([^)\n]{0,200}\)\. Matches user-configured deny rule\./,
-    /Denied by permission policy:[^\n"]{0,160}/,
-    /Hook denied:[^\n"]{0,160}/,
-    /denied:[^\n"]{0,160}/,
-    /[Rr]ejected:[^\n"]{0,160}/,
-    /error=exec_command failed:[^\n]{0,160}/
-  ]) {
+  for (const pat of DENIAL_PATTERNS) {
     const m = pat.exec(blob);
     if (m) return m[0].trim();
   }
@@ -1461,12 +1462,16 @@ export function checkContracts(opts, text, before) {
 // One shell command per line inside "## Verify commands" or "**Verify commands.**".
 // `none` adds nothing. A leading "$ " is the prompt, not part of the command.
 // Fenced blocks and angle-bracket placeholders are not commands.
+const FENCE_RE = /^\s*(`{3,}|~{3,})(.*)$/;
+const END_VERIFY_RE = /^\s*#{1,6}(?:\s|$)|^\s*\*\*[^*\n]+\*\*/;
+const VERIFY_H2_RE = /^##\s+Verify commands\s*$/;
+const VERIFY_BOLD_RE = /^\*\*Verify commands\.\*\*\s*$/;
 export function briefVerifyCommands(text) {
   const commands = [];
   let mode = null;
   let fence = null;
   for (const line of String(text || '').split(/\r?\n/)) {
-    const marker = /^\s*(`{3,}|~{3,})(.*)$/.exec(line);
+    const marker = FENCE_RE.exec(line);
     if (marker) {
       const run = marker[1];
       const suffix = marker[2];
@@ -1475,9 +1480,9 @@ export function briefVerifyCommands(text) {
       continue;
     }
     if (fence !== null) continue;
-    if (mode && (/^\s*#{1,6}(?:\s|$)/.test(line) || /^\s*\*\*[^*\n]+\*\*/.test(line))) break;
-    if (/^##\s+Verify commands\s*$/.test(line)) { mode = 'heading'; continue; }
-    if (/^\*\*Verify commands\.\*\*\s*$/.test(line)) { mode = 'bold'; continue; }
+    if (mode && END_VERIFY_RE.test(line)) break;
+    if (VERIFY_H2_RE.test(line)) { mode = 'heading'; continue; }
+    if (VERIFY_BOLD_RE.test(line)) { mode = 'bold'; continue; }
     if (!mode) continue;
     const trimmed = line.trim();
     if (!trimmed || trimmed.startsWith('<!--') || /^<[^>\n]+>$/.test(trimmed)) continue;
@@ -1731,8 +1736,8 @@ function recordedHops(hops) {
   return hops.map(({ lane: hopLane, reason, exit }) => ({ lane: hopLane, reason, exit }));
 }
 
-function routeRecord(lane, prompt, route, sizing) {
-  const digest = createHash('sha256').update(prompt).digest('hex').slice(0, 12);
+function routeRecord(lane, prompt, route, sizing, preDigest) {
+  const digest = preDigest || createHash('sha256').update(prompt).digest('hex').slice(0, 12);
   return {
     lane, prompt_sha256_12: digest, prompt_chars: prompt.length,
     model_requested: route.model, provider_requested: route.provider, provider_source: route.provider_source,
@@ -1744,11 +1749,11 @@ function routeRecord(lane, prompt, route, sizing) {
 // One attempt on the active lane. Verify runs only after accepted output is on stdout.
 // A quota hop is recorded by the caller when a walk actually starts, so a quota
 // with no fallbacks file keeps the original record.
-async function executeLane(lane, prompt, opts, { here, hops, before }) {
-  const cfg = laneConfig(here);
+async function executeLane(lane, prompt, opts, { here, hops, before, initial }) {
+  const cfg = initial ? initial.cfg : laneConfig(here);
   const route = resolveRoute(lane, opts, cfg === null ? {} : cfg.defaults);
-  const sizing = resolveAutoEffort(lane, route.effort, prompt, opts.audit);
-  const base = routeRecord(lane, prompt, route, sizing);
+  const sizing = initial ? initial.sizing : resolveAutoEffort(lane, route.effort, prompt, opts.audit);
+  const base = routeRecord(lane, prompt, route, sizing, initial && initial.digest);
   const runOpts = { ...opts, model: route.model, effort: sizing.resolved, provider: route.provider };
   if (route.effort === 'auto' && !opts.quiet) console.error(`cli-run: effort auto -> ${sizing.resolved} (${sizing.basis})`);
   const enabled = cfg === null ? null : cfg.enabled;
@@ -1766,7 +1771,7 @@ async function executeLane(lane, prompt, opts, { here, hops, before }) {
     return unavailable({ msg: `${lane} is not enabled in lanes.json`, reason: 'disabled', fix:
        `add "${lane}" to "enabled" in bin/lanes.json, or use an enabled lane` });
   }
-  const binary = which(lane);
+  const binary = initial ? initial.binary : which(lane);
   if (!binary) return unavailable({ msg: `${lane} not found on PATH`, reason: 'unavailable', fix: `install the ${lane} CLI and put it on PATH` });
   if (route.provider && !route.model && !(process.env.HERMES_INFERENCE_MODEL || '').trim()) {
     return { code: usage('--provider <p> needs a model: pass --model, or set "model" beside "provider" in lanes.json "defaults"'), base };
@@ -1935,11 +1940,27 @@ export async function main(argv, { here = dirname(fileURLToPath(import.meta.url)
   if (positional[1] !== undefined && opts.brief) return usage('give a prompt OR --brief, not both');
   let prompt = positional[1];
   if (opts.brief) {
+    let fd;
     try {
-      if (!statSync(opts.brief).isFile()) return usage('--brief must be a file: ' + opts.brief);
-      prompt = readFileSync(opts.brief, 'utf8');
+      fd = openSync(opts.brief, constants.O_RDONLY | (constants.O_NONBLOCK || 0));
+      const st = fstatSync(fd);
+      if (!st.isFile()) return usage('--brief must be a file: ' + opts.brief);
+      const cap = 16 * 1024 * 1024;
+      if (st.size > cap) return usage(`--brief exceeds ${cap} bytes: ` + opts.brief);
+      const buf = Buffer.alloc(Math.min(Math.max(st.size, 4096), cap) + 1);
+      let len = 0;
+      while (len < buf.length) {
+        const n = readSync(fd, buf, len, buf.length - len, null);
+        if (!n) break;
+        len += n;
+      }
+      if (len > cap) return usage(`--brief exceeds ${cap} bytes: ` + opts.brief);
+      prompt = buf.subarray(0, len).toString('utf8');
     } catch (e) {
+      if (e && e.code === 'EISDIR') return usage('--brief must be a file: ' + opts.brief);
       return usage('cannot read --brief ' + opts.brief + ': ' + (e && e.code ? e.code : e));
+    } finally {
+      if (fd !== undefined) try { closeSync(fd); } catch {}
     }
   }
   if (!prompt) return usage('give a prompt or --brief FILE');
@@ -2011,7 +2032,8 @@ export async function main(argv, { here = dirname(fileURLToPath(import.meta.url)
   let outcome;
   while (true) {
     const attemptOpts = switched ? { ...opts, model: null, effort: null, provider: null, audit: false, safeMode: false } : opts;
-    outcome = await executeLane(active, prompt, attemptOpts, { here, hops, before });
+    const initial = switched ? null : { cfg, route, sizing, binary, digest };
+    outcome = await executeLane(active, prompt, attemptOpts, { here, hops, before, initial });
     if (outcome.code !== QUOTA || opts.audit || !fallbackWanted(opts)) {
       if (outcome.rec) log(outcome.rec);
       break;

@@ -1,8 +1,7 @@
 import { existsSync } from 'node:fs';
 import { join, relative, resolve, sep, posix } from 'node:path';
 import { assignRoles, roleTable, inferPrimary } from '../roles.js';
-import { LANE_FLAGS } from '../../bin/cli-run.mjs';
-import { AIS, LEVELS, IMAGES, byId, toolById, npmSpec, summaryWithEvidence } from '../catalog.js';
+import { AIS, LEVELS, IMAGES, byId, toolById, npmSpec, summaryWithEvidence, EFFORT_LANES } from '../catalog.js';
 import { companionRegistrationSteps } from '../apply-companions.js';
 import { table } from './shared.js';
 import { auditLane, stackContext, laneVars, subagentsLoadRules, claudeAgentIds, routeGateSection, decisionRule5, decisionRule5Beginner,
@@ -281,7 +280,7 @@ export function vars(opts) {
   const stack = stackContext(selected, primary, opts.detected);
   const enabled = selected.filter(a => a.facts.cliRun);
   const exampleLane = enabled[0]?.bin || '<lane>';
-  const exampleDefaults = { model: '<model-id>', ...(LANE_FLAGS[exampleLane]?.effort ? { effort: 'high' } : {}) };
+  const exampleDefaults = { model: '<model-id>', ...(EFFORT_LANES.has(exampleLane) ? { effort: 'high' } : {}) };
   const auditExample = enabled.find(a => a.facts.readOnlyMode);
   const fallbackNote = ("When no separate lane qualifies, your main agent carries the job at its stated tier. Independent " +
     "review and local-only work require an eligible lane.");
@@ -368,7 +367,7 @@ export function vars(opts) {
     STACK_SUMMARY: ['## Your stack: who does what', fallbackNote, gaps].filter(Boolean).join('\n')
       + '\n\nFull assignments: [README.md](README.md#your-stack-who-does-what).',
     EXAMPLE_LANE: exampleLane,
-    EXAMPLE_EFFORT_FLAGS: LANE_FLAGS[exampleLane]?.effort ? ' --effort high' : '',
+    EXAMPLE_EFFORT_FLAGS: EFFORT_LANES.has(exampleLane) ? ' --effort high' : '',
     EXAMPLE_AUDIT_LANE: auditExample?.id || '',
     EXAMPLE_AUDIT_BLOCK: auditExample ? ("When reviewing with an available read-only mode, select its audit shape:\n\n```bash\naunx cli-run " +
       `${auditExample.bin}` +

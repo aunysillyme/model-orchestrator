@@ -2,12 +2,10 @@ import { spawn } from 'node:child_process';
 import { lstatSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { basename, dirname, join, parse, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { killTree, main as runnerMain, windowsSpawnPlan } from '../bin/cli-run.mjs';
 import { MANIFEST_BYTE_CAP, readRegularFile } from './bounded-file.js';
 import { byId } from './catalog.js';
 import { ROLE_SPECS } from './roles.js';
 import { routeClass, takeClassFlags } from './classes.js';
-import { modelsMain } from './models.js';
 
 const ROOT = dirname(dirname(fileURLToPath(import.meta.url)));
 const COMMON = join(ROOT, 'templates', 'common');
@@ -119,7 +117,7 @@ function readChecks(path) {
   return config.checks;
 }
 
-function runCheck(command, args, options, cwd, timeoutMs) {
+function runCheck(command, args, options, cwd, timeoutMs, killTree) {
   return new Promise(resolveCheck => {
     let child, timer, settled = false, timedOut = false, interrupted;
     const stop = () => {
@@ -155,6 +153,7 @@ export async function runChecks(file) {
   const path = resolve(file);
   // Validate the whole file before the first command can mutate anything.
   const checks = readChecks(path);
+  const { killTree, windowsSpawnPlan } = await import('../bin/cli-run.mjs');
   let failed = false;
   for (const check of checks) {
     if (check.manual === true) {
@@ -179,7 +178,7 @@ export async function runChecks(file) {
       }
       ({ command, args, options = {} } = plan);
     }
-    const result = await runCheck(command, args, options, cwd, check.timeoutMs || 30000);
+    const result = await runCheck(command, args, options, cwd, check.timeoutMs || 30000, killTree);
     const pass = !result.error && result.status === 0;
     failed ||= !pass;
     console.log((`${pass ? 'PASS' : 'FAIL'}` +
@@ -237,31 +236,31 @@ function stackSuggestion(assignment) {
 }
 
 // Ordered by the action requested. These are suggestions, so the project rules remain authoritative.
+/** @type {Array<[RegExp, string, string, string, string, string]>} */
+const ROUTES = [
+  [/\b(verify|reproduce|validate|confirm|check)\b.*\b(findings?|reports?|bugs?)\b/, 'finding-verifier', 'working model', 'high',
+     'Reproduce each claim against the named evidence.', 'verify'],
+  [new RegExp(
+    "\\b(definition[- ]of[- ]done|acceptance " +
+    "checks?|completion|finished|done)\\b.*\\b(check|verify|met|audit)\\b|\\b(check|verify)\\b.*\\b(done|comple" +
+    "te|completion|acceptance)\\b"
+  ), 'done-verifier', 'cheap model', 'low', 'Probe the stated definition of done.', 'verify'],
+  [/\b(review|audit)\b/, 'code-reviewer', 'working model', 'high', 'Review the change and reproduce potential defects.', 'review'],
+  [/\b(latest|current|live|news|search|browse|research|look up)\b/, 'live-researcher', 'working model', 'medium',
+     'Fetch current evidence before drawing a conclusion.', 'research'],
+  [/\b(read(?:ing)?|summari[sz]e|digest|scan)\b.*\b(files|notes|documents|codebase|repo|folder)\b/, 'reader', 'cheap model', 'low',
+     'Read the requested files and return cited facts.', 'read'],
+  [/\b(design|architect(?:ure)?|ambiguous|tradeoffs?|plan|strategy|unknown cause|find why|debug|diagnose|investigate)\b/, 'deep-planner',
+     'planning model', 'xhigh', 'Resolve the design and interfaces before building; use equivalent effort where xhigh is unavailable.', 'plan'],
+  [/\b(rename|format|sort|classify|tag|bulk|mechanical|replace|lint)\b/, 'bulk-worker', 'cheap model', 'low',
+     'Apply a repeatable mechanical change.', 'bulk'],
+  [/\b(build(?:ing)?|implement|code|fix|create|write|add|refactor)\b/, 'builder', 'working model', 'high',
+     'Build within a task brief and run its acceptance checks.', 'build']
+];
+
 export function suggestRoute(task) {
   const text = task.toLowerCase();
-  /** @type {Array<[RegExp, string, string, string, string, string]>} */
-  const routes = [
-    [/\b(verify|reproduce|validate|confirm|check)\b.*\b(findings?|reports?|bugs?)\b/, 'finding-verifier', 'working model', 'high',
-       'Reproduce each claim against the named evidence.', 'verify'],
-    [new RegExp(
-      "\\b(definition[- ]of[- ]done|acceptance " +
-      "checks?|completion|finished|done)\\b.*\\b(check|verify|met|audit)\\b|\\b(check|verify)\\b.*\\b(done|comple" +
-      "te|completion|acceptance)\\b",
-      ""
-    ), 'done-verifier', 'cheap model', 'low', 'Probe the stated definition of done.', 'verify'],
-    [/\b(review|audit)\b/, 'code-reviewer', 'working model', 'high', 'Review the change and reproduce potential defects.', 'review'],
-    [/\b(latest|current|live|news|search|browse|research|look up)\b/, 'live-researcher', 'working model', 'medium',
-       'Fetch current evidence before drawing a conclusion.', 'research'],
-    [/\b(read(?:ing)?|summari[sz]e|digest|scan)\b.*\b(files|notes|documents|codebase|repo|folder)\b/, 'reader', 'cheap model', 'low',
-       'Read the requested files and return cited facts.', 'read'],
-    [/\b(design|architect(?:ure)?|ambiguous|tradeoffs?|plan|strategy|unknown cause|find why|debug|diagnose|investigate)\b/, 'deep-planner',
-       'planning model', 'xhigh', 'Resolve the design and interfaces before building; use equivalent effort where xhigh is unavailable.', 'plan'],
-    [/\b(rename|format|sort|classify|tag|bulk|mechanical|replace|lint)\b/, 'bulk-worker', 'cheap model', 'low',
-       'Apply a repeatable mechanical change.', 'bulk'],
-    [/\b(build(?:ing)?|implement|code|fix|create|write|add|refactor)\b/, 'builder', 'working model', 'high',
-       'Build within a task brief and run its acceptance checks.', 'build']
-  ];
-  for (const [pattern, agent, tier, effort, reason, role] of routes) {
+  for (const [pattern, agent, tier, effort, reason, role] of ROUTES) {
     if (pattern.test(text)) return raiseForRisk(text, { agent, tier, effort, reason, role });
   }
   // An unmatched risky change ("drop table users") still gets the guarded build route;
@@ -297,9 +296,13 @@ function raiseForRisk(text, route) {
 export async function main(args) {
   if (args.length === 1 && ['--help', '-h'].includes(args[0])) { console.log(HELP); return 0; }
   const [command, ...rest] = args;
-  if (command === 'models') return modelsMain(rest);
+  if (command === 'models') {
+    const { modelsMain } = await import('./models.js');
+    return modelsMain(rest);
+  }
   if (command === 'install') return runNode(join(ROOT, 'bin', 'cli.js'), rest);
   if (command === 'cli-run') {
+    const { main: runnerMain } = await import('../bin/cli-run.mjs');
     const parsed = runnerArgs(rest);
     const here = join(parsed.dir || join(process.cwd(), 'ai-orchestrator'), 'bin');
     if (parsed.rest.includes('--doctor')) {
