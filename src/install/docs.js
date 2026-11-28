@@ -1,7 +1,8 @@
 import { existsSync } from 'node:fs';
 import { join, relative, resolve, sep, posix } from 'node:path';
 import { assignRoles, roleTable, inferPrimary } from '../roles.js';
-import { AIS, LEVELS, IMAGES, byId, toolById, npmSpec, summaryWithEvidence, EFFORT_LANES } from '../catalog.js';
+import { AIS, LEVELS, IMAGES, byId, toolById, npmSpec, summaryWithEvidence } from '../catalog.js';
+import { EFFORT_LANES } from '../models.js';
 import { companionRegistrationSteps } from '../apply-companions.js';
 import { table } from './shared.js';
 import { auditLane, stackContext, laneVars, subagentsLoadRules, claudeAgentIds, routeGateSection, decisionRule5, decisionRule5Beginner,

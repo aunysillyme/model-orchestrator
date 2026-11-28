@@ -2,7 +2,8 @@ import { LANES, LANE_FLAGS } from '../bin/cli-run.mjs';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
-import { AIS, LEVELS, TOOLS, aisForLevel, agentCandidates, byId, CLI_LANES, EFFORT_LANES } from '../src/catalog.js';
+import { AIS, LEVELS, TOOLS, aisForLevel, agentCandidates, byId } from '../src/catalog.js';
+import { CLI_LANES, EFFORT_LANES } from '../src/models.js';
 import { catalogMarkdown, protocolCount, vendorTableMarkdown, fixtureManifest, VENDOR_TABLE_START, VENDOR_TABLE_END } from '../scripts/gen-catalog.js';
 import { PROVIDERS, IMAGES, npmSpec } from '../src/catalog.js';
 

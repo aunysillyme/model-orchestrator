@@ -509,8 +509,6 @@ export const IMAGES = {
 };
 
 export const byId = Object.fromEntries(AIS.map((a) => [a.id, a]));
-export const CLI_LANES = AIS.filter((a) => a.facts.cliRun).map((a) => a.bin);
-export const EFFORT_LANES = new Set(['claude', 'grok', 'codex', 'agy', 'hermes']);
 
 // The ONE place an npm install spec is built. The printed
 // fallback command, the install table and the box script all call this, so
