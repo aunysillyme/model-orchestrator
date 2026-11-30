@@ -10,69 +10,69 @@
       "id": "install-dry-ms",
       "label": "Dry install wall time",
       "kind": "reproducible",
-      "value": 85.657823,
+      "value": 84.143898,
       "unit": "ms median",
-      "measuredAt": "2026-11-23",
+      "measuredAt": "2026-11-30",
       "method": "Spawn a fresh Node installer process per sample; level 2, Claude Code + Codex, no companions, --dry. Includes Node startup and planning; writes no install files. Isolated home and PATH, no real vendors.",
       "sampleSize": 7,
       "script": "proof/scripts/install-time.js",
-      "expiresAt": "2026-12-07",
+      "expiresAt": "2026-12-14",
       "samples": [
-        110.725712,
-        88.916192,
-        87.976087,
-        80.573196,
-        84.457242,
-        84.552615,
-        85.657823
+        86.401026,
+        85.841868,
+        81.976268,
+        83.256548,
+        84.143898,
+        94.576968,
+        84.032485
       ]
     },
     {
       "id": "runner-overhead-ms",
       "label": "Lane runner overhead",
       "kind": "reproducible",
-      "value": 64.565963,
+      "value": 65.18293,
       "unit": "ms median difference",
-      "measuredAt": "2026-11-23",
+      "measuredAt": "2026-11-30",
       "method": "Paired fresh processes: direct Node stub versus cli-run hermes with the same stub. Alternates pair order. Includes wrapper startup, validation and local log writes; excludes vendor/network/model time.",
       "sampleSize": 7,
       "script": "proof/scripts/runner-overhead.js",
-      "expiresAt": "2026-12-07",
+      "expiresAt": "2026-12-14",
       "pairs": [
         {
-          "directMs": 27.181874,
-          "wrappedMs": 96.659229,
-          "overheadMs": 69.47735499999999
+          "directMs": 29.768283,
+          "wrappedMs": 97.368678,
+          "overheadMs": 67.600395
         },
         {
-          "directMs": 27.7368,
-          "wrappedMs": 88.848594,
-          "overheadMs": 61.111794
+          "directMs": 31.364068,
+          "wrappedMs": 97.414885,
+          "overheadMs": 66.050817
         },
         {
-          "directMs": 27.053604,
-          "wrappedMs": 89.044443,
-          "overheadMs": 61.990839
+          "directMs": 27.473921,
+          "wrappedMs": 92.656851,
+          "overheadMs": 65.18293
         },
         {
-          "directMs": 26.273828,
-          "wrappedMs": 91.173252,
-          "overheadMs": 64.89942400000001
+          "directMs": 29.476634,
+          "wrappedMs": 98.845147,
+          "overheadMs": 69.368513
         },
         {
-          "directMs": 24.574584,
-          "wrappedMs": 89.140547,
-          "overheadMs": 64.565963
+          "directMs": 28.552188,
+          "wrappedMs": 91.293865,
+          "overheadMs": 62.741676999999996
         },
         {
-          "directMs": 26.017478,
-          "wrappedMs": 87.242993,
-          "overheadMs": 61.225515
+          "directMs": 27.340309,
+          "wrappedMs": 92.110857,
+          "overheadMs": 64.77054799999999
         },
         {
-          "directMs": 26.307897,
-          "wrappedMs": 91.194345,
-          "overheadMs": 64.886448
+          "directMs": 30.540886,
+          "wrappedMs": 93.569099,
+          "overheadMs": 63.028212999999994
         }
       ]
     },
@@ -82,11 +82,11 @@
       "kind": "reproducible",
       "value": 10,
       "unit": "fixtures rejected",
-      "measuredAt": "2026-11-23",
+      "measuredAt": "2026-11-30",
       "method": "Run cli-run against an exit-0 stub for every supported lane, once with empty stdout and once with an empty native final result. Count exit 10/11 only. A successful Hermes response is the positive control. Synthetic fixtures measure these shapes only.",
       "sampleSize": 10,
       "script": "proof/scripts/missing-results.js",
-      "expiresAt": "2026-12-07",
+      "expiresAt": "2026-12-14",
       "outcomes": [
         {
           "lane": "grok",
@@ -146,11 +146,11 @@
       "kind": "reproducible",
       "value": 4,
       "unit": "fixtures rejected",
-      "measuredAt": "2026-11-23",
+      "measuredAt": "2026-11-30",
       "method": "Run aunx checks run against nonzero, manual, missing-program and timeout fixtures. Each must exit 1; a passing command must exit 0. This is a local command gate, activated by the user in their release sequence.",
       "sampleSize": 4,
       "script": "proof/scripts/check-gate.js",
-      "expiresAt": "2026-12-07",
+      "expiresAt": "2026-12-14",
       "outcomes": [
         {
           "fixture": "nonzero",
