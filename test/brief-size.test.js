@@ -72,6 +72,17 @@ test('cli-run refuses an oversized --brief before spawning and does not blame a 
   assert.equal(record.prompt_chars, 200 * 1024);
 });
 
+test('cli-run refuses a directory --brief with a usage error', t => {
+  const dir = temp(t);
+  const bin = join(dir, 'stubs');
+  const marker = join(dir, 'lane-ran');
+  writeLane(bin, 'grok', marker);
+  const result = spawnSync(process.execPath, [RUNNER, 'grok', '--brief', dir], { env: envFor(dir, bin), encoding: 'utf8', timeout: 10000 });
+  assert.equal(result.status, 2, result.stderr);
+  assert.match(result.stderr, /--brief must be a file/);
+  assert.equal(existsSync(marker), false);
+});
+
 test('cli-run still runs a brief under the cap (#71)', t => {
   const dir = temp(t);
   const bin = join(dir, 'stubs');

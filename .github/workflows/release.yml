@@ -72,7 +72,7 @@ jobs:
           registry-url: https://registry.npmjs.org
       - name: npm 12.1.0 (reviewed trusted publishing version; needs Node 24.15.0+)
         run: |
-          npm install -g npm@12.1.0
+          npm install -g npm@12.1.0 --ignore-scripts --no-audit --no-fund
           npm --version
       - name: Publish the verified tarball
         run: |

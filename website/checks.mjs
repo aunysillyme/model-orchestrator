@@ -145,7 +145,7 @@ test('all routes have restrictive security headers and exact hashes for every bu
     const [name, ...sources] = value.split(' ');
     return [name, sources];
   }));
-  assert.ok(directives.get('connect-src').includes('https://fonts.googleapis.com'));
+  assert.ok(directives.get('connect-src').some(source => source === 'https://fonts.googleapis.com'));
   for (const document of html) {
     for (const {name, attrs} of inventory(document).tags) {
       const resources = [];
@@ -278,10 +278,11 @@ test('Markdown removes scripts, event handlers and unsafe protocols', () => {
 });
 test('Markdown source-relative paths resolve locally and unknown files resolve to GitHub', () => {
   const output = renderMarkdown('[Install](install.md#setup) [Runner](../bin/README.md) [Source](../src/index.js) [Dir](../test/fixtures/)', 'docs/README.md');
-  assert.ok(output.includes('https://github.com/aunysillyme/model-orchestrator/tree/main/test/fixtures/'));
-  assert.ok(output.includes('href="/docs/install/#setup"'));
-  assert.ok(output.includes('href="/docs/commands/"'));
-  assert.ok(output.includes('https://github.com/aunysillyme/model-orchestrator/blob/main/src/index.js'));
+  const hrefs = new Set(inventory(output).links.map(link => link.href));
+  assert.ok(hrefs.has('https://github.com/aunysillyme/model-orchestrator/tree/main/test/fixtures/'));
+  assert.ok(hrefs.has('/docs/install/#setup'));
+  assert.ok(hrefs.has('/docs/commands/'));
+  assert.ok(hrefs.has('https://github.com/aunysillyme/model-orchestrator/blob/main/src/index.js'));
   assert.ok(output.includes('rel="noopener noreferrer"'));
 });
 test('release parsing excludes Unreleased and keeps each version paired with its own notes', () => {

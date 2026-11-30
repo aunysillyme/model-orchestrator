@@ -23,7 +23,10 @@
     "llms.txt",
     "AGENTS.md",
     "proof",
-    "!src/node-compat.d.ts"
+    "!src/node-compat.d.ts",
+    "!docs/demo.gif",
+    "!docs/catalog-advisory-exceptions.json",
+    "!proof/gate-demo.gif"
   ],
   "scripts": {
     "start": "node bin/cli.js",
@@ -99,7 +102,21 @@
     "aunx",
     "fallback",
     "rate-limit",
-    "quota"
+    "quota",
+    "hermes-agent",
+    "hermes",
+    "ai-gateway",
+    "llm-gateway",
+    "openrouter",
+    "cursor",
+    "context7",
+    "agents-md",
+    "claude-md",
+    "gemini-md",
+    "claude-code-plugin",
+    "claude-code-subagents",
+    "task-delegation",
+    "acceptance-checks"
   ],
   "author": "aunysillyme (https://github.com/aunysillyme)",
   "license": "MIT",

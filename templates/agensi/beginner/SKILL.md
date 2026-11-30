@@ -1,6 +1,6 @@
 ---
 name: model-router-beginner
-description: "Model routing inside one agent: choose which model for which task, match reasoning effort to complexity, and control token cost. Use with Claude Code, Codex, Cursor or Gemini CLI for planning, builds, reading, review and verified completion. Includes task briefs and protocols; no installer required."
+description: "Model routing inside one agent: choose which model for which task, match reasoning effort to complexity, and control token cost. Use with Claude Code, Codex, Cursor or Gemini (via Antigravity CLI) for planning, builds, reading, review and verified completion. Includes task briefs and protocols; no installer required."
 ---
 
 # Model router: beginner

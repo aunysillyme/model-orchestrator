@@ -1,6 +1,6 @@
 ---
 name: model-router-intermediate
-description: "Model routing across AI CLIs: choose which model for which task, delegate scoped work and control token cost with verified results. Use with Claude Code, Codex, Cursor or Gemini CLI as coordinator and supported worker CLIs. Includes routing rules, task briefs, protocols and a bundled Node lane runner."
+description: "Model routing across AI CLIs: choose which model for which task, delegate scoped work and control token cost with verified results. Use with Claude Code, Codex, Cursor or Gemini (via Antigravity CLI) as coordinator and supported worker CLIs. Includes routing rules, task briefs, protocols and a bundled Node lane runner."
 ---
 
 # Model router: intermediate

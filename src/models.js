@@ -3,8 +3,10 @@ import { lstatSync, mkdtempSync, realpathSync, rmSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { tmpdir } from 'node:os';
 import { readRegularFile } from './bounded-file.js';
-import { MODEL_POLICY } from './catalog.js';
-import { killTree } from '../bin/cli-run.mjs';
+import { AIS, MODEL_POLICY } from './catalog.js';
+
+export const CLI_LANES = AIS.filter((a) => a.facts.cliRun).map((a) => a.bin);
+export const EFFORT_LANES = new Set(['claude', 'grok', 'codex', 'agy', 'hermes']);
 
 export const MODEL_DOCS = 'https://platform.claude.com/docs/en/models/overview.md';
 const CAP = 256 * 1024;
@@ -196,6 +198,7 @@ export function resolveClassModel(model, snapshot = null) {
 
 // Isolated, no-tool paid canaries are opt-in. No fallback to broader permissions.
 export async function probeAlias(family) {
+  const { killTree } = await import('../bin/cli-run.mjs');
   const directory = mkdtempSync(join(tmpdir(), 'orch-model-probe-'));
   try {
     return await new Promise(done => {

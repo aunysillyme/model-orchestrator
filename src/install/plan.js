@@ -2,19 +2,18 @@ import { readFileSync, existsSync, readdirSync, statSync } from 'node:fs';
 import { join, relative, resolve, sep } from 'node:path';
 import { render } from '../render.js';
 import { assignRoles, manifestRoles } from '../roles.js';
-import { LANE_FLAGS } from '../../bin/cli-run.mjs';
 import { MODEL_POLICY } from '../catalog.js';
-import { validateSnapshot } from '../models.js';
+import { EFFORT_LANES, validateSnapshot } from '../models.js';
 import { GENERATOR_VERSION, sha256, TEMPLATES, CLI_RUN_SRC } from './shared.js';
 import { stackContext } from './routing.js';
 import { vars } from './docs.js';
 
-export function walk(dir, base = dir) {
-  const out = [];
+export function walk(dir, base = dir, out = []) {
   if (!existsSync(dir)) return out;
-  for (const name of readdirSync(dir)) {
-    const p = join(dir, name);
-    if (statSync(p).isDirectory()) out.push(...walk(p, base));
+  for (const entry of readdirSync(dir, { withFileTypes: true })) {
+    const p = join(dir, entry.name);
+    const isDir = entry.isDirectory() || (entry.isSymbolicLink() && statSync(p).isDirectory());
+    if (isDir) walk(p, base, out);
     else out.push({ abs: p, rel: relative(base, p) });
   }
   return out;
@@ -113,8 +112,8 @@ export function planFiles(opts) {
           defaults: Object.fromEntries((opts.effortAuto || []).map((id) => [selected.find(a => a.id === id)?.bin || id, { effort: 'auto' }])),
           note: 'Lanes cli-run may call. Edit to enable or disable a lane. A lane not listed here exits 13 (unavailable).',
           defaultsNote: 'Pin what a lane runs with, so the route in your docs is the route that runs: "defaults": {"' + (selected.find(a =>
-             a.facts.cliRun)?.bin || '<lane>') + '": ' + JSON.stringify({ model: '<model-id>', ...(LANE_FLAGS[selected.find(a =>
-                a.facts.cliRun)?.bin]?.effort ? { effort: 'high' } : {
+             a.facts.cliRun)?.bin || '<lane>') + '": ' + JSON.stringify({ model: '<model-id>', ...(EFFORT_LANES.has(selected.find(a =>
+                a.facts.cliRun)?.bin) ? { effort: 'high' } : {
                   }) }) + ("}. Left empty, a lane inherits its own config file, which cli-run cannot see and does not guess. " +
             "`--model` and `--effort` override this per call, and `--doctor` prints what each lane is pinned to. " +
             "Every enabled lane takes a model; the runner reports which lanes support an effort flag. Hermes also " +

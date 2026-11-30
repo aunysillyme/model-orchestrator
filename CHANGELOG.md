@@ -4,6 +4,19 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
+### Changed
+
+- Load `cli-run.mjs`, `models.js`, `postinstall.js` and `uninstall.js` on demand across `aunx` and the installer, hoist route regexes, walk template directories with file-type entries, reuse validated first-attempt lane state in `cli-run`, and exclude non-runtime GIFs and CI advisory policy files from the published npm tarball.
+- Sync the shared project set with `stack`, expand npm discovery keywords for supported tools and workflows, clarify `Gemini (via Antigravity CLI)` naming across documentation, website metadata and Agensi skill packs, and make README common-question answers standalone.
+
+### Fixed
+
+- Correct the `/docs/companions/` website meta description to name `codecalc`, `reliquary-tc` and `Context7`, and replace the retired `#11` roadmap link in `MAINTAINERS.md` with current fixture and systemd check references.
+
+### Security
+
+- Replace substring URL checks in `website/checks.mjs` with exact origin and parsed link-target comparisons, scope `contents: write` in `proof.yml` to the `measure` job, add `--ignore-scripts` to workflow tarball and npm CLI installs, link GitHub private vulnerability reporting directly in `SECURITY.md`, and read `--brief` files through a bounded nonblocking descriptor check.
+
 ## [1.1.5] - 2026-11-20
 
 ### Security

@@ -11,11 +11,11 @@ import {renderProjectsPopup} from '../scripts/lib/projects-popup-render.mjs';
 export const routeMeta = new Map([
   ['/', {
     title: 'Model Orchestrator: AI Coding Agent Router (Claude & Codex)',
-    description: 'Open-source model router for Claude Code, Codex and Gemini CLI: routing rules, 8 subagents, hooks and an aunx CLI runner. Install via npx (MIT).',
+    description: 'Open-source model router for Claude Code, Codex and Gemini (via Antigravity CLI): routing rules, 8 subagents, hooks and an aunx CLI runner (MIT).',
   }],
   ['/docs/overview/', {
     title: 'Overview & Architecture | Model Orchestrator',
-    description: 'How model-orchestrator routes planning, coding, review and bulk tasks across Claude Code, Codex, Gemini CLI and local models with verifiable checks.',
+    description: 'How model-orchestrator routes planning, coding, review and bulk tasks across Claude Code, Codex, Gemini (via Antigravity CLI) and local models.',
   }],
   ['/docs/guides/', {
     title: 'Documentation & Setup Guides | Model Orchestrator',
@@ -47,7 +47,7 @@ export const routeMeta = new Map([
   }],
   ['/docs/companions/', {
     title: 'Companion Tools & Integrations | Model Orchestrator',
-    description: 'Optional open-source tools that pair with model-orchestrator: agent-personalizer, decompose, lean-browser-use, lean-computer-use and skill packs.',
+    description: 'Optional open-source MCP companions that pair with model-orchestrator: codecalc for math and logic, reliquary-tc for notes and Context7 for docs.',
   }],
   ['/docs/catalog/', {
     title: 'Supported AI CLIs & Model Catalog | Model Orchestrator',
