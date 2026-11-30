@@ -4,6 +4,10 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
+### Security
+
+- Move the level 3 image pins to the newest stable vendor releases, LiteLLM v1.111.1 and Ollama 0.40.19, and re-date the image advisory exceptions from the new scan.
+
 ## [1.1.6] - 2026-11-29
 
 ### Changed
