@@ -40,6 +40,7 @@ When using the Claude Code plugin, follow [plugin/README.md](plugin/README.md). 
 - **Secrets:** use environment-variable names only. Never add a credential value to code, examples or tests.
 - **Proof:** measure through `proof/scripts/`, store results in `proof/results.json` and regenerate the proof page. An expired entry warns and is re-measured; it never blocks tests or releases.
 - **Verify:** before proposing a change, run `npm test` and report tests, pass, fail, skipped and exit code. The suite prints current counts. Use `npm pack --dry-run` to inspect publication contents.
+- **Commits:** commit messages and PR text describe the change only. No internal tracker ids.
 - **Style:** use short condition-to-action instructions and no em dashes. `test/prose.test.js` checks public vocabulary and examples.
 
 Each rule is the fix for a failure that reached an audit or CI. `CHANGELOG.md` names the issue behind each.
