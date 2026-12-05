@@ -4,9 +4,15 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
+## [1.1.7] - 2026-12-05
+
 ### Security
 
 - Move the level 3 image pins to the newest stable vendor releases, LiteLLM v1.112.2 and Ollama 0.40.21, and re-date the image advisory exceptions from the new scan.
+
+### Changed
+
+- `AGENTS.md` asks contributors' agents to keep commit messages and PR text to the change itself.
 
 ## [1.1.6] - 2026-11-29
 
@@ -787,7 +793,8 @@ First release.
 - Tests: a case per fix, judges proven to go red, mutation checks; `npm test` prints the current count.
 - Adversarial audit: two Codex rounds plus a two-engine review (Codex, Antigravity); findings and fixes in `docs/audit-brief.md`. After the review: subagents go to the project root (`--project`), snippet paths computed from `--dir`, lane sections rendered from the selection, a primary agent required, level 3 asks for API keys separately from CLIs, images and CLI installs pinned, an activation summary at the end of every install.
 
-[Unreleased]: https://github.com/aunysillyme/model-orchestrator/compare/v1.1.6...HEAD
+[Unreleased]: https://github.com/aunysillyme/model-orchestrator/compare/v1.1.7...HEAD
+[1.1.7]: https://github.com/aunysillyme/model-orchestrator/compare/v1.1.6...v1.1.7
 [1.1.6]: https://github.com/aunysillyme/model-orchestrator/compare/v1.1.5...v1.1.6
 [1.1.5]: https://github.com/aunysillyme/model-orchestrator/compare/v1.1.4...v1.1.5
 [1.1.4]: https://github.com/aunysillyme/model-orchestrator/compare/v1.1.3...v1.1.4
