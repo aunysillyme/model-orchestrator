@@ -8,10 +8,10 @@ Each row below lists its measurement and expiry date; an expired date signals re
 
 | Measurement | Result | Sample size | Measured | Expires | Reproduce |
 |---|---|---|---|---|---|
-| Dry install wall time | 84.14 ms median | 7 | 2026-11-30 | 2026-12-14 | [script](../proof/scripts/install-time.js) |
-| Lane runner overhead | 65.18 ms median difference | 7 | 2026-11-30 | 2026-12-14 | [script](../proof/scripts/runner-overhead.js) |
-| Empty results flagged | 10 fixtures rejected | 10 | 2026-11-30 | 2026-12-14 | [script](../proof/scripts/missing-results.js) |
-| Acceptance failures blocked | 4 fixtures rejected | 4 | 2026-11-30 | 2026-12-14 | [script](../proof/scripts/check-gate.js) |
+| Dry install wall time | 86.66 ms median | 7 | 2026-12-07 | 2026-12-21 | [script](../proof/scripts/install-time.js) |
+| Lane runner overhead | 65.72 ms median difference | 7 | 2026-12-07 | 2026-12-21 | [script](../proof/scripts/runner-overhead.js) |
+| Empty results flagged | 10 fixtures rejected | 10 | 2026-12-07 | 2026-12-21 | [script](../proof/scripts/missing-results.js) |
+| Acceptance failures blocked | 4 fixtures rejected | 4 | 2026-12-07 | 2026-12-21 | [script](../proof/scripts/check-gate.js) |
 | Routing A/B whole-run list-price cost | -62.80 % list-price USD change | 6 | 2026-11-17 | 2026-12-17 | [script](../proof/scripts/routing-ab.js) |
 
 ## Run the proof scripts
@@ -43,7 +43,7 @@ The [recording script](scripts/record-gate.js) captures real command output into
 
 Spawn a fresh Node installer process per sample; level 2, Claude Code + Codex, no companions, --dry. Includes Node startup and planning; writes no install files. Isolated home and PATH, no real vendors.
 
-Kind: reproducible local measurement. Sample size: 7. Measured: 2026-11-30. Expires: 2026-12-14.
+Kind: reproducible local measurement. Sample size: 7. Measured: 2026-12-07. Expires: 2026-12-21.
 
 Source: [proof/scripts/install-time.js](../proof/scripts/install-time.js).
 
@@ -51,7 +51,7 @@ Source: [proof/scripts/install-time.js](../proof/scripts/install-time.js).
 
 Paired fresh processes: direct Node stub versus cli-run hermes with the same stub. Alternates pair order. Includes wrapper startup, validation and local log writes; excludes vendor/network/model time.
 
-Kind: reproducible local measurement. Sample size: 7. Measured: 2026-11-30. Expires: 2026-12-14.
+Kind: reproducible local measurement. Sample size: 7. Measured: 2026-12-07. Expires: 2026-12-21.
 
 Source: [proof/scripts/runner-overhead.js](../proof/scripts/runner-overhead.js).
 
@@ -59,7 +59,7 @@ Source: [proof/scripts/runner-overhead.js](../proof/scripts/runner-overhead.js).
 
 Run cli-run against an exit-0 stub for every supported lane, once with empty stdout and once with an empty native final result. Count exit 10/11 only. A successful Hermes response is the positive control. Synthetic fixtures measure these shapes only.
 
-Kind: reproducible local measurement. Sample size: 10. Measured: 2026-11-30. Expires: 2026-12-14.
+Kind: reproducible local measurement. Sample size: 10. Measured: 2026-12-07. Expires: 2026-12-21.
 
 Source: [proof/scripts/missing-results.js](../proof/scripts/missing-results.js).
 
@@ -67,7 +67,7 @@ Source: [proof/scripts/missing-results.js](../proof/scripts/missing-results.js).
 
 Run aunx checks run against nonzero, manual, missing-program and timeout fixtures. Each must exit 1; a passing command must exit 0. This is a local command gate, activated by the user in their release sequence.
 
-Kind: reproducible local measurement. Sample size: 4. Measured: 2026-11-30. Expires: 2026-12-14.
+Kind: reproducible local measurement. Sample size: 4. Measured: 2026-12-07. Expires: 2026-12-21.
 
 Source: [proof/scripts/check-gate.js](../proof/scripts/check-gate.js).
 
