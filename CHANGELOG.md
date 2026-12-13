@@ -4,6 +4,10 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
+### Security
+
+- Update the Level 3 linux/amd64 image pins to LiteLLM v1.113.4 and Ollama 0.40.22 (#111).
+
 ## [1.1.7] - 2026-12-05
 
 ### Security
