@@ -122,7 +122,7 @@
   "license": "MIT",
   "funding": "https://github.com/sponsors/aunysillyme",
   "devDependencies": {
-    "@biomejs/biome": "2.6.9",
+    "@biomejs/biome": "2.6.10",
     "typescript": "7.0.2"
   }
 }
