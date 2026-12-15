@@ -162,7 +162,8 @@ test('main-agent verification distinguishes findings from completion when both a
   const selected = [primary];
   const agents = { verify: 'finding-verifier', done: 'done-verifier' };
   const assignment = assignRoles({ selected, primary });
-  assert.match(roleTable(assignment, { selected, primary, agents }), /`finding-verifier` for findings, `done-verifier` for completion/);
+  assert.match(roleTable(assignment, { selected, primary, agents }),
+    /`finding-verifier` for findings \(working model tier\), `done-verifier` for completion \(cheap model tier\)/);
   assert.doesNotMatch(roleTable(assignment, { selected, primary, agents: { verify: agents.verify } }), /done-verifier/);
 });
 
