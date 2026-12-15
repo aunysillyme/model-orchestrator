@@ -1,6 +1,6 @@
 import { existsSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
-import { ROLE_SPECS, assignRoles, roleRoute, inferPrimary } from '../roles.js';
+import { ROLE_SPECS, assignRoles, roleHow, roleRoute, inferPrimary } from '../roles.js';
 import { byId } from '../catalog.js';
 import { TEMPLATES, table } from './shared.js';
 
@@ -14,8 +14,8 @@ export function auditLane(selected, primary = selected[0]) {
 
 export function stackContext(selected, primary, detected = new Set()) {
   const installed = new Set(agentIds(primary));
-  const names = { plan: 'deep-planner', build: 'builder', review: 'code-reviewer', verify: 'finding-verifier', research: 'live-researcher', bulk:
-     'bulk-worker', read: 'reader' };
+  const names = { plan: 'deep-planner', build: 'builder', review: 'code-reviewer', verify: 'finding-verifier', done: 'done-verifier',
+    research: 'live-researcher', bulk: 'bulk-worker', read: 'reader' };
   const agents = Object.fromEntries(Object.entries(names).filter(([, name]) => installed.has(name)));
   return { selected, primary, detected, agents };
 }
@@ -28,6 +28,7 @@ export function rolePick(id, assignment, ctx) {
   if (entry.via === 'local') return `${ai.name} on your machine`;
   if (entry.via === 'main-agent') {
     if (ai.facts.kind === 'chat') return `paste the work into your main agent, ${entry.tier} tier`;
+    if (id === 'verify' && entry.agent && ctx.agents.done) return roleHow(entry, ctx);
     return `${entry.agent ? '`' + entry.agent + '` on ' : ''}your main agent, ${entry.tier} tier`;
   }
   return `${ai.name}, ${entry.tier} tier`;

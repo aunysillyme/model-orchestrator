@@ -1,9 +1,10 @@
 // Capability classes: an ordered lane preference plus one shared eligibility block.
 // Installed-lane detection and Claude tier names come from the existing modules.
 import { dirname, join, resolve } from 'node:path';
-import { readRegularFile } from './bounded-file.js';
+import { enabledLanes } from '../bin/cli-run.mjs';
+import { MANIFEST_BYTE_CAP, readRegularFile } from './bounded-file.js';
 import { which } from './detect.js';
-import { CLI_LANES as LANES, resolveClassModel, validateSnapshot } from './models.js';
+import { CLI_LANES as LANES, resolveClassModel, SNAPSHOT_MAX_AGE_MS, validateSnapshot } from './models.js';
 
 const CLASS_NAMES = ['frontier', 'fast', 'swarm'];
 const USAGE = 'usage: aunx route --class frontier|fast|swarm [--data public|private] [--write] [--json]';
@@ -50,20 +51,19 @@ export function loadClassFile({ dir, cwd = process.cwd() } = {}) {
 }
 
 function snapshotBeside(path) {
-  let text;
-  try { text = readRegularFile(join(dirname(path), 'MANIFEST.json'), 1024 * 1024).toString('utf8'); }
-  catch (error) {
-    if (error && error.code === 'ENOENT') return null;
-    console.error('aunx: model snapshot unavailable; using the tier family');
-    return null;
-  }
+  const absent = { snapshot: null, snapshotStatus: 'absent' };
   try {
+    const text = readRegularFile(join(dirname(path), 'MANIFEST.json'), MANIFEST_BYTE_CAP).toString('utf8');
     const manifest = JSON.parse(text);
-    if (!manifest || manifest.models == null) return null;
-    return validateSnapshot(manifest.models, { allowHeld: true, fresh: false });
-  } catch {
+    if (manifest?.models == null) return absent;
+    // Keep showing the installed pin, but never imply it was verified recently.
+    const snapshot = validateSnapshot(manifest.models, { allowHeld: true, fresh: false });
+    const stale = Date.now() - Date.parse(snapshot.as_of) > SNAPSHOT_MAX_AGE_MS;
+    return { snapshot, snapshotStatus: stale ? 'stale' : 'fresh' };
+  } catch (error) {
+    if (error?.code === 'ENOENT') return absent;
     console.error('aunx: model snapshot unavailable; using the tier family');
-    return null;
+    return { snapshot: null, snapshotStatus: 'unavailable' };
   }
 }
 
@@ -105,8 +105,11 @@ export function takeClassFlags(args) {
 }
 
 /** @param {any} config
- * @param {{name?: string, data?: string, write?: boolean, installed?: (lane: string) => boolean, snapshot?: any}} [options] */
-export function resolveCapabilityClass(config, { name, data = 'private', write = false, installed = (lane) => Boolean(which(lane)), snapshot = null } = {}) {
+ * @param {{name?: string, data?: string, write?: boolean, installed?: (lane: string) => boolean,
+ *   enabled?: string[] | null, snapshot?: any}} [options] */
+export function resolveCapabilityClass(config, {
+  name, data = 'private', write = false, installed = (lane) => Boolean(which(lane)), enabled = LANES, snapshot = null
+} = {}) {
   const list = config && config.classes ? config.classes[name] : undefined;
   if (!Array.isArray(list)) throw new Error(`unknown class ${name}`);
   const dataKey = data === 'public' ? 'public' : 'private';
@@ -124,6 +127,10 @@ export function resolveCapabilityClass(config, { name, data = 'private', write =
     }
     if (!LANES.includes(lane)) {
       skipped.push({ lane, reason: 'unknown lane' });
+      continue;
+    }
+    if (!enabled?.includes(lane)) {
+      skipped.push({ lane, reason: enabled === null ? 'malformed bin/lanes.json' : 'disabled in bin/lanes.json' });
       continue;
     }
     if (!installed(lane)) {
@@ -146,7 +153,7 @@ export function resolveCapabilityClass(config, { name, data = 'private', write =
 export function formatClassRoute(result, json) {
   const model = result.lane ? (result.model || 'default') : null;
   const effort = result.lane ? (result.effort == null ? 'none' : result.effort) : null;
-  if (json) return JSON.stringify({ lane: result.lane, model, effort, skipped: result.skipped });
+  if (json) return JSON.stringify({ lane: result.lane, model, effort, skipped: result.skipped, snapshotStatus: result.snapshotStatus });
   const lines = [];
   if (result.lane) lines.push(`${result.lane} model=${model} effort=${effort}`);
   for (const skip of result.skipped) lines.push(`skipped ${skip.lane}: ${skip.reason}`);
@@ -158,9 +165,15 @@ export function formatClassRoute(result, json) {
  * @param {{dir?: string, cwd?: string}} [options] */
 export function routeClass(flags, { dir, cwd = process.cwd() } = {}) {
   const loaded = loadClassFile({ dir, cwd });
-  const snapshot = snapshotBeside(loaded.path);
-  const result = resolveCapabilityClass(loaded.config, { name: flags.className, data: flags.data, write: flags.write, snapshot });
-  process.stdout.write(formatClassRoute(result, flags.json) + '\n');
+  const { snapshot, snapshotStatus } = snapshotBeside(loaded.path);
+  // Reuse the packaged runner's data reader. A standalone classes.json has
+  // no lane file and keeps the runner's default of all supported lanes.
+  const enabled = enabledLanes(join(dirname(loaded.path), 'bin'));
+  const result = resolveCapabilityClass(loaded.config, { name: flags.className, data: flags.data, write: flags.write, enabled, snapshot });
+  if (result.model && snapshotStatus === 'stale') {
+    console.error('aunx: stale model snapshot (over 72 hours old). Showing the installed pin. Refresh with aunx models --probe before dispatch.');
+  }
+  process.stdout.write(formatClassRoute({ ...result, snapshotStatus }, flags.json) + '\n');
   if (!result.lane && flags.json) console.error('no eligible lane');
   return result.lane ? 0 : 13;
 }

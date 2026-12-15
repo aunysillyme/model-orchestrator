@@ -13,6 +13,7 @@ import { planFiles, writeFiles, writePreflightProblems, resolveSelection, resolv
    MACHINE_OWNED, RUNTIME, toPosixRel, GENERATOR_VERSION } from '../src/install.js';
 import { assertSnippetPrimary, planSnippetApplication } from '../src/apply-snippets.js';
 import { assignRoles, inferPrimary, roleTable } from '../src/roles.js';
+import { stackContext } from '../src/install/routing.js';
 import { planCompanionApplication } from '../src/apply-companions.js';
 import { readSnapshot, validateSnapshot } from '../src/models.js';
 
@@ -131,7 +132,8 @@ if (flag('list')) {
   console.log('');
   for (const a of AIS) {
     const here = a.bin ? (which(a.bin) ? 'installed' : 'not on PATH') : 'app';
-    const billing = { subscription: 'subscription lane', 'pay-per-token': 'pay-per-token lane', free: 'free lane', local: 'local lane' }[a.facts.billing];
+    const billing = { subscription: 'subscription lane', 'pay-per-token': 'pay-per-token lane', free: 'free lane', local: 'local lane',
+      'provider-dependent': 'provider-dependent billing' }[a.facts.billing];
     console.log((`${a.id.padEnd(13)}` +
       " " +
       `${a.name}` +
@@ -164,7 +166,12 @@ if (flag('list')) {
     if (a.plans) for (const p of a.plans) console.log(`${''.padEnd(13)} plan ${p.id}: ${p.name} (${p.headroom} headroom, checked ${p.checked}, ${p.source})`);
   }
   console.log('\nmetered API providers (--apis a,b, level 3 gateway only):');
-  for (const prov of PROVIDERS) console.log(`${prov.id.padEnd(13)} ${prov.name}  (variable name: ${prov.envName})`);
+  for (const prov of PROVIDERS) {
+    console.log(`${prov.id.padEnd(13)} ${prov.name}  (variable name: ${prov.envName})`);
+    for (const [alias, model] of prov.lanes) console.log(`              ${alias} -> ${model}`);
+    console.log(`              Checked ${prov.modelsChecked}. Review by ${prov.modelsExpires}. ${prov.modelsSource}`);
+    if (prov.pricingNote) console.log(`              ${prov.pricingNote} ${prov.pricingSource}`);
+  }
   console.log('\ncompanion tools (--tools a,b), all optional:');
   for (const t of TOOLS) console.log((`${t.id.padEnd(13)}` +
     " " +
@@ -289,6 +296,15 @@ function eligibleEffort(selected, plans) {
   return selected.filter((ai) => ai.facts.cliRun && plans[ai.id] && ['high', 'max'].includes(plans[ai.id].headroom)).map((ai) => ai.id).sort();
 }
 
+function warnAboutGateway(written, conflicts, unverifiable) {
+  const kept = [...conflicts, ...unverifiable];
+  const gateway = 'vm/gateway.config.yaml';
+  const compose = 'vm/docker-compose.yml';
+  if ((kept.includes(gateway) && written.includes(compose)) || (kept.includes(compose) && written.includes(gateway))) {
+    console.log('  Check gateway.config.yaml against docker-compose.yml before starting services. One file is kept while the other changes.');
+  }
+}
+
 function validateSetup(state) {
   if (![1, 2, 3].includes(state.level)) bad('level must be 1, 2 or 3');
   if (!state.selected.length) bad('pick at least one AI');
@@ -303,6 +319,7 @@ function validateSetup(state) {
   if (!candidates.length) bad(("pick at least one agent or chat app to be the orchestrator; a local model runtime on its own cannot " +
     "run the system"));
   if (!candidates.includes(state.primary)) bad('--primary must be one of: ' + candidates.map((ai) => ai.id).join(', '));
+  if (opt('models') && opt('models') !== 'none' && state.primary.id !== 'claude-code') bad('--models requires Claude Code as the main agent');
   if (state.level < 3 && state.apis.length) bad('--apis only applies at level 3 (the gateway)');
   const dirBad = dirProblems(state.dir);
   if (dirBad.length) bad(dirBad.join('; '));
@@ -494,31 +511,26 @@ async function main() {
   }
   validateSetup(setup);
 
-  if (opt('models') && opt('models') !== 'none') {
-    if (setup.primary?.id !== 'claude-code') bad('--models requires Claude Code as the main agent');
-    setup.models = readSnapshot(opt('models'));
-  }
-
+  const modelOption = opt('models');
+  const explicitModels = modelOption && modelOption !== 'none' ? readSnapshot(modelOption) : null;
   let prev = readManifest(setup.dir);
-  if (opt('models') === null && prev?.models && setup.primary?.id === 'claude-code') {
-    // Preserve an explicit earlier selection. Stale evidence requires a fresh
-    // snapshot or an explicit --models none before any writes or vendor calls.
-    setup.models = validateSnapshot(prev.models);
-  }
   setup.plans = opt('plans') !== null ? plansFromIds(opt('plans'), setup.selected) : plansFromManifest(prev, setup.selected);
   let plansKept = opt('plans') === null && Object.keys(setup.plans).length > 0;
-  setup.effortAuto = flag('effort-auto') ? eligibleEffort(setup.selected, setup.plans)
-    : Array.isArray(prev?.effortAuto) ? prev.effortAuto.filter((id) => setup.selected.some((ai) => ai.id === id && ai.facts.cliRun)) : [];
   const sources = new Set(Object.keys(parsed.out));
   let files;
-  let plannedManifest;
   let registrations = [];
   while (true) {
     validateSetup(setup);
+    // Re-evaluate inherited choices after every edit, before previewing the destination.
+    const sameProject = !prev?.project || prev.project === setup.project;
+    const inheritModels = modelOption === null && sameProject && setup.primary.id === 'claude-code' && prev?.models;
+    setup.models = inheritModels ? validateSnapshot(prev.models) : explicitModels;
+    const eligible = eligibleEffort(setup.selected, setup.plans);
+    const consent = setup.effortChosen ? setup.effortAuto : sameProject && Array.isArray(prev?.effortAuto) ? prev.effortAuto : [];
+    setup.effortAuto = sources.has('effort-auto') ? eligible : eligible.filter(id => consent.includes(id));
     const { level, selected, primary, dir, project, tools, apis, plans, effortAuto, detected, applySnippets } = setup;
     if (applySnippets) assertSnippetPrimary(primary);
     files = planFiles({ level, selected, primary, dir, project, tools, apis, plans, effortAuto, detected, applySnippets, models: setup.models });
-    plannedManifest = JSON.parse(files.find((file) => file.rel === 'MANIFEST.json').content);
     if (applySnippets) files.push(...planSnippetApplication({ primary, project, files }));
     registrations = applySnippets ? planCompanionApplication({ primary, tools, project, files }) : [];
     files.push(...registrations);
@@ -568,7 +580,18 @@ async function main() {
         `${from('project')}` +
         "\n  files    " +
         `${files.length}`));
+    for (const provider of apis) {
+      if (provider.pricingNote) console.log(`  ${provider.pricingNote} ${provider.pricingSource}`);
+      if (provider.modelsExpires < new Date().toISOString().slice(0, 10)) {
+        console.log(`  Recheck ${provider.name} models before using this gateway. Last checked ${provider.modelsChecked}. ${provider.modelsSource}`);
+      }
+    }
     if (plansKept) console.log('  plans kept from the previous run');
+    if (setup.models) {
+      const origin = inheritModels ? 'from this installation' : 'from --models';
+      const tiers = setup.models.tiers;
+      console.log(`  models   ${Object.keys(tiers).map(id => tiers[id].value).join(', ')} (${origin})`);
+    } else if (prev?.models || modelOption === 'none') console.log('  models   no snapshot selected');
     // Q4: automatic activation only ever means a rules file gets written for
     // the primary; a primary with none (a chat app, or a CLI the catalog has
     // no rules file for, such as Grok or Hermes) always keeps a manual step,
@@ -579,6 +602,11 @@ async function main() {
       `${from('no-apply')}`));
     for (const file of agentFiles) {
       const path = join(project, file.rel);
+      // The detailed dry-run decisions below account for edited and unchanged files.
+      if ((flag('dry') || flag('dry-run')) && (!file.applySnippet || file.original?.equals(Buffer.from(file.content)))) {
+        console.log(`    project file ${path}`);
+        continue;
+      }
       // Q8: a rules file that does not exist yet is created, not updated, and
       // there is nothing to back up. file.original is null exactly when this
       // run is the first to write it.
@@ -599,8 +627,7 @@ async function main() {
       `${project}` +
       "). Pass --project to put them somewhere else."));
     const assignment = assignRoles({ selected, primary, detected, plans, level });
-    const agents = Object.fromEntries(Object.entries(plannedManifest.roles || {}).filter(([, role]) => role.agent).map(([id, role]) => [id, role.agent]));
-    console.log('\n' + roleTable(assignment, { selected, primary, detected, agents }));
+    console.log('\n' + roleTable(assignment, stackContext(selected, primary, detected)));
     if (level >= 2 && !selected.some((ai) =>
        ai.facts.cliRun)) console.log(("\nWarning: no executable lanes selected; delegation is inactive. Use level 1 for a single-agent " +
       "setup, or add a supported CLI. Doctor will exit 13 until a lane is enabled."));
@@ -608,17 +635,18 @@ async function main() {
     if (earlyProblems.length) bad('refusing to write:\n  ' + earlyProblems.join('\n  '));
     if (flag('dry') || flag('dry-run')) {
       for (const file of files) console.log('  - ' + (file.root === 'project' ? '[project] ' : '') + file.rel);
-      if (applySnippets) {
-        const preview = writeFiles(files, { dir, project, dry: true, force: flag('force'), upgradeRuntime: flag('upgrade-runtime'), updateDocs:
-           flag('update-docs'), prevManifest: prev, backupExisting: true });
-        for (const path of preview.written) console.log('  would write ' + path);
-        for (const path of [...preview.skipped, ...preview.conflicts, ...preview.unverifiable, ...preview.docsConflict,
-           ...preview.docsUnverifiable]) console.log('  would keep ' + path);
-        for (const path of preview.backups) console.log('  would back up ' + path);
-        if (preview.lanesWithheld.length) console.log(("  lanes withheld: " +
-          `${preview.lanesWithheld.join(', ')}` +
-          " (the kept bin/cli-run.mjs predates them; re-run with --upgrade-runtime to enable)"));
-      }
+      const preview = writeFiles(files, { dir, project, dry: true, force: flag('force'), upgradeRuntime: flag('upgrade-runtime'),
+        updateDocs: flag('update-docs'), prevManifest: prev, backupExisting: applySnippets });
+      for (const path of preview.written) console.log('  would write ' + path);
+      for (const path of preview.skipped) console.log('  would keep ' + path);
+      for (const path of [...preview.conflicts, ...preview.docsConflict]) console.log(`  would keep ${path} (CONFLICT, edited)`);
+      for (const path of [...preview.unverifiable, ...preview.docsUnverifiable]) console.log(`  would keep ${path} (UNVERIFIABLE)`);
+      for (const path of preview.docsRenamed) console.log('  would rename ' + path);
+      for (const path of preview.backups) console.log('  would back up ' + path);
+      warnAboutGateway(preview.written, preview.conflicts, preview.unverifiable);
+      if (preview.lanesWithheld.length) console.log(("  lanes withheld: " +
+        `${preview.lanesWithheld.join(', ')}` +
+        " (the kept bin/cli-run.mjs predates them; re-run with --upgrade-runtime to enable)"));
       console.log('\n--dry: nothing written.');
       rl && rl.close();
       return;
@@ -637,8 +665,6 @@ async function main() {
           setup.plans = plansFromManifest(prev, setup.selected);
           plansKept = Object.keys(setup.plans).length > 0;
         }
-        if (!setup.effortChosen) setup.effortAuto = Array.isArray(prev?.effortAuto) ? prev.effortAuto.filter((id) => setup.selected.some((ai) =>
-           ai.id === id && ai.facts.cliRun)) : [];
       }
       continue;
     }
@@ -659,7 +685,7 @@ async function main() {
   // Render before writing so README ownership and preservation stay unchanged.
   const applications = files.filter(file => file.applySnippet);
   files = [...planFiles({ ...setup, authStatuses, registrations }), ...applications];
-  plannedManifest = JSON.parse(files.find(file => file.rel === 'MANIFEST.json').content);
+  const plannedManifest = JSON.parse(files.find(file => file.rel === 'MANIFEST.json').content);
 
   // Reconfiguration: compare what a previous run recorded with what was asked now.
   const changed = prev
@@ -683,6 +709,7 @@ async function main() {
   const ownedWritten = written.filter((w) => MACHINE_OWNED.has(toPosixRel(w)));
   console.log(`\nWrote ${written.length} file(s)` + (skipped.length ? `, kept ${skipped.length} existing:` : '.'));
   for (const s of skipped) console.log('  kept ' + s);
+  warnAboutGateway(written, conflicts, unverifiable);
   const existingRuntime = files.filter((f) => f.root !== 'project' && RUNTIME.has(toPosixRel(f.rel))).length;
   if (prev || existingRuntime && (upgraded.length || conflicts.length || unverifiable.length) || docsUnverifiable.length) {
     console.log(("\nExisting installation found" +

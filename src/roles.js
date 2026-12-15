@@ -11,12 +11,15 @@ const familyFirst = (ai, ctx) => differentFamily(ai, ctx) ? 0 : 1;
 const callable = (ai, ctx) => isMain(ai, ctx) || ai.facts.cliRun === true;
 const inputRate = (ai) => ai.facts.billing === 'pay-per-token' ? ai.facts.pricing?.inPerM ?? null : null;
 const factNote = (ai, key) => ai.factNotes?.[key] ? `; ${ai.factNotes[key]}` : '';
-const billingReason = (ai) => ai.facts.billing === 'pay-per-token'
+const billingReason = (ai) => ai.facts.billing === 'provider-dependent'
+  ? "provider-dependent billing, check your provider's rate and fallback costs"
+  : ai.facts.billing === 'pay-per-token'
   ? ("pay-per-token billing" +
     `${ai.facts.pricing?.inPerM == null ? "; check your provider's rate" : `, stated input rate ${ai.facts.pricing.inPerM} per million tokens`}`)
   : `${ai.facts.billing} billing`;
 
 export function costRank(ai) {
+  // Unverified provider charges cannot outrank known billing arrangements.
   return { local: 0, free: 1, subscription: 2, 'pay-per-token': 3 }[ai.facts.billing] ?? Infinity;
 }
 
@@ -164,7 +167,7 @@ export function manifestRoles(assignment, context = {}) {
   return Object.fromEntries(Object.keys(assignment.roles).map((id) => [id, roleRoute(id, assignment, context)]));
 }
 
-export function roleHow(role, { selected = [], primary = null } = {}) {
+export function roleHow(role, { selected = [], primary = null, agents = null } = {}) {
   if (role.ai === null) return role.reason?.startsWith('Nothing in your stack') ? 'keep it off every lane here' : 'fresh-context self-check on your main agent';
   const ai = selected.find((item) => item.id === role.ai);
   const tier = `${role.tier} tier`;
@@ -172,6 +175,9 @@ export function roleHow(role, { selected = [], primary = null } = {}) {
   if (role.command) return `\`aunx ${role.command}\`, ${tier}`;
   if (role.via === 'local') return `${ai?.bin ? `\`${ai.bin}\`` : 'local runtime'} on your machine, ${tier}`;
   if (ai?.facts.kind === 'chat') return `paste the work into your ${role.ai === primary?.id ? 'main agent' : 'chat app'}, ${tier}`;
+  if (role.agent && role.agent === agents?.verify && agents.done) {
+    return `\`${role.agent}\` for findings (working model tier), \`${agents.done}\` for completion (cheap model tier)`;
+  }
   if (role.agent) return `\`${role.agent}\` on your main agent, ${tier}`;
   if (role.via === 'main-agent') return `on your main agent, ${tier}`;
   return `manual handoff, ${tier}`;

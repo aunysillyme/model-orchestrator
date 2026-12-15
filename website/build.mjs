@@ -78,6 +78,10 @@ let commit = process.env.VERCEL_GIT_COMMIT_SHA;
 if (!commit) commit = execFileSync('git', ['rev-parse', 'HEAD'], {cwd: root, encoding: 'utf8'}).trim();
 if (!/^[a-f0-9]{40}$/.test(commit)) throw new Error('Expected a full source commit SHA');
 const built = new Date().toISOString();
+// Structured metadata describes this checkout. Its inline bytes must be
+// reproducible even when npm changes between a preview and a release build.
+const sourcePackage = JSON.parse(await readFile(path.join(root, 'package.json'), 'utf8'));
+if (!validRelease(sourcePackage)) throw new Error('Unexpected package metadata');
 const fallback = JSON.parse(await readFile(path.join(here, 'release-fallback.json'), 'utf8'));
 let published = fallback;
 let registryVerified = false;
@@ -149,7 +153,7 @@ await mkdir(out, {recursive: true});
 await cp(path.join(here, 'assets'), path.join(out, 'assets'), {recursive: true});
 await cp(path.join(here, 'assets', 'favicon.ico'), path.join(out, 'favicon.ico'));
 const homeMeta = routeMeta.get('/');
-await writeFile(path.join(out, 'index.html'), documentHtml({title: homeMeta.title, description: homeMeta.description, route: '/', body: landing}));
+await writeFile(path.join(out, 'index.html'), documentHtml({version: sourcePackage.version, title: homeMeta.title, description: homeMeta.description, route: '/', body: landing}));
 
 const navItems = [...pages].map(([source, slug]) => `<a href="/docs/${slug}/">${escape(({overview: 'Overview', guides: 'All guides', commands: 'Commands', proof: 'Measured proof', changelog: 'Changelog'})[slug] || slug.replaceAll('-', ' '))}</a>`).join('');
 const publicDocuments = new Map();
@@ -169,7 +173,7 @@ for (const [source, slug] of pages) {
   const plain = sourceDocument(markdown, source, slug, commit);
   publicDocuments.set(slug, {title, markdown: plain});
   await writeFile(path.join(directory, 'index.md'), plain);
-  await writeFile(path.join(directory, 'index.html'), documentHtml({title: meta.title, description: meta.description, route, body}));
+  await writeFile(path.join(directory, 'index.html'), documentHtml({version: sourcePackage.version, title: meta.title, description: meta.description, route, body}));
 }
 for (const [name, content] of discoveryFiles(publicDocuments)) await writeFile(path.join(out, name), content);
 for (const route of publicRoutes) {
@@ -177,7 +181,7 @@ for (const route of publicRoutes) {
   if (targets.length) throw new Error(`${route} has ${targets.length} relative Markdown targets: ${targets.join(', ')}`);
 }
 
-await writeFile(path.join(out, '404.html'), documentHtml({title: 'Page not found | Model Orchestrator', description: 'Return to model-orchestrator and its documentation.', route: '/', discovery: false, body: '<main class="main document"><h1>Page not found</h1><p>The page may have moved.</p><p><a class="primary" href="/">Return to model-orchestrator →</a></p></main>'}));
+await writeFile(path.join(out, '404.html'), documentHtml({version: sourcePackage.version, title: 'Page not found | Model Orchestrator', description: 'Return to model-orchestrator and its documentation.', route: '/', discovery: false, body: '<main class="main document"><h1>Page not found</h1><p>The page may have moved.</p><p><a class="primary" href="/">Return to model-orchestrator →</a></p></main>'}));
 await writeFile(path.join(out, 'robots.txt'), `User-agent: *\nAllow: /\nSitemap: ${origin}/sitemap.xml\n`);
 await writeFile(path.join(out, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${publicRoutes.map(route => `<url><loc>${origin}${route}</loc><lastmod>${built}</lastmod></url>`).join('')}</urlset>\n`);
 await writeFile(path.join(out, 'build-info.json'), JSON.stringify({commit, built, published, registryVerified, pages: pages.size + 1}, null, 2) + '\n');

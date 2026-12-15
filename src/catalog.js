@@ -34,14 +34,16 @@
 //   chatSurface chat apps only: where the pasted block goes in that app
 //   plans      optional known subscription plans: { id, name, headroom,
 //              source, checked, tierModels }. A null tierModels leaves model selection
-//              to the user's plan and agent configuration.
+//              to the user's plan and agent configuration. Entries marked legacy
+//              retain their original headroom for existing manifests and flags.
 
-export const CATALOG_MODELS = { measuredAt: '2026-11-17', expiresAt: '2026-12-17', source:
-  'catalog compatibility snapshot; verify with the provider before use' };
+export const CATALOG_MODELS = { measuredAt: '2026-12-14', expiresAt: '2027-01-13', source:
+  'provider catalogs only, gateway compatibility and account access unverified' };
 
 // Capability policy, independent of subscriptions. Initial price ceilings come
 // from the official overview; Haiku's published prices are lower bounds (From).
 // Additional families require explicit candidate-specific acknowledgement.
+// The policy date identifies saved snapshots. Refresh gateway dates separately.
 export const MODEL_POLICY = {
   checked: '2026-10-07', source: 'https://platform.claude.com/docs/en/models/overview.md',
   tiers: {
@@ -76,6 +78,13 @@ export const LEVELS = [
       "configurable privacy gates")
   }
 ];
+
+// Headroom is a routing hint. A plan name alone never selects a model.
+const claudePlans = { source: 'https://claude.com/pricing', checked: '2026-12-14', tierModels: null };
+const codexPlans = { source: 'https://learn.chatgpt.com/docs/pricing', checked: '2026-12-14', tierModels: null };
+const googlePlans = { source: 'https://gemini.google/subscriptions/', checked: '2026-12-14', tierModels: null };
+const grokPlans = { source: 'https://grok.com/pricing', checked: '2026-12-14', tierModels: null };
+const legacyPlan = { legacy: true, checked: '2026-09-12', tierModels: null };
 
 export const AIS = [
   {
@@ -122,9 +131,11 @@ export const AIS = [
     projectMcp: { file: '.mcp.json', key: 'mcpServers' },
     // tierModels is UNVERIFIED: no checked vendor source maps this plan to model aliases.
     plans: [
-      { id: 'pro', name: 'Claude Pro', headroom: 'base', tierModels: null, source: 'https://claude.com/pricing', checked: '2026-09-12' },
-      { id: 'max-5x', name: 'Claude Max 5x', headroom: 'high', tierModels: null, source: 'https://claude.com/pricing', checked: '2026-09-12' },
-      { id: 'max-20x', name: 'Claude Max 20x', headroom: 'max', tierModels: null, source: 'https://claude.com/pricing', checked: '2026-09-12' }
+      { id: 'pro', name: 'Claude Pro', headroom: 'base', ...claudePlans },
+      { id: 'max', name: 'Claude Max', headroom: 'high', ...claudePlans },
+      { id: 'ultra', name: 'Claude Ultra', headroom: 'max', ...claudePlans },
+      { id: 'max-5x', name: 'Claude Max 5x (legacy)', headroom: 'high', source: 'https://claude.com/pricing', ...legacyPlan },
+      { id: 'max-20x', name: 'Claude Max 20x (legacy)', headroom: 'max', source: 'https://claude.com/pricing', ...legacyPlan }
     ]
   },
   {
@@ -157,9 +168,12 @@ export const AIS = [
     rulesFile: 'AGENTS.md',
     // tierModels is UNVERIFIED: no checked vendor source maps this plan to model aliases.
     plans: [
-      { id: 'plus', name: 'ChatGPT Plus', headroom: 'base', tierModels: null, source: 'https://learn.chatgpt.com/codex/pricing.md', checked: '2026-09-12' },
-      { id: 'pro-5x', name: 'ChatGPT Pro 5x', headroom: 'high', tierModels: null, source: 'https://learn.chatgpt.com/codex/pricing.md', checked: '2026-09-12' },
-      { id: 'pro-20x', name: 'ChatGPT Pro 20x', headroom: 'max', tierModels: null, source: 'https://learn.chatgpt.com/codex/pricing.md', checked: '2026-09-12' }
+      { id: 'plus', name: 'ChatGPT Plus', headroom: 'base', ...codexPlans },
+      { id: 'pro-100', name: 'ChatGPT Pro ($100/month)', headroom: 'high', ...codexPlans },
+      { id: 'pro-200', name: 'ChatGPT Pro ($200/month)', headroom: 'high', ...codexPlans },
+      { id: 'pro-500', name: 'ChatGPT Pro ($500/month)', headroom: 'max', ...codexPlans },
+      { id: 'pro-5x', name: 'ChatGPT Pro 5x (legacy)', headroom: 'high', source: 'https://learn.chatgpt.com/codex/pricing.md', ...legacyPlan },
+      { id: 'pro-20x', name: 'ChatGPT Pro 20x (legacy)', headroom: 'max', source: 'https://learn.chatgpt.com/codex/pricing.md', ...legacyPlan }
     ]
   },
   {
@@ -192,9 +206,9 @@ export const AIS = [
     rulesFile: 'GEMINI.md',
     // tierModels is UNVERIFIED: no checked vendor source maps this plan to model aliases.
     plans: [
-      { id: 'ai-pro', name: 'Google AI Pro', headroom: 'base', tierModels: null, source: 'https://gemini.google/subscriptions/', checked: '2026-09-12' },
-      { id: 'ultra-5x', name: 'Google AI Ultra 5x', headroom: 'high', tierModels: null, source: 'https://gemini.google/subscriptions/', checked: '2026-09-12' },
-      { id: 'ultra-20x', name: 'Google AI Ultra 20x', headroom: 'max', tierModels: null, source: 'https://gemini.google/subscriptions/', checked: '2026-09-12' }
+      { id: 'ai-pro', name: 'Google AI Pro', headroom: 'base', ...googlePlans },
+      { id: 'ultra-5x', name: 'Google AI Ultra 5x', headroom: 'high', ...googlePlans },
+      { id: 'ultra-20x', name: 'Google AI Ultra 20x', headroom: 'max', ...googlePlans }
     ],
     note: ('Google retired Code Assist for individuals (including consumer sign-in), though enterprise and API-key access to ' +
       'Gemini CLI (`gemini`) continue. model-orchestrator supports `agy` for Google AI plans; do not install `gemini` for this stack.')
@@ -218,11 +232,10 @@ export const AIS = [
       loadsProjectRules: false,
       agentDefinitions: null, // UNVERIFIED: no project agent-definition path is cataloged.
     },
-    name: 'Grok CLI (xAI, X Premium)',
+    name: 'Grok Build CLI (xAI)',
     vendor: 'xAI',
     bin: 'grok',
-    summary: ("xAI's terminal agent with first-party X and web search tools; searches are covered by the " +
-      "subscription rather than billed per call"),
+    summary: "xAI's terminal agent with X and web search tools. Usage depends on your plan. Third-party models are billed separately.",
     minLevel: 1,
     install: { script: 'https://x.ai/cli/install.sh' },
     builtAgainst: '1.0.5',
@@ -230,9 +243,14 @@ export const AIS = [
     rulesFile: null,
     // tierModels is UNVERIFIED: no checked vendor source maps this plan to model aliases.
     plans: [
-      { id: 'supergrok', name: 'SuperGrok', headroom: 'base', tierModels: null, source: 'https://x.ai/news/grok-build-cli', checked: '2026-09-12' },
-      { id: 'supergrok-plus', name: 'SuperGrok Plus', headroom: 'high', tierModels: null, source: 'https://x.ai/pricing', checked: '2026-09-12' },
-      { id: 'x-premium-plus', name: 'X Premium Plus', headroom: 'base', tierModels: null, source: 'https://x.ai/news/grok-build-cli', checked: '2026-09-12' }
+      { id: 'free', name: 'Grok Free', headroom: 'base', ...grokPlans },
+      { id: 'plus', name: 'Grok Plus', headroom: 'base', ...grokPlans },
+      { id: 'premium', name: 'Grok Premium', headroom: 'high', ...grokPlans },
+      { id: 'super', name: 'Grok Super', headroom: 'high', ...grokPlans },
+      { id: 'ultra', name: 'Grok Ultra', headroom: 'max', ...grokPlans },
+      { id: 'supergrok', name: 'SuperGrok (legacy)', headroom: 'base', source: 'https://x.ai/news/grok-build-cli', ...legacyPlan },
+      { id: 'supergrok-plus', name: 'SuperGrok Plus (legacy)', headroom: 'high', source: 'https://x.ai/pricing', ...legacyPlan },
+      { id: 'x-premium-plus', name: 'X Premium Plus (legacy)', headroom: 'base', source: 'https://x.ai/news/grok-build-cli', ...legacyPlan }
     ]
   },
   {
@@ -240,7 +258,7 @@ export const AIS = [
     facts: { // Capability snapshot checked 2026-09-27; unknown facts stay null.
       modelFamily: null, // UNVERIFIED: the configured provider or model determines the family.
       kind: 'agent-cli',
-      billing: 'free',
+      billing: 'provider-dependent',
       pricing: null, // UNVERIFIED: check your provider's current rate.
       headless: true,
       cliRun: true,
@@ -256,7 +274,7 @@ export const AIS = [
     name: 'Hermes Agent (Nous Research)',
     vendor: 'Nous Research',
     bin: 'hermes',
-    summary: 'A free terminal agent that chains whichever providers you authenticate',
+    summary: 'A terminal agent that chains providers. Check the inference rate for each provider and fallback before dispatch.',
     minLevel: 2,
     install: { url: 'https://github.com/NousResearch/hermes-agent' },
     builtAgainst: '0.20.0',
@@ -281,7 +299,7 @@ export const AIS = [
       loadsProjectRules: false,
       agentDefinitions: null, // UNVERIFIED: no project agent-definition path is cataloged.
     },
-    name: 'Qwen Code CLI (Alibaba, provider-agnostic)',
+    name: 'Qwen Code CLI (Alibaba, Node.js 22+)',
     vendor: 'Alibaba',
     bin: 'qwen',
     summary: 'A provider-agnostic terminal agent; you supply the API key, so its rate is your provider\'s rate',
@@ -311,6 +329,7 @@ export const AIS = [
       agentDefinitions: null, // UNVERIFIED: no project agent-definition path is cataloged.
     },
     gatewayModel: 'ollama/llama3.2:3b',
+    modelsSource: 'https://ollama.com/library/llama3.2:3b',
     modelsChecked: CATALOG_MODELS.measuredAt,
     modelsExpires: CATALOG_MODELS.expiresAt,
     name: 'Ollama (local models)',
@@ -461,8 +480,7 @@ export const TOOLS = [
     advisory: { ecosystem: 'npm', package: '@upstash/context7-mcp' },
     mcpSnippets: { 'claude-code': 'mcp/context7.claude-code.mcp.json', codex: 'mcp/context7.codex.config.toml', agy:
        'mcp/context7.agy.mcp_config.json', qwen: 'mcp/context7.qwen.settings.json' },
-    requires: ("Node.js 18+ for the local server or the ctx7 CLI; a free CONTEXT7_API_KEY is optional, for higher " +
-      "rate limits (it works anonymously at the base rate)"),
+    requires: 'Node.js 20.18.1+ for the pinned local server. A free CONTEXT7_API_KEY is optional for higher rate limits.',
     autoClients: [], // The pinned MCP server does not register itself; merge its snippets.
     recommended: false,
     optionalNote: ("Optional, and from a different maintainer than codecalc and reliquary-tc (Upstash, not " +
@@ -478,24 +496,28 @@ export const toolById = Object.fromEntries(TOOLS.map((t) => [t.id, t]));
 
 export const PROVIDERS = [
   { id: 'anthropic', name: 'Anthropic API', envName: 'ANTHROPIC_API_KEY',
-    modelsChecked: '2026-11-17', modelsExpires: '2026-12-17',
+    modelsSource: MODEL_POLICY.source, modelsChecked: CATALOG_MODELS.measuredAt, modelsExpires: CATALOG_MODELS.expiresAt,
     lanes: [['standard', 'anthropic/claude-sonnet-5-5'], ['deep', 'anthropic/claude-opus-5-5']] },
-  // https://developers.openai.com/api/docs/models; gateway compatibility is not yet live-probed.
   { id: 'openai', name: 'OpenAI API', envName: 'OPENAI_API_KEY',
+    modelsSource: 'https://developers.openai.com/api/docs/models',
     modelsChecked: CATALOG_MODELS.measuredAt, modelsExpires: CATALOG_MODELS.expiresAt, lanes: [
-      ['second-opinion', 'openai/gpt-6.1-sol'],
+      ['second-opinion', 'openai/gpt-6.2-sol'],
       ['openai-vision', 'openai/gpt-6.1-terra'],
       ['openai-fast', 'openai/gpt-6-luna']
     ] },
-  // https://ai.google.dev/gemini-api/docs/models; gateway compatibility is not yet live-probed.
   { id: 'google', name: 'Google Gemini API', envName: 'GEMINI_API_KEY',
-    modelsChecked: CATALOG_MODELS.measuredAt, modelsExpires: CATALOG_MODELS.expiresAt, lanes: [
-      ['long-context', 'gemini/gemini-4-argon'],
+    modelsSource: 'https://aistudio.google.com/docs/deprecations',
+    pricingSource: 'https://aistudio.google.com/docs/pricing#gemini-3.8-flash',
+    pricingNote: 'Standard google-fast input and output rates double on January 1, 2027. Review your budget before then.',
+    modelsChecked: CATALOG_MODELS.measuredAt, modelsExpires: '2026-12-31', lanes: [
+      ['long-context', 'gemini/gemini-4-carbon'],
       ['google-fast', 'gemini/gemini-3.8-flash']
     ] },
   { id: 'xai', name: 'xAI API', envName: 'XAI_API_KEY',
+    modelsSource: 'https://docs.grok.com/developers/pricing',
     modelsChecked: CATALOG_MODELS.measuredAt, modelsExpires: CATALOG_MODELS.expiresAt, lanes: [['live-fast', 'xai/grok-4.3']] },
   { id: 'openrouter', name: 'OpenRouter (many cheap models, one key)', envName: 'OPENROUTER_API_KEY',
+    modelsSource: 'https://openrouter.ai/qwen/qwen3.7-flash',
     modelsChecked: CATALOG_MODELS.measuredAt, modelsExpires: CATALOG_MODELS.expiresAt, lanes: [['bulk-cheap', 'openrouter/qwen/qwen3.7-flash']] }
 ];
 export const providerById = Object.fromEntries(PROVIDERS.map((p) => [p.id, p]));

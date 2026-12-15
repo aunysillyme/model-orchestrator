@@ -459,7 +459,7 @@ test('reliquary-tc on Windows: no client gets a cmd /c snippet, and the doc says
 test('context7: optional, off by default, writes its doc and snippets only when selected; docs-then-prove is always written and names codecalc', () => {
   const { tools } = resolveTools(['context7']);
   assert.equal(tools[0].recommended, false, 'context7 must not be a default');
-  assert.match(tools[0].requires, /Node\.js 18/);
+  assert.match(tools[0].requires, /Node\.js 20\.18\.1\+/);
   assert.match(tools[0].requires, /CONTEXT7_API_KEY/);
   const withTool = planFiles({ level: 1, selected: sel('codex'), primary: byId.codex, tools }).map((f) => f.rel);
   assert.ok(withTool.includes('CONTEXT7.md'));
@@ -725,7 +725,7 @@ test('#2: the codex audit passes --audit and the script states the boundary; oth
   assert.match(sh, /AUDIT_LANE_FLAGS="--audit"/);
   assert.match(sh, /cli-run\.mjs "\$AUDIT_LANE" \$AUDIT_LANE_FLAGS --brief/);
   assert.match(sh, /read-only filesystem sandbox/);
-  const files = planFiles({ level: 3, selected: sel('codex', 'hermes'), primary: byId.codex, dir: '/x', project: '/x' });
+  const files = planFiles({ level: 3, selected: sel('hermes'), primary: byId.hermes, dir: '/x', project: '/x' });
   const hermes = files.find((f) => f.rel === join('vm', 'jobs', 'weekly-audit.sh')).content;
   assert.match(hermes, /AUDIT_LANE="hermes"/);
   assert.match(hermes, /AUDIT_LANE_FLAGS=""/);
@@ -917,7 +917,7 @@ test('the generated README carries exactly the proof steps, for every level and 
     for (const primary of Object.values(byId).filter((a) => a.facts.kind !== 'local-runtime' && a.minLevel <= level)) {
       const opts = { level, selected: [primary], primary, dir: '/tmp/mo-dir', project: '/tmp/mo-project', tools: [] };
       const readme = planFiles(opts).find((f) => f.rel === 'README.md').content;
-      const expected = proofSteps({ level, primary }).map((st, i) => `${i + 1}. ${st}`).join('\n');
+      const expected = proofSteps({ level, primary, rulesPath: opts.dir }).map((st, i) => `${i + 1}. ${st}`).join('\n');
       assert.equal(proveSection(readme), expected, `${primary.id} level ${level}: proof section drifted from proofSteps()`);
     }
   }

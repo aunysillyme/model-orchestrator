@@ -28,7 +28,7 @@ Each install assigns jobs from the selected AIs' capability facts. The same inpu
 | Fan-out | Show when a selected tool states that one call starts several children; prefer billing order |
 | Long-context | Show when a selected tool's known context capacity exceeds the main agent's; prefer the largest |
 
-Billing order is local, free, subscription, then pay-per-token. Unknown prices leave ties in selection order and require checking your provider's rate. Unknown capabilities render as **unverified** and cannot satisfy a role requirement. Two inherited capabilities remain true with **UNVERIFIED against a vendor doc** beside them: Antigravity's fan-out and Grok's live-web tools. Their current vendor behavior needs verification.
+Billing preference starts with local, then free, subscription and pay-per-token. Provider-dependent lanes such as Hermes rank last until their costs are known. Unknown prices leave ties in selection order and require checking your provider's rate. Unknown capabilities render as **unverified** and cannot satisfy a role requirement. Two inherited capabilities remain true with **UNVERIFIED against a vendor doc** beside them: Antigravity's fan-out and Grok's live-web tools. Their current vendor behavior needs verification.
 
 When a separate lane is unavailable, the main agent carries the job at its named tier. Review and private work are exceptions: the table says **none selected**. A fresh-context review on your main agent is a self-check; independent review needs a known different model family. If the main agent's family is unknown, independence is unverified. With no local runtime, keep private work off the selected lanes.
 
@@ -42,7 +42,7 @@ Use `frontier` for builds, fixes and judgment calls, `fast` for reads, drafts an
 aunx route --class frontier --data private --write
 ```
 
-The command prints the first installed eligible lane, explains why earlier candidates were skipped, and supports `--json` for machine output. Edit `classes.json` to change the candidate order and shared eligibility rules: `public` or `private` chooses who may see the data, and `read` or `write` chooses who may change files. A lane must be on both selected eligibility lists.
+The command prints the first installed eligible lane, explains why earlier candidates were skipped, and supports `--json` for machine output. Edit `classes.json` to change the candidate order and shared eligibility rules: `public` or `private` chooses who may see the data, and `read` or `write` chooses who may change files. A lane must be on both selected eligibility lists and enabled in the adjacent `bin/lanes.json` when present. Standalone class files without that file consider all supported lanes. If a Claude pin is over 72 hours old, the command shows the installed choice with a warning. Check `snapshotStatus` in JSON output and refresh the snapshot before dispatch.
 
 ## Verify a review finding
 

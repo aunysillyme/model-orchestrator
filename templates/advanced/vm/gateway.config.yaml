@@ -1,4 +1,4 @@
-# LiteLLM gateway config. One lane per provider you said you have.
+# LiteLLM gateway config. Aliases for each selected provider.
 # Every key is `os.environ/<NAME>`: the value lives in the environment, never here.
 # Bind to ALIASES (model_name), not raw provider ids, so a vendor rename is a one-line repoint.
 model_list:

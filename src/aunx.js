@@ -23,11 +23,12 @@ const HELP = `aunx: model router tools for AI coding agents
                                        the commands in your checks file, so run it only on files you trust.
   aunx route [--dir PATH] "<task>"    Suggest a stack role, tier and effort
   aunx route --class frontier|fast|swarm [--data public|private] [--write] [--json]
-                                      First installed eligible lane for that class
+                                      First enabled, installed and eligible lane for that class
 
 Route reads MANIFEST.json from --dir, then ./ai-orchestrator, then the current
-directory. \`aunx route --class\` reads classes.json the same way. It reads regular
-JSON files of at most 1 MiB and executes no project code.
+directory. \`aunx route --class\` reads classes.json the same way and checks the
+corresponding bin/lanes.json when present. It reads regular JSON files of at
+most 1 MiB and executes no project code.
 cli-run reads ./ai-orchestrator/bin/lanes.json when present, or --dir for a
 custom rules folder. The health check executes the packaged runner.
 
@@ -218,9 +219,18 @@ export function readManifestRoles({ dir, cwd = process.cwd() } = {}) {
   return null;
 }
 
+// A single verify assignment covers two prompts. Older manifests also name
+// the finding agent for both. External verification stays on its chosen lane.
+function taskAssignment(route, roles) {
+  const assignment = roles?.[route?.role];
+  if (route?.agent === 'done-verifier' && assignment?.via === 'main-agent' && assignment.agent === 'finding-verifier'
+    && byId[assignment.ai]?.facts?.agentDefinitions) return { ...assignment, agent: route.agent };
+  return assignment;
+}
+
+const clean = value => String(value).replace(/[\u0000-\u001f\u007f-\u009f]/g, ' ');
 function stackSuggestion(assignment) {
   if (!assignment) return 'Your stack: none selected. Re-run the installer to assign this role.';
-  const clean = value => String(value).replace(/[\u0000-\u001f\u007f-\u009f]/g, ' ');
   const reason = assignment.why || assignment.reason;
   if (!assignment.ai) return `Your stack: none selected${reason ? `. ${clean(reason)}` : '.'}`;
   const name = clean(byId[assignment.ai]?.name || assignment.ai);
@@ -346,6 +356,7 @@ export async function main(args) {
     if (parsed.rest.length !== 1 || !parsed.rest[0].trim()) throw new Error('usage: aunx route [--dir PATH] "<task>"');
     const route = suggestRoute(parsed.rest[0]);
     const roles = readManifestRoles({ dir: parsed.dir });
+    const assignment = taskAssignment(route, roles);
     console.log(route ? ("Suggestion: " +
       `${route.role}` +
       " | tier: " +
@@ -353,9 +364,9 @@ export async function main(args) {
       " | effort: " +
       `${route.effort}` +
       "\nAgent: " +
-      `${route.agent}` +
+      `${assignment?.ai ? clean(assignment.agent || assignment.ai) : route.agent}` +
       "\n" +
-      `${roles ? stackSuggestion(roles[route.role]) + '\n' : ''}` +
+      `${roles ? stackSuggestion(assignment) + '\n' : ''}` +
       `${route.reason}` +
       " Confirm against your ROUTING.md.") : 'Suggestion: unknown task category. Read your ROUTING.md and choose a route for the task.');
     if (!roles) console.log('No install found; run the installer or pass --dir to see who your stack assigns.');

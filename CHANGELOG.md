@@ -4,9 +4,21 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
+## [1.1.8] - 2026-12-14
+
 ### Fixed
 
 - Let the direct CLI runner finish writing large results to pipes before exiting. A successful JSON check now delivers the complete response to the next command.
+- Restrict class routes to enabled lanes. Keep review and verification instructions consistent across Claude Code, the routing table and task suggestions.
+- Recompute inherited model choices when changing projects and clear automatic effort when a plan no longer qualifies. Require a fresh acknowledgement when an unrouted model ID changes.
+- Show edited files that a dry run would keep, warn about mismatched gateway files, collapse duplicate selections and use the chosen rules folder in doctor commands.
+- Report the built package version and Antigravity CLI in website metadata. Correct the Node.js requirements for companion tools.
+
+### Changed
+
+- Move the Level 3 long-context alias to Gemini 4 Carbon and second-opinion to GPT-6.2 Sol. Show provider review dates and the January 1 Google Flash price change.
+- Refresh subscription choices while keeping older plan IDs usable. Treat Hermes billing as provider-dependent. Flag stale model snapshots without changing the selected model.
+- Refresh the reproducible installation, runner and acceptance measurements.
 
 ### Security
 
@@ -801,7 +813,8 @@ First release.
 - Tests: a case per fix, judges proven to go red, mutation checks; `npm test` prints the current count.
 - Adversarial audit: two Codex rounds plus a two-engine review (Codex, Antigravity); findings and fixes in `docs/audit-brief.md`. After the review: subagents go to the project root (`--project`), snippet paths computed from `--dir`, lane sections rendered from the selection, a primary agent required, level 3 asks for API keys separately from CLIs, images and CLI installs pinned, an activation summary at the end of every install.
 
-[Unreleased]: https://github.com/aunysillyme/model-orchestrator/compare/v1.1.7...HEAD
+[Unreleased]: https://github.com/aunysillyme/model-orchestrator/compare/v1.1.8...HEAD
+[1.1.8]: https://github.com/aunysillyme/model-orchestrator/compare/v1.1.7...v1.1.8
 [1.1.7]: https://github.com/aunysillyme/model-orchestrator/compare/v1.1.6...v1.1.7
 [1.1.6]: https://github.com/aunysillyme/model-orchestrator/compare/v1.1.5...v1.1.6
 [1.1.5]: https://github.com/aunysillyme/model-orchestrator/compare/v1.1.4...v1.1.5

@@ -479,3 +479,16 @@ test('landing breadcrumb is Home with the same portfolio destination', () => {
   assert.ok(existsSync(path.join(out,'assets/navigation.js')));
   assert.match(readFileSync(path.join(out,'assets/site.js'),'utf8'),/setupNavigation\(\)/);
 });
+
+test('every page describes the built package and names the supported Google CLI', () => {
+  const { version } = JSON.parse(readFileSync(path.join(here, '..', 'package.json'), 'utf8'));
+  for (const route of routes) {
+    const html = readFileSync(path.join(out, route, 'index.html'), 'utf8');
+    const data = JSON.parse(html.match(/<script type="application\/ld\+json">([\s\S]+?)<\/script>/)[1]);
+    for (const [type, field] of [['SoftwareSourceCode', 'version'], ['SoftwareApplication', 'softwareVersion']]) {
+      const entity = data['@graph'].find(item => item['@type'] === type);
+      assert.equal(entity[field], version, route);
+      assert.match(entity.description, /Antigravity CLI/);
+    }
+  }
+});

@@ -90,9 +90,9 @@ export function renderMarkdown(markdown, source) {
   });
 }
 
-const landingDescription = 'Open-source model router for Claude Code, Codex and Gemini CLI: routing rules, 8 subagents, hooks and an aunx CLI runner. Install via npx (MIT).';
+const landingDescription = 'Open-source model router for Claude Code, Codex and Gemini (via Antigravity CLI): routing rules, 8 subagents, hooks and an aunx CLI runner. Install via npx (MIT).';
 
-function buildJsonLd(route, title) {
+function buildJsonLd(route, title, version) {
   const graph = [
     {
       "@type": "SoftwareSourceCode",
@@ -103,7 +103,7 @@ function buildJsonLd(route, title) {
       "codeRepository": repository,
       "programmingLanguage": "JavaScript",
       "runtimePlatform": "Node.js",
-      "version": "1.1.4",
+      "version": version,
       "license": "https://spdx.org/licenses/MIT.html",
       "author": { "@id": "https://aunysillyme.dev/#person" },
       "sameAs": [
@@ -120,7 +120,7 @@ function buildJsonLd(route, title) {
       "applicationCategory": "DeveloperApplication",
       "operatingSystem": "macOS, Linux, Windows",
       "softwareRequirements": "Node.js 18+",
-      "softwareVersion": "1.1.4",
+      "softwareVersion": version,
       "isAccessibleForFree": true,
       "license": "https://spdx.org/licenses/MIT.html",
       "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
@@ -168,10 +168,10 @@ function buildJsonLd(route, title) {
   return JSON.stringify({ "@context": "https://schema.org", "@graph": graph });
 }
 
-export function documentHtml({title, description, route, body, discovery = true}) {
+export function documentHtml({version, title, description, route, body, discovery = true}) {
   const socialImage = `${origin}/assets/social-preview.png`;
   const socialAlt = 'Model-orchestrator: the right model for the right job. Dark green repository card with Auny’s avatar and a three-tone green border.';
-  const jsonLd = buildJsonLd(route, title);
+  const jsonLd = buildJsonLd(route, title, version);
   return `<!doctype html><html lang="en"><head><!-- Google tag (gtag.js) -->
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-HK1CE993HY"></script>
 <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','G-HK1CE993HY');</script>
