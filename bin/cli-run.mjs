@@ -1177,7 +1177,7 @@ export function runBounded(argv, timeoutSec, maxBuffer = 16 * 1024 * 1024) {
       timedOut = true;
       killGroup();
     }, timeoutSec * 1000);
-    child.stdout.on('data', (d) => {
+    child.stdout?.on('data', (d) => {
       outBytes += d.length;
       if (outBytes > maxBuffer) {
         if (!overrun) {
@@ -1188,7 +1188,7 @@ export function runBounded(argv, timeoutSec, maxBuffer = 16 * 1024 * 1024) {
       }
       out += outDec.write(d);
     });
-    child.stderr.on('data', (d) => {
+    child.stderr?.on('data', (d) => {
       errBytes += d.length;
       if (errBytes <= 64 * 1024) err += errDec.write(d);
     });
@@ -1201,8 +1201,8 @@ export function runBounded(argv, timeoutSec, maxBuffer = 16 * 1024 * 1024) {
       // Give trailing bytes a chance to arrive, then release our capture pipes.
       // Descendants may keep their ends open long after the direct child exits.
       setTimeout(() => {
-        child.stdout.destroy();
-        child.stderr.destroy();
+        child.stdout?.destroy();
+        child.stderr?.destroy();
         out += outDec.end();
         err += errDec.end();
         resolveRun({ status, signal, stdout: out, stderr: err, error, timedOut, overrun, interrupted, outBytes, seconds: (Date.now() - t0) / 1000 });

@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { CATALOG_MODELS } from '../src/catalog.js';
+import { AIS, CATALOG_MODELS, PROVIDERS, providerById } from '../src/catalog.js';
 import { readResults, ROOT, validateResults } from '../proof/scripts/lib.js';
 import { proofMarkdown } from '../proof/scripts/render.js';
 
@@ -50,13 +50,30 @@ test('proof page is generated from results.json with dates beside every figure',
   assert.equal(readFileSync(join(ROOT, 'proof', 'README.md'), 'utf8'), proofMarkdown(readResults()));
 });
 
-test('catalog model snapshot is dated and has not expired', () => {
+test('each gateway provider has dated evidence and reports upcoming or expired reviews', () => {
   const today = new Date().toISOString().slice(0, 10);
-  assert.match(CATALOG_MODELS.measuredAt, /^\d{4}-\d{2}-\d{2}$/);
-  assert.match(CATALOG_MODELS.expiresAt, /^\d{4}-\d{2}-\d{2}$/);
-  assert.ok(CATALOG_MODELS.measuredAt <= today);
-  if (CATALOG_MODELS.expiresAt < today) console.warn('catalog model snapshot expired; verify the provider model catalog and refresh it');
-  assert.ok(CATALOG_MODELS.expiresAt >= CATALOG_MODELS.measuredAt);
+  const soon = new Date(Date.parse(today) + 7 * 86400000).toISOString().slice(0, 10);
+  const sources = [...PROVIDERS, ...AIS.filter(ai => ai.gatewayModel)];
+  for (const { id, modelsChecked, modelsExpires, modelsSource } of sources) {
+    assert.match(modelsSource, /^https:\/\//, id);
+    for (const date of [modelsChecked, modelsExpires]) {
+      assert.match(date, /^\d{4}-\d{2}-\d{2}$/, id);
+      assert.equal(new Date(date).toISOString().slice(0, 10), date, id);
+    }
+    assert.ok(modelsChecked <= today && modelsChecked < modelsExpires, id);
+    if (modelsExpires <= soon) {
+      const status = modelsExpires < today ? 'expired' : 'expires';
+      console.warn(`${id} model snapshot ${status} ${modelsExpires}. Recheck ${modelsSource}`);
+    }
+  }
+  assert.ok(sources.some(p => p.modelsChecked === CATALOG_MODELS.measuredAt && p.modelsExpires === CATALOG_MODELS.expiresAt));
+});
+
+test('Google gateway review is due before the announced fast model rate change', () => {
+  const google = providerById.google;
+  assert.match(google.pricingNote, /google-fast.*January 1, 2027/);
+  assert.match(google.pricingSource, /^https:\/\/aistudio\.google\.com\/docs\/pricing/);
+  assert.ok(google.modelsExpires < '2027-01-01');
 });
 
 test('proof fixtures include passing controls and assert exact failure codes', async () => {

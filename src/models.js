@@ -16,6 +16,7 @@ const object = value => value && typeof value === 'object' && !Array.isArray(val
 const price = value => typeof value === 'number' && Number.isFinite(value) && value >= 0;
 const cells = line => line.trim().replace(/^\||\|$/g, '').split('|').map(c => c.trim());
 const stamp = value => typeof value === 'string' && /^\d{4}-\d{2}-\d{2}T.*(?:Z|[+-]\d{2}:\d{2})$/.test(value) ? Date.parse(value) : NaN;
+export const SNAPSHOT_MAX_AGE_MS = 72 * 3600000;
 
 function readModelFile(path) {
   const absolute = resolve(path);
@@ -71,7 +72,12 @@ function validateLineup(lineup) {
 export function resolveModels(lineup, aliases = {}, previous = null, { approveFamilies = [], approveTiers = {} } = {}) {
   validateLineup(lineup);
   if (previous) validateSnapshot(previous, { allowHeld: true, fresh: false });
-  const known = new Set([...Object.values(MODEL_POLICY.tiers).map(t => t.family), ...(previous?.known_unrouted_families || [])]);
+  const known = new Set(Object.values(MODEL_POLICY.tiers).map(t => t.family));
+  // Acknowledgement of an unrouted model follows its exact ID, including on
+  // repeated probes of a blocked snapshot. Drop absent and replaced IDs.
+  for (const family of previous?.known_unrouted_families || []) {
+    if (Object.hasOwn(lineup, family) && previous.lineup[family]?.id === lineup[family].id) known.add(family);
+  }
   for (const approval of approveFamilies) {
     const parts = typeof approval === 'string' ? approval.split('=') : [];
     const [family, id] = parts;
@@ -107,7 +113,7 @@ export function validateSnapshot(snapshot, { allowHeld = false, fresh = true } =
   if (!object(snapshot) || snapshot.schema !== 1 || snapshot.source !== MODEL_DOCS ||
      snapshot.policy_checked !== MODEL_POLICY.checked) fail('invalid snapshot schema or source');
   const age = Date.now() - stamp(snapshot.as_of);
-  if (!Number.isFinite(age) || age < -300000 || (fresh && age > 72 * 3600000)) fail('snapshot timestamp is stale, future or invalid');
+  if (!Number.isFinite(age) || age < -300000 || (fresh && age > SNAPSHOT_MAX_AGE_MS)) fail('snapshot timestamp is stale, future or invalid');
   validateLineup(snapshot.lineup);
   if (!Array.isArray(snapshot.known_unrouted_families) || snapshot.known_unrouted_families.some(f => typeof f !== 'string' ||
      !/^[a-z]{1,20}$/.test(f))) fail('invalid known families');

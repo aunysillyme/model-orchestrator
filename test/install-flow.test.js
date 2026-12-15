@@ -179,7 +179,7 @@ test('edit screen exposes selection, main agent, companions, plans and API keys 
     [[], 'e\n3\n2\ny\n', (m) => assert.equal(m.primary, 'codex')],
     [[], 'e\n4\n1,3\ny\n', (m) => assert.deepEqual(m.tools, ['codecalc', 'context7'])],
     [['--ais', 'codex'], 'e\n6\n3\ny\ny\n', (m) => {
-      assert.deepEqual(m.plans, { codex: 'pro-20x' });
+      assert.deepEqual(m.plans, { codex: 'pro-200' });
       assert.deepEqual(m.effortAuto, ['codex']);
     }],
     [['--level', '3'], 'e\n7\n2\ny\n', (m) => assert.deepEqual(m.apis, ['openai'])]
@@ -211,7 +211,7 @@ test('later edits preserve an explicitly edited level and subscription consent',
     assert.equal(r.status, 0, r.stdout + r.stderr);
     const m = JSON.parse(readFileSync(join(dir, 'MANIFEST.json'), 'utf8'));
     assert.equal(m.level, 3);
-    assert.deepEqual(m.plans, { codex: 'pro-20x' });
+    assert.deepEqual(m.plans, { codex: 'pro-200' });
     assert.deepEqual(m.effortAuto, ['codex']);
   } finally { f.close(); }
 });

@@ -19,7 +19,7 @@ npm run dry-run          # plan a level 2 install and write nothing
 node bin/cli.js --help
 ```
 
-CI runs the same on Ubuntu, macOS and Windows across Node 18, 20 and 22, then packs the tarball and installs it into a clean consumer project. Check the CI matrix for platform behavior beyond your local machine.
+CI runs the same on Ubuntu, macOS and Windows across Node 18, 20, 22 and 24, then packs the tarball and installs it into a clean consumer project. Check the CI matrix for platform behavior beyond your local machine.
 
 The separate Node 22 lint job runs `npm ci` and all three static checks. Runtime stays dependency-free. Biome and TypeScript are exact-pinned development tools; keep `package-lock.json` in version control. The formatter is disabled. Wrap source lines by hand and preserve rendered string bytes. After template edits, run `npm run gen:agensi` and `npm run gen:plugin`.
 

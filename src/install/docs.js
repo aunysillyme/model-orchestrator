@@ -236,7 +236,9 @@ export function proofSteps(opts) {
       "check, not proof that every future task follows the rules.")
   ];
   if (level >= 2) {
-    steps.push(("Run `node bin/cli-run.mjs --doctor` from this folder, or `aunx cli-run --doctor` from your project " +
+    const path = opts.rulesPath || 'ai-orchestrator';
+    const runner = path === 'ai-orchestrator' ? 'aunx cli-run' : 'aunx cli-run --dir ' + shellQuote(path.startsWith('--') ? './' + path : path);
+    steps.push((`Run \`node bin/cli-run.mjs --doctor\` from this folder, or \`${runner} --doctor\` from your project ` +
       "root. It checks binary presence, not authentication or loaded instructions, and prints the model and " +
       "effort each lane is pinned to. `--doctor --run` additionally uses a little quota to test live " +
       "responses. No enabled lanes means delegation is inactive."));
@@ -248,7 +250,7 @@ export function proofSteps(opts) {
     if (selected.some(a => a.facts.cliRun)) {
       steps.push(("To test a real output contract, choose an enabled lane from `bin/lanes.json` and run `node " +
         "bin/cli-run.mjs <lane> 'Return only {\"sorted\":[\"apple\",\"banana\",\"pear\"]}' --expect-json`. The same " +
-        "command is available as `aunx cli-run <lane>` with those arguments. This uses quota. Expect JSON and " +
+        `command is available as \`${runner} <lane>\` with those arguments from your project root. This uses quota. Expect JSON and ` +
         "exit 0; inspect the array yourself. A non-JSON response exits 10, a missing binary exits 13, and an " +
         "authentication failure reports the vendor error. The explicit lane tests execution; your main agent " +
         "still makes delegation decisions."));
@@ -321,7 +323,7 @@ export function vars(opts) {
   const snippet = snippetFor(primary);
   const steps = activationSteps({ level, selected, primary, tools, dir: opts.dir, project: opts.project, applySnippets: opts.applySnippets,
      authStatuses: opts.authStatuses, registrations: opts.registrations, detected: opts.detected });
-  const proofs = proofSteps({ level, primary, selected });
+  const proofs = proofSteps({ level, primary, selected, rulesPath });
   const routingFile = level >= 2 ? 'ROUTING.md' : 'ORCHESTRATOR.md';
   // The path route-gate.mjs and subagent-context.mjs resolve at runtime,
   // relative to CLAUDE_PROJECT_DIR. Mirrors the RULES_PATH fallback below:

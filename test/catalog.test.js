@@ -19,7 +19,7 @@ test('every AI has the fields the installer relies on, and ids are unique', () =
     ids.add(a.id);
     assert.ok(a.name && a.vendor && a.summary && a.auth, a.id + ' is missing a text field');
     assert.ok(['agent-cli', 'chat', 'local-runtime'].includes(a.facts.kind), a.id + ' kind');
-    assert.ok(['subscription', 'pay-per-token', 'free', 'local'].includes(a.facts.billing), a.id + ' access');
+    assert.ok(['subscription', 'pay-per-token', 'free', 'local', 'provider-dependent'].includes(a.facts.billing), a.id + ' access');
     assert.ok([1, 2, 3].includes(a.minLevel), a.id + ' minLevel');
     assert.equal(typeof a.facts.cliRun, 'boolean', a.id + ' cliRun');
     const shapes = ['npm', 'script', 'url'].filter((k) => k in a.install);
@@ -192,4 +192,27 @@ test('CLI_LANES and EFFORT_LANES stay in sync with bin/cli-run.mjs', () => {
 
 test('no plan carries a tierModels value', () => {
   for (const ai of AIS) for (const plan of ai.plans || []) assert.equal(plan.tierModels ?? null, null, `${ai.id}/${plan.id}`);
+});
+
+test('current plan IDs are distinct from compatible legacy IDs and retain source dates', () => {
+  for (const [id, current, legacy] of [
+    ['claude-code', ['pro', 'max', 'ultra'], ['max-5x', 'max-20x']],
+    ['codex', ['plus', 'pro-100', 'pro-200', 'pro-500'], ['pro-5x', 'pro-20x']],
+    ['agy', ['ai-pro', 'ultra-5x', 'ultra-20x'], []],
+    ['grok', ['free', 'plus', 'premium', 'super', 'ultra'], ['supergrok', 'supergrok-plus', 'x-premium-plus']]
+  ]) {
+    const plans = byId[id].plans;
+    assert.deepEqual(plans.filter(p => !p.legacy).map(p => p.id), current);
+    assert.deepEqual(plans.filter(p => p.legacy).map(p => p.id), legacy);
+    for (const plan of plans) {
+      assert.equal(/legacy/.test(plan.name), !!plan.legacy);
+      if (!plan.legacy) assert.ok(plan.checked >= '2026-12-14', id);
+    }
+  }
+});
+
+test('pinned package requirements appear in the generated catalog', () => {
+  const md = catalogMarkdown();
+  assert.match(md, /Qwen Code CLI \(Alibaba, Node\.js 22\+\)/);
+  assert.match(md, /@upstash\/context7-mcp@[^\n]*Node\.js 20\.18\.1\+/);
 });

@@ -14,7 +14,9 @@ Choose metered API providers with `--apis` or the level 3 edit menu, separately 
 
 ## 2. Bind to aliases and configure job policies
 
-Selected providers and the optional local runtime get gateway aliases such as `bulk-cheap`, `standard`, `deep` and `local-small`. Update an alias's configured model when changing providers or models.
+Run `npx model-orchestrator --list` for model IDs, provider sources, review dates and announced rate changes. Selected providers and the optional local runtime get gateway aliases such as `bulk-cheap`, `standard`, `deep` and `local-small`. Update an alias's configured model when changing providers or models. The `live-fast` alias selects a model. Enable the appropriate search tool on the request for current information. Verify live access, rates and context limits with the selected provider before scheduling work. Treat missing gateway pricing as unknown.
+
+After a provider change, check the preview for retained edits to `vm/gateway.config.yaml` and `vm/docker-compose.yml`. Reconcile the aliases with the variables passed by Compose before restarting services.
 
 For jobs you add, configure an eligible lane, token limits, spending limits and any escalation policy. Define the checks that justify a retry or a stronger model and the authorization each step needs.
 
@@ -76,4 +78,4 @@ If selected, Context7 retrieves documentation over the network, including when i
 
 ## What the installer gives you at this level
 
-Everything from Parts 1 and 2, plus `vm/README.md` · `vm/setup-vm.sh` · `vm/docker-compose.yml` · `vm/gateway.config.yaml` (one lane per provider you selected, keys by name only) · `vm/ENVIRONMENT.md` · `vm/box-CLAUDE.md` · `vm/PRIVACY_GATES.md` · `vm/jobs/` (a weekly audit timer + service, and an index that names what watches each job).
+Everything from Parts 1 and 2, plus `vm/README.md` · `vm/setup-vm.sh` · `vm/docker-compose.yml` · `vm/gateway.config.yaml` (aliases for each selected provider, keys by name only) · `vm/ENVIRONMENT.md` · `vm/box-CLAUDE.md` · `vm/PRIVACY_GATES.md` · `vm/jobs/` (a weekly audit timer + service, and an index that names what watches each job).

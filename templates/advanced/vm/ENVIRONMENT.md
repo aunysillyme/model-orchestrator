@@ -29,4 +29,5 @@ When migrating, use `--update-docs` for unchanged managed documents, review pres
 - Never print a value in a terminal or a log. Verify by length or by a hash prefix.
 - Never pass a value on a command line; argv is world-readable on Linux. Use `curl --config -` fed from `printf`, or a tool's own env-var option.
 - Never commit a file that contains a value. Add a secret scanner as a pre-push hook.
-- Subscription CLIs (`claude`, `codex`, `agy`, `grok`, `hermes`) keep their own sign-in state; they need none of these names.
+- Subscription CLIs (`claude`, `codex`, `agy`, `grok`) keep their own sign-in state.
+- Check the provider you selected in Hermes before dispatch. Its billing and authentication depend on that provider.

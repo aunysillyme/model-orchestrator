@@ -4,6 +4,7 @@ Maintainer checklist for a versioned release through the existing trusted-publis
 
 1. Every change in the release has a line under `[Unreleased]` in `CHANGELOG.md`, in one of the Keep a Changelog categories (Added, Changed, Deprecated, Removed, Fixed, Security).
 2. Move `[Unreleased]` to `[X.Y.Z] - YYYY-MM-DD`, add the compare link at the bottom of the file, and set the same version in `package.json`. Then `npm run gen:plugin`, so `plugin/.claude-plugin/plugin.json` carries the same version (`test/plugin.test.js` fails until it does), and `claude plugin validate --strict plugin` to confirm the bundle still passes Claude Code's own check.
+   The website embeds the source package version in structured data. Run `npm --prefix website ci` and `npm --prefix website run build`, inspect the generated scripts, run `node website/security.mjs --write` and commit the refreshed `vercel.json` after `npm --prefix website run check` passes. The visible latest release still comes from npm.
 3. `npm test` green locally; CI green on the last push to `main`.
 4. `git tag -a vX.Y.Z -m "X.Y.Z: <one line>"` and `git push origin main --tags`.
 5. `gh release create vX.Y.Z --notes-from-tag` or paste the changelog section as the notes.

@@ -38,18 +38,19 @@ test('DELEGATION_MATRIX for multiple selected AIs assigns from their capability 
   assert.match(content(files, join('protocols', 'gap-analysis.md')), /cli-run codex --audit.*different model family/);
 });
 
-test('DELEGATION_MATRIX full stack computes free bulk and retains local and fan-out routes', () => {
+test('DELEGATION_MATRIX full stack avoids assuming free inference and retains local and fan-out routes', () => {
   const files = docs(AIS.filter((ai) => ai.facts.kind !== 'chat').map((ai) => ai.id));
   const matrix = content(files, 'DELEGATION_MATRIX.md');
   for (const pick of ['`cli-run hermes`', 'Ollama (local models) on your machine', '`cli-run agy`', '`cli-run codex --audit`']) {
     assert.ok(matrix.includes(pick), pick);
   }
   assert.match(matrix, /Batch APIs/);
-  assert.match(matrix, /A free model can carry routing decisions/);
+  assert.doesNotMatch(matrix, /A free model can carry routing decisions/);
   assert.match(content(files, 'ROUTING.md'), /N independent units.*cli-run agy/);
   assert.doesNotMatch(matrix, /One document larger than the main agent holds/, 'unknown context capacities cannot claim a largest-context route');
   const manifest = JSON.parse(content(files, 'MANIFEST.json'));
-  assert.equal(manifest.roles.bulk.ai, 'hermes');
+  assert.equal(manifest.roles.bulk.ai, 'claude-code');
+  assert.match(manifest.roles.bulk.why, /subscription billing/);
   assert.equal(manifest.roles.private.ai, 'ollama');
 });
 

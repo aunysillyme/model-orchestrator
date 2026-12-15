@@ -33,7 +33,7 @@ test('worked example (a): Claude Code only keeps main-agent work and honest gaps
 });
 
 test('bulk runner reason is present only for external cli-run lanes at level 2 or higher', () => {
-  const selected = select('claude-code', 'hermes');
+  const selected = select('codex', 'claude-code');
   const primary = byId['claude-code'];
   assert.doesNotMatch(assignRoles({selected, primary, level: 1}).roles.bulk.why, /runs through cli-run/);
   assert.match(assignRoles({selected, primary, level: 2}).roles.bulk.why, /runs through cli-run/);
@@ -72,10 +72,10 @@ test('worked example (e): chat-only work is pasted into the main agent', () => {
   assert.doesNotMatch(table, /cli-run/);
 });
 
-test('worked example (f): full stack derives free bulk and independent review', () => {
+test('worked example (f): full stack favors known subscription billing and independent review', () => {
   const assignment = result(['claude-code', 'codex', 'agy', 'grok', 'hermes', 'qwen', 'ollama']);
   assert.deepEqual(picks(assignment), {
-    ...mainRoles('claude-code'), review: 'codex', verify: 'codex', research: 'claude-code', bulk: 'hermes', private: 'ollama', 'fan-out': 'agy'
+    ...mainRoles('claude-code'), review: 'codex', verify: 'codex', research: 'claude-code', bulk: 'claude-code', private: 'ollama', 'fan-out': 'agy'
   });
   assert.equal(assignment.roles.private.via, 'local');
   assert.ok(!Object.values(assignment.roles).some((r) => r.ai === 'qwen'));
@@ -144,7 +144,26 @@ test('bulk orders known metered input rates and preserves selection for unknown 
   const assignment = assignRoles({ selected: [unknown, cheap], primary: unknown });
   assert.equal(assignment.roles.bulk.ai, 'unknown');
   assert.match(assignment.roles.bulk.why, /check your provider's rate/i);
-  assert.deepEqual(['ollama', 'hermes', 'codex', 'qwen'].map((id) => costRank(byId[id])), [0, 1, 2, 3]);
+  assert.deepEqual(['ollama', 'hermes', 'codex', 'qwen'].map((id) => costRank(byId[id])), [0, Infinity, 2, 3]);
+  assert.equal(costRank({ facts: { billing: 'free' } }), 1);
+});
+
+test('Hermes never implies free provider calls, including when selected first or alone', () => {
+  assert.equal(byId.hermes.facts.billing, 'provider-dependent');
+  assert.equal(result(['hermes', 'codex']).roles.bulk.ai, 'codex');
+  const { bulk } = result(['hermes']).roles;
+  assert.equal(bulk.ai, 'hermes');
+  assert.match(bulk.why, /provider-dependent billing.*fallback costs/);
+  assert.doesNotMatch(bulk.why, /free|Infinity/);
+});
+
+test('main-agent verification distinguishes findings from completion when both agents ship', () => {
+  const primary = byId['claude-code'];
+  const selected = [primary];
+  const agents = { verify: 'finding-verifier', done: 'done-verifier' };
+  const assignment = assignRoles({ selected, primary });
+  assert.match(roleTable(assignment, { selected, primary, agents }), /`finding-verifier` for findings, `done-verifier` for completion/);
+  assert.doesNotMatch(roleTable(assignment, { selected, primary, agents: { verify: agents.verify } }), /done-verifier/);
 });
 
 test('assignment and primary inference never mutate caller arrays', () => {

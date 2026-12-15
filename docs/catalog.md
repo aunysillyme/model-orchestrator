@@ -21,9 +21,11 @@ Generated from `src/catalog.js`. Do not hand-edit; `npm run gen:catalog` rewrite
 - **Reads rules from:** `CLAUDE.md` · subagents in `.claude/agents/`
 - **cli-run lane:** yes
 - **Plans:**
-  - Claude Pro (base headroom, checked 2026-09-12; tier models: unverified): https://claude.com/pricing
-  - Claude Max 5x (high headroom, checked 2026-09-12; tier models: unverified): https://claude.com/pricing
-  - Claude Max 20x (max headroom, checked 2026-09-12; tier models: unverified): https://claude.com/pricing
+  - Claude Pro (base headroom, checked 2026-12-14; tier models: unverified): https://claude.com/pricing
+  - Claude Max (high headroom, checked 2026-12-14; tier models: unverified): https://claude.com/pricing
+  - Claude Ultra (max headroom, checked 2026-12-14; tier models: unverified): https://claude.com/pricing
+  - Claude Max 5x (legacy) (high headroom, checked 2026-09-12; tier models: unverified): https://claude.com/pricing
+  - Claude Max 20x (legacy) (max headroom, checked 2026-09-12; tier models: unverified): https://claude.com/pricing
 - **Built against:** 2.1.285 (the same number the npm pin uses)
 
 **Capability facts.** An unverified value needs a current capability check before use. Role assignments come from the selected stack, using these facts.
@@ -54,9 +56,12 @@ Generated from `src/catalog.js`. Do not hand-edit; `npm run gen:catalog` rewrite
 - **Reads rules from:** `AGENTS.md`
 - **cli-run lane:** yes
 - **Plans:**
-  - ChatGPT Plus (base headroom, checked 2026-09-12; tier models: unverified): https://learn.chatgpt.com/codex/pricing.md
-  - ChatGPT Pro 5x (high headroom, checked 2026-09-12; tier models: unverified): https://learn.chatgpt.com/codex/pricing.md
-  - ChatGPT Pro 20x (max headroom, checked 2026-09-12; tier models: unverified): https://learn.chatgpt.com/codex/pricing.md
+  - ChatGPT Plus (base headroom, checked 2026-12-14; tier models: unverified): https://learn.chatgpt.com/docs/pricing
+  - ChatGPT Pro ($100/month) (high headroom, checked 2026-12-14; tier models: unverified): https://learn.chatgpt.com/docs/pricing
+  - ChatGPT Pro ($200/month) (high headroom, checked 2026-12-14; tier models: unverified): https://learn.chatgpt.com/docs/pricing
+  - ChatGPT Pro ($500/month) (max headroom, checked 2026-12-14; tier models: unverified): https://learn.chatgpt.com/docs/pricing
+  - ChatGPT Pro 5x (legacy) (high headroom, checked 2026-09-12; tier models: unverified): https://learn.chatgpt.com/codex/pricing.md
+  - ChatGPT Pro 20x (legacy) (max headroom, checked 2026-09-12; tier models: unverified): https://learn.chatgpt.com/codex/pricing.md
 - **Built against:** 0.153.4 (the same number the npm pin uses)
 
 **Capability facts.** An unverified value needs a current capability check before use. Role assignments come from the selected stack, using these facts.
@@ -87,9 +92,9 @@ Generated from `src/catalog.js`. Do not hand-edit; `npm run gen:catalog` rewrite
 - **Reads rules from:** `GEMINI.md` · subagents in `.agents/agents/`
 - **cli-run lane:** yes
 - **Plans:**
-  - Google AI Pro (base headroom, checked 2026-09-12; tier models: unverified): https://gemini.google/subscriptions/
-  - Google AI Ultra 5x (high headroom, checked 2026-09-12; tier models: unverified): https://gemini.google/subscriptions/
-  - Google AI Ultra 20x (max headroom, checked 2026-09-12; tier models: unverified): https://gemini.google/subscriptions/
+  - Google AI Pro (base headroom, checked 2026-12-14; tier models: unverified): https://gemini.google/subscriptions/
+  - Google AI Ultra 5x (high headroom, checked 2026-12-14; tier models: unverified): https://gemini.google/subscriptions/
+  - Google AI Ultra 20x (max headroom, checked 2026-12-14; tier models: unverified): https://gemini.google/subscriptions/
 - **Built against:** 1.1.27
 - **Note:** Google retired Code Assist for individuals (including consumer sign-in), though enterprise and API-key access to Gemini CLI (`gemini`) continue. model-orchestrator supports `agy` for Google AI plans; do not install `gemini` for this stack.
 
@@ -112,17 +117,22 @@ Generated from `src/catalog.js`. Do not hand-edit; `npm run gen:catalog` rewrite
 | `loadsProjectRules` | unverified |
 | `agentDefinitions` | .agents/agents |
 
-### `grok` · Grok CLI (xAI, X Premium)
+### `grok` · Grok Build CLI (xAI)
 
 - **Kind:** agent-cli · **Billing:** subscription · **Level:** 1+
-- **What it is:** xAI's terminal agent with first-party X and web search tools; searches are covered by the subscription rather than billed per call. liveWeb: UNVERIFIED against a vendor doc; inherited from the 0.1.x catalog.
+- **What it is:** xAI's terminal agent with X and web search tools. Usage depends on your plan. Third-party models are billed separately. liveWeb: UNVERIFIED against a vendor doc; inherited from the 0.1.x catalog.
 - **Install:** vendor script (read it first): `https://x.ai/cli/install.sh`
 - **Sign in:** `grok login` (add `--device-auth` on a headless machine)
 - **cli-run lane:** yes
 - **Plans:**
-  - SuperGrok (base headroom, checked 2026-09-12; tier models: unverified): https://x.ai/news/grok-build-cli
-  - SuperGrok Plus (high headroom, checked 2026-09-12; tier models: unverified): https://x.ai/pricing
-  - X Premium Plus (base headroom, checked 2026-09-12; tier models: unverified): https://x.ai/news/grok-build-cli
+  - Grok Free (base headroom, checked 2026-12-14; tier models: unverified): https://grok.com/pricing
+  - Grok Plus (base headroom, checked 2026-12-14; tier models: unverified): https://grok.com/pricing
+  - Grok Premium (high headroom, checked 2026-12-14; tier models: unverified): https://grok.com/pricing
+  - Grok Super (high headroom, checked 2026-12-14; tier models: unverified): https://grok.com/pricing
+  - Grok Ultra (max headroom, checked 2026-12-14; tier models: unverified): https://grok.com/pricing
+  - SuperGrok (legacy) (base headroom, checked 2026-09-12; tier models: unverified): https://x.ai/news/grok-build-cli
+  - SuperGrok Plus (legacy) (high headroom, checked 2026-09-12; tier models: unverified): https://x.ai/pricing
+  - X Premium Plus (legacy) (base headroom, checked 2026-09-12; tier models: unverified): https://x.ai/news/grok-build-cli
 - **Built against:** 1.0.5
 
 **Capability facts.** An unverified value needs a current capability check before use. Role assignments come from the selected stack, using these facts.
@@ -146,8 +156,8 @@ Generated from `src/catalog.js`. Do not hand-edit; `npm run gen:catalog` rewrite
 
 ### `hermes` · Hermes Agent (Nous Research)
 
-- **Kind:** agent-cli · **Billing:** free · **Level:** 2+
-- **What it is:** A free terminal agent that chains whichever providers you authenticate
+- **Kind:** agent-cli · **Billing:** provider-dependent · **Level:** 2+
+- **What it is:** A terminal agent that chains providers. Check the inference rate for each provider and fallback before dispatch.
 - **Install:** https://github.com/NousResearch/hermes-agent
 - **Sign in:** `hermes auth add <provider>` per provider; its own fallback chain handles outages
 - **cli-run lane:** yes
@@ -159,7 +169,7 @@ Generated from `src/catalog.js`. Do not hand-edit; `npm run gen:catalog` rewrite
 |---|---|
 | `modelFamily` | unverified |
 | `kind` | agent-cli |
-| `billing` | free |
+| `billing` | provider-dependent |
 | `pricing` | unverified |
 | `headless` | yes |
 | `cliRun` | yes |
@@ -172,7 +182,7 @@ Generated from `src/catalog.js`. Do not hand-edit; `npm run gen:catalog` rewrite
 | `loadsProjectRules` | no |
 | `agentDefinitions` | unverified |
 
-### `qwen` · Qwen Code CLI (Alibaba, provider-agnostic)
+### `qwen` · Qwen Code CLI (Alibaba, Node.js 22+)
 
 - **Kind:** agent-cli · **Billing:** pay-per-token · **Level:** 2+
 - **What it is:** A provider-agnostic terminal agent; you supply the API key, so its rate is your provider's rate
@@ -331,7 +341,7 @@ Model-orchestrator project activation merges supported MCP entries for selected 
 
 - **Repo:** https://github.com/upstash/context7
 - **Gives:** up-to-date, version-specific documentation and code examples for libraries, SDKs, APIs and CLIs, pulled into the prompt; tells the agent what the code is SUPPOSED to do. Paired with codecalc, which runs the code and proves what it actually does: docs never stand as proof, and where they disagree the run wins
-- **Install:** `npx -y @upstash/context7-mcp@4.1.1` (needs Node.js 18+ for the local server or the ctx7 CLI; a free CONTEXT7_API_KEY is optional, for higher rate limits (it works anonymously at the base rate))
+- **Install:** `npx -y @upstash/context7-mcp@4.1.1` (needs Node.js 20.18.1+ for the pinned local server. A free CONTEXT7_API_KEY is optional for higher rate limits.)
 - **Vendor command auto-registration:** none; use project activation or merge the supplied snippets in `mcp/` using the tool guide
 - **Default:** not selected
 
