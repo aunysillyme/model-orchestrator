@@ -50,16 +50,24 @@ const fs = require('node:fs');
 const { join } = require('node:path');
 const args = process.argv.slice(2);
 const reply = JSON.parse(fs.readFileSync(join(__dirname, 'reply.json'), 'utf8'));
-const input = args[0] === 'run' && reply.skipInput ? '' : fs.readFileSync(0, 'utf8');
-fs.appendFileSync(join(__dirname, 'calls.jsonl'), JSON.stringify({ args, input }) + '\\n');
-if (args[0] === 'models') {
-  if (reply.delay) setTimeout(() => {}, reply.delay);
-  process.stdout.write(reply.list);
-  process.exitCode = reply.listCode || 0;
-} else if (args[0] === 'run') {
-  process.stdout.write(reply.output);
-  process.exitCode = reply.exitCode || 0;
-} else process.exitCode = 99;
+// The listing has no stdin. Only the run command receives a pipe.
+function replyToCommand(input) {
+  fs.appendFileSync(join(__dirname, 'calls.jsonl'), JSON.stringify({ args, input }) + '\\n');
+  if (args[0] === 'models') {
+    if (reply.delay) setTimeout(() => {}, reply.delay);
+    process.stdout.write(reply.list);
+    process.exitCode = reply.listCode || 0;
+  } else if (args[0] === 'run') {
+    process.stdout.write(reply.output);
+    process.exitCode = reply.exitCode || 0;
+  } else process.exitCode = 99;
+}
+if (args[0] === 'run' && !reply.skipInput) {
+  let input = '';
+  process.stdin.setEncoding('utf8');
+  process.stdin.on('data', chunk => { input += chunk; });
+  process.stdin.on('end', () => replyToCommand(input));
+} else replyToCommand('');
 `;
 
 function records(path) {
