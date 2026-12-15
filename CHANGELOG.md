@@ -4,6 +4,10 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
+### Changed
+
+- Refresh the Level 2 walkthrough and the website’s offline release version from npm 1.3.0.
+
 ## [1.3.0] - 2026-12-15
 
 ### Added
