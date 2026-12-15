@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "environment": {
-    "node": "v22.23.3",
+    "node": "v22.23.5",
     "platform": "linux",
     "arch": "x64"
   },
@@ -10,7 +10,7 @@
       "id": "install-dry-ms",
       "label": "Dry install wall time",
       "kind": "reproducible",
-      "value": 75.317503,
+      "value": 77.398353,
       "unit": "ms median",
       "measuredAt": "2026-12-15",
       "method": "Spawn a fresh Node installer process per sample; level 2, Claude Code + Codex, no companions, --dry. Includes Node startup and planning; writes no install files. Isolated home and PATH, no real vendors.",
@@ -18,20 +18,20 @@
       "script": "proof/scripts/install-time.js",
       "expiresAt": "2026-12-29",
       "samples": [
-        81.516148,
-        75.317503,
-        64.028726,
-        76.141864,
-        64.630776,
-        62.784134,
-        75.932924
+        75.449143,
+        81.105851,
+        78.311889,
+        77.398353,
+        75.25834,
+        89.219114,
+        77.172958
       ]
     },
     {
       "id": "runner-overhead-ms",
       "label": "Lane runner overhead",
       "kind": "reproducible",
-      "value": 52.623627,
+      "value": 59.073909,
       "unit": "ms median difference",
       "measuredAt": "2026-12-15",
       "method": "Paired fresh processes: direct Node stub versus cli-run hermes with the same stub. Alternates pair order. Includes wrapper startup, validation and local log writes; excludes vendor/network/model time.",
@@ -40,39 +40,39 @@
       "expiresAt": "2026-12-29",
       "pairs": [
         {
-          "directMs": 19.000983,
-          "wrappedMs": 69.94654,
-          "overheadMs": 50.945556999999994
+          "directMs": 23.433053,
+          "wrappedMs": 84.58777,
+          "overheadMs": 61.154717000000005
         },
         {
-          "directMs": 18.735674,
-          "wrappedMs": 72.312331,
-          "overheadMs": 53.576657
+          "directMs": 31.505344,
+          "wrappedMs": 85.70349,
+          "overheadMs": 54.198146
         },
         {
-          "directMs": 18.585913,
-          "wrappedMs": 74.823553,
-          "overheadMs": 56.23764
+          "directMs": 23.40848,
+          "wrappedMs": 81.064955,
+          "overheadMs": 57.656475
         },
         {
-          "directMs": 18.481543,
-          "wrappedMs": 71.10517,
-          "overheadMs": 52.623627
+          "directMs": 23.816545,
+          "wrappedMs": 82.890454,
+          "overheadMs": 59.073909
         },
         {
-          "directMs": 22.911807,
-          "wrappedMs": 70.95598,
-          "overheadMs": 48.044173
+          "directMs": 29.050137,
+          "wrappedMs": 81.153829,
+          "overheadMs": 52.103692
         },
         {
-          "directMs": 17.663303,
-          "wrappedMs": 69.156589,
-          "overheadMs": 51.493286
+          "directMs": 24.230629,
+          "wrappedMs": 84.146115,
+          "overheadMs": 59.915485999999994
         },
         {
-          "directMs": 16.634921,
-          "wrappedMs": 69.91667,
-          "overheadMs": 53.281749
+          "directMs": 24.936953,
+          "wrappedMs": 88.064225,
+          "overheadMs": 63.12727199999999
         }
       ]
     },

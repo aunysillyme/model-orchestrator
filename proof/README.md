@@ -2,14 +2,14 @@
 
 Generated from [results.json](results.json). Each figure has a method, sample size, measurement date and expiry. Run the scripts on your own machine to compare.
 
-Environment: Node v22.23.3, linux x64. Timing varies with startup caches and other work on the machine. Synthetic cases show what those fixtures exercise.
+Environment: Node v22.23.5, linux x64. Timing varies with startup caches and other work on the machine. Synthetic cases show what those fixtures exercise.
 
 Each row below lists its measurement and expiry date; an expired date signals re-measurement via the weekly workflow.
 
 | Measurement | Result | Sample size | Measured | Expires | Reproduce |
 |---|---|---|---|---|---|
-| Dry install wall time | 75.32 ms median | 7 | 2026-12-15 | 2026-12-29 | [script](../proof/scripts/install-time.js) |
-| Lane runner overhead | 52.62 ms median difference | 7 | 2026-12-15 | 2026-12-29 | [script](../proof/scripts/runner-overhead.js) |
+| Dry install wall time | 77.40 ms median | 7 | 2026-12-15 | 2026-12-29 | [script](../proof/scripts/install-time.js) |
+| Lane runner overhead | 59.07 ms median difference | 7 | 2026-12-15 | 2026-12-29 | [script](../proof/scripts/runner-overhead.js) |
 | Empty results flagged | 10 fixtures rejected | 10 | 2026-12-15 | 2026-12-29 | [script](../proof/scripts/missing-results.js) |
 | Acceptance failures blocked | 4 fixtures rejected | 4 | 2026-12-15 | 2026-12-29 | [script](../proof/scripts/check-gate.js) |
 | Routing A/B whole-run list-price cost | -62.80 % list-price USD change | 6 | 2026-11-17 | 2026-12-17 | [script](../proof/scripts/routing-ab.js) |
