@@ -555,3 +555,32 @@ test('hermes: an argparse refusal is not reported as a toolsets error', () => {
   // red side: a real toolsets complaint still reads as one
   assert.match(judgeHermes(2, '', 'hermes -z: ignoring unknown --toolsets entries: nope\n').detail, /toolsets/);
 });
+
+test('OpenCode accepts only the final complete assistant step and drops provisional output', () => {
+  const start = { type: 'step_start', part: { type: 'step-start' } };
+  const answer = text => ({ type: 'text', part: { type: 'text', text } });
+  const end = reason => ({ type: 'step_finish', part: { type: 'step-finish', reason } });
+  const stop = end('stop');
+  const tool = { type: 'tool_use', part: { type: 'tool', output: 'tool data' } };
+  const run = (events, rc = 0) => judge('opencode', rc, events.map(e => JSON.stringify(e)).join('\n'), '');
+  const first = [start, answer('provisional'), tool, end('tool-calls')];
+  const done = [start, answer('result'), stop];
+  assert.equal(run([...first, start, answer('hello '), answer('world'), stop]).text, 'hello world');
+  for (const events of [
+    first, [...first, start, stop], [start, tool, stop], [start, answer(' ') , stop], [start, answer(123), stop],
+    [answer('orphan'), stop], [start, answer('partial')], [start, answer('partial'), end('length')],
+    [start, answer('partial'), { type: 'error' }, stop], [...done, { type: 'error' }], [...done, start], [null],
+    [start, { ...answer('different'), sessionID: 'other' }, stop], [start, answer('truncated'), { type: 'step_finish' }]
+  ]) no(run(events), 'partial or malformed event sequence');
+  no(run(done, 1), 'nonzero exit');
+});
+
+test('OpenCode uses structured provider errors without echoing their payload', async () => {
+  const { classifyRun } = await import('../bin/cli-run.mjs');
+  for (const [status, group] of [[401, 'auth'], [402, 'quota'], [429, 'quota'], [400, 'rejected'], [503, 'cut_short']]) {
+    const out = JSON.stringify({ type: 'error', error: { status, message: 'untrusted diagnostic 429' } });
+    const j = judge('opencode', 1, out, '');
+    assert.doesNotMatch(j.detail, /diagnostic/);
+    assert.equal(classifyRun('opencode', { rc: 1, out, ...j }).cls, group);
+  }
+});

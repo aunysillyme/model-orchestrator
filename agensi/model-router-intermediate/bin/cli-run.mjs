@@ -23,7 +23,9 @@
 //                                          result non-empty AND not "[API Error: ...]",
 //                                          AND every stats.models.*.api.totalErrors == 0
 //
-// The prompt travels in argv because that is each vendor's documented headless
+//   opencode run --standalone --format json -> text in the completed final step, reason stop
+//
+// OpenCode reads the prompt from stdin. For the other lanes the prompt travels in argv because that is each vendor's documented headless
 // shape (-p / exec). argv is visible to other processes on the machine and is
 // bounded by the OS ARG_MAX, so: no secrets in a prompt, and very large briefs
 // should be referenced by path in the prompt rather than pasted into it. A
@@ -60,7 +62,7 @@
 //
 // ROUTE: which model and reasoning effort a lane ran with.
 // Hermes also accepts --provider to select the provider serving that model.
-// A lane with no --model and no lanes.json default inherits whatever its own
+// OpenCode requires a provider/model. Any other lane with no --model and no lanes.json default inherits whatever its own
 // config file says, which is invisible from here and is how a documented route
 // silently stops being the route that runs. --model / --effort pin it per call,
 // `defaults` in lanes.json pins it per lane, and every run logs the value that
@@ -77,7 +79,7 @@ import { join, dirname, delimiter, resolve, relative, isAbsolute, sep, win32 } f
 import { tmpdir, homedir } from 'node:os';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
-export const LANES = ['grok', 'codex', 'agy', 'hermes', 'qwen', 'claude'];
+export const LANES = ['grok', 'codex', 'agy', 'hermes', 'qwen', 'claude', 'opencode'];
 export const OK = 0, NO_DELIVERABLE = 10, NO_OUTPUT = 11, TIMEOUT = 12, UNAVAILABLE = 13, USAGE = 2;
 export const AUTH = 14, QUOTA = 15, REJECTED = 16, REFUSED = 17, CUT_SHORT = 18, VERIFY_FAILED = 24;
 
@@ -101,7 +103,7 @@ export const REASONS = new Set([
   'prompt_too_large', 'verify_failed', 'unknown'
 ]);
 
-// The prompt is one argv element. Linux refuses any single argument over
+// For lanes that take a prompt in argv it is one element. Linux refuses any single argument over
 // MAX_ARG_STRLEN (32 pages: 128 KiB including its NUL); Windows refuses a whole
 // command line over 32,767 characters. Past either, spawn fails with E2BIG (or
 // ENAMETOOLONG on Windows) before the lane starts, which is not a missing CLI.
@@ -323,6 +325,7 @@ export const LANE_FLAGS = {
   codex: { model: (v) => ['-m', v], effort: (v) => ['-c', `model_reasoning_effort="${v}"`], provider: null },
   agy: { model: (v) => ['--model', v], effort: (v) => ['--effort', v], provider: null },
   hermes: { model: (v) => ['-m', v], effort: (v) => ['--reasoning', v], provider: (v) => ['--provider', v] },
+  opencode: { model: (v) => ['--model', v], effort: null, provider: null },
   qwen: { model: (v) => ['-m', v], effort: null, provider: null }
 };
 
@@ -420,6 +423,79 @@ export function badRouteValue(kind, v) {
   return null;
 }
 
+// OpenCode v2 emits JSON lines. A tool step's prose is provisional. Only the
+// last, complete assistant step can satisfy an answer or an output contract.
+export function judgeOpenCode(rc, out) {
+  let active = false, stopped = false, session, message;
+  let parts = [];
+  const invalid = () => fail('bad_last_event', 'invalid OpenCode event sequence');
+  if (typeof out !== 'string') return invalid();
+  for (const line of out.split('\n')) {
+    if (!line.trim()) continue;
+    let event;
+    try { event = JSON.parse(line); } catch { return fail('not_json', 'invalid OpenCode JSON line'); }
+    if (!isObj(event)) return invalid();
+    if (event.type === 'error') {
+      const error = event.error;
+      // Use structured error fields only. Provider payloads can echo the brief.
+      const status = error?.status ?? error?.data?.statusCode;
+      if (Number.isInteger(status) && status >= 400 && status < 600) return fail('is_error', 'OpenCode HTTP ' + status);
+      if (error?.type === 'provider.auth') return fail('is_error', 'OpenCode authentication required');
+      return fail('is_error', 'OpenCode reported an error');
+    }
+    const part = event.part;
+    if (stopped || !isObj(part)) return invalid();
+    if (session === undefined) session = event.sessionID ?? null;
+    if ((event.sessionID ?? null) !== session || (part.sessionID !== undefined && part.sessionID !== session)) return invalid();
+    if (event.type === 'step_start') {
+      if (active || part.type !== 'step-start') return invalid();
+      active = true;
+      message = part.messageID;
+      parts = [];
+      continue;
+    }
+    if (!active || part.messageID !== message) return invalid();
+    if (event.type === 'text') {
+      if (part.type !== 'text' || typeof part.text !== 'string') return invalid();
+      parts.push(part.text);
+    } else if (event.type === 'step_finish') {
+      if (part.type !== 'step-finish' || !['stop', 'tool-calls'].includes(part.reason)) {
+        return fail('bad_stop_reason', 'OpenCode did not finish normally');
+      }
+      active = false;
+      stopped = part.reason === 'stop';
+    } else if (event.type !== 'tool_use' && event.type !== 'reasoning') return invalid();
+  }
+  if (rc !== 0) return fail('exit_nonzero', 'OpenCode exited unsuccessfully');
+  if (!stopped) return fail('no_terminal_event', 'missing final OpenCode step_finish with reason stop');
+  const text = parts.join('');
+  return text.trim() ? pass(text, 'OpenCode step_finish stop') : fail('empty_text', 'OpenCode final step has no text');
+}
+
+// One provider and one or more model path segments, including scopes and Ollama tags.
+// Require a concrete name rather than an implicit provider, alias search or variant.
+export function validOpenCodeModel(value) {
+  if (typeof value !== 'string' || value.length > 512) return false;
+  const [provider, ...parts] = value.split('/');
+  return /^[A-Za-z0-9][A-Za-z0-9_.-]*$/.test(provider) && parts.length > 0
+    && parts.every(s => /^@?[A-Za-z0-9_][A-Za-z0-9._+@:-]*$/.test(s));
+}
+
+// Reuse the same Windows launcher, process group and timeout rules as a lane call.
+// Reject partial listings. Do not echo arbitrary model-list output in a diagnostic.
+export async function listOpenCodeModels(binary = which('opencode'), seconds = 30) {
+  if (!binary) throw new Error('opencode not found on PATH');
+  const r = await runBounded([binary, 'models', '--standalone'], Math.min(seconds, 30), 1024 * 1024);
+  if (r.interrupted || r.timedOut) {
+    throw Object.assign(new Error('opencode models ' + (r.interrupted || 'timed out')), { interrupted: r.interrupted, timedOut: r.timedOut });
+  }
+  if (r.overrun) throw new Error('opencode models output exceeds 1 MiB');
+  if (r.error || r.status !== 0) throw new Error('opencode models failed (' + (r.status ?? r.signal ?? 'unavailable') + ')');
+  const ids = r.stdout.split(/\r?\n/).filter(Boolean);
+  if (!ids.length || !ids.every(validOpenCodeModel)) throw new Error('opencode models did not return a valid provider/model list');
+  return [...new Set(ids)];
+}
+
 // --- adapters: build argv for a lane -------------------------------------
 // Route flags go in front of the prompt for every lane, because codex takes the
 // prompt as a positional argument and a flag after it is either ignored or read
@@ -461,6 +537,9 @@ export function buildArgv(lane, binary, prompt, opts, tmp) {
     }
     case 'hermes':
       return { argv: [binary, ...route, '-z', prompt, '--usage-file', join(tmp, 'usage.json')] };
+    case 'opencode':
+      // A fixed title avoids OpenCode's separate title-generation request.
+      return { argv: [binary, 'run', '--standalone', '--format', 'json', '--title', 'CLI task', '--archived', ...route], stdin: prompt };
     case 'qwen': {
       const argv = [binary, '-o', 'json', ...route];
       if (opts.safeMode) argv.push('--safe-mode');
@@ -484,6 +563,8 @@ export function judge(lane, rc, out, err, outFile) {
       return judgeAgy(rc, out);
     case 'hermes':
       return judgeHermes(rc, out, err);
+    case 'opencode':
+      return judgeOpenCode(rc, out);
     case 'qwen':
       return judgeQwen(rc, out);
     default:
@@ -660,6 +741,7 @@ export function claudeErrorText(out) {
 }
 
 function authoritativeBlob(lane, out, err, detail, rc) {
+  if (lane === 'opencode') return detail || '';
   if (lane === 'claude') return `${claudeErrorText(out)}\n${err || ''}`;
   if (lane === 'codex') return `${codexErrorEventsText(out)}\n${err || ''}`;
   if (lane === 'agy') return `${agyResultFieldsText(out)}\n${err || ''}`;
@@ -673,6 +755,7 @@ const CLAUDE_AUTH_RE = new RegExp(
   "authenticate|oauth (?:token|session).*expired|api_error_status=(?:401|403)|api error: (?:401|403)\\b"
 );
 export function sigAuth(lane, blob) {
+  if (lane === 'opencode') return /^OpenCode (?:HTTP (?:401|403)|authentication required)$/.test(blob);
   const b = blob.toLowerCase();
   if (lane === 'claude') return CLAUDE_AUTH_RE.test(b);
   if (lane === 'qwen') return b.includes('missing api key');
@@ -681,6 +764,7 @@ export function sigAuth(lane, blob) {
 }
 
 export function sigQuota(lane, blob) {
+  if (lane === 'opencode') return /^OpenCode HTTP (?:402|429)$/.test(blob);
   const b = blob.toLowerCase();
   if (lane === 'claude') return (
     /rate_limit_error|rate limit|insufficient credits|credit balance|you['’]ve hit your limit|api_error_status=429|api error: 429\b/.test(b)
@@ -692,6 +776,7 @@ export function sigQuota(lane, blob) {
 }
 
 export function sigRejected(lane, blob) {
+  if (lane === 'opencode') return /^OpenCode HTTP (?:400|404|422)$/.test(blob);
   const b = blob.toLowerCase();
   if (lane === 'claude') return /invalid_request_error|unknown option|invalid (?:model|effort)|api_error_status=400|api error: 400\b/.test(b);
   if (lane === 'qwen') return b.includes('[api error: 400') || b.includes('no endpoints found') || b.includes('failed to parse grammar');
@@ -708,6 +793,7 @@ const CUT_SHORT_REASONS = {
   codex: new Set(['no_terminal_event']),
   agy: new Set(['no_terminal_event', 'bad_last_event']),
   qwen: new Set(['not_json', 'bad_event_array', 'bad_last_event', 'not_result', 'error_message_not_string']),
+  opencode: new Set(['not_json', 'bad_last_event', 'bad_stop_reason', 'is_error', 'no_terminal_event']),
   hermes: new Set()
 };
 function isCutShort(lane, reason, rc) {
@@ -1120,7 +1206,7 @@ export function killTree(pid, platform = process.platform, deps = { kill: (p, si
   return 'group';
 }
 
-export function runBounded(argv, timeoutSec, maxBuffer = 16 * 1024 * 1024) {
+export function runBounded(argv, timeoutSec, maxBuffer = 16 * 1024 * 1024, input = undefined) {
   return new Promise((resolveRun) => {
     const t0 = Date.now();
     let child = null;
@@ -1155,7 +1241,8 @@ export function runBounded(argv, timeoutSec, maxBuffer = 16 * 1024 * 1024) {
     try {
       const plan = windowsSpawnPlan(argv);
       if (plan.refuse) throw new Error(plan.refuse); // reported as lane unavailable, exit 13
-      child = spawn(plan.command, plan.args, { stdio: ['ignore', 'pipe', 'pipe'], detached: process.platform !== 'win32', ...plan.options });
+      const stdin = input === undefined ? 'ignore' : 'pipe';
+      child = spawn(plan.command, plan.args, { stdio: [stdin, 'pipe', 'pipe'], detached: process.platform !== 'win32', ...plan.options });
     } catch (e) {
       process.off('SIGINT', onSignal);
       process.off('SIGTERM', onSignal);
@@ -1192,6 +1279,11 @@ export function runBounded(argv, timeoutSec, maxBuffer = 16 * 1024 * 1024) {
       errBytes += d.length;
       if (errBytes <= 64 * 1024) err += errDec.write(d);
     });
+    let inputError;
+    if (input !== undefined) {
+      child.stdin.on('error', e => { inputError = e; });
+      child.stdin.end(input);
+    }
     const finish = (status, signal, error) => {
       if (settled) return;
       settled = true;
@@ -1201,11 +1293,13 @@ export function runBounded(argv, timeoutSec, maxBuffer = 16 * 1024 * 1024) {
       // Give trailing bytes a chance to arrive, then release our capture pipes.
       // Descendants may keep their ends open long after the direct child exits.
       setTimeout(() => {
+        child.stdin?.destroy();
         child.stdout?.destroy();
         child.stderr?.destroy();
         out += outDec.end();
         err += errDec.end();
-        resolveRun({ status, signal, stdout: out, stderr: err, error, timedOut, overrun, interrupted, outBytes, seconds: (Date.now() - t0) / 1000 });
+        resolveRun({ status, signal, stdout: out, stderr: err, error, inputError, timedOut, overrun, interrupted,
+          outBytes, seconds: (Date.now() - t0) / 1000 });
       }, 20);
     };
     child.on('error', (e) => finish(null, null, e));
@@ -1272,7 +1366,7 @@ export function laneConfig(here = dirname(fileURLToPath(import.meta.url))) {
         if (!d || typeof d !== 'object' || Array.isArray(d)) return null;
         const { model, effort, provider, ...rest } = d;
         if (Object.keys(rest).length) return null;
-        if (model !== undefined && badRouteValue('model', model)) return null;
+        if (model !== undefined && (lane === 'opencode' ? !validOpenCodeModel(model) : badRouteValue('model', model))) return null;
         if (provider !== undefined) {
           if (badRouteValue('provider', provider)) return null;
           if (!LANE_FLAGS[lane] || !LANE_FLAGS[lane].provider) return null; // only hermes routes by provider
@@ -1319,7 +1413,8 @@ function usage(msg, help = false) {
     " read-only sandbox (audit shape)\n       cli-run qwen [--safe-mode] \"<prompt>\"     qwen-only flag\n    " +
     "   cli-run --doctor [--run]                  enabled lanes, binaries, and the route each one is " +
     "pinned to\n\n  --model / --effort pin what a lane runs with, instead of letting it inherit its\n  own " +
-    "config. Every lane takes --model; every lane except qwen takes --effort.\n  Hermes also takes " +
+    "config. Every lane takes --model; qwen and opencode have no --effort.\n  OpenCode requires --model provider/model or a model pin.\n" +
+    "  Hermes also takes " +
     "--provider; it needs --model, a defaults model, or HERMES_INFERENCE_MODEL.\n  Levels are the vendor's " +
     "own (agy low|medium|high, hermes none|minimal|...): an\n  unknown level is rejected by the lane, and " +
     "reported by class (codex: rejected, 16).\n  Exit codes: 0 ok, 10 empty, 11 no output, 12 timeout, 13 " +
@@ -1366,7 +1461,10 @@ export async function doctor(run, { here = dirname(fileURLToPath(import.meta.url
     console.error('doctor: lanes.json exists but is malformed; fix it first');
     return USAGE;
   }
-  const { enabled, defaults } = cfg;
+  // Outside an installation, explicit OpenCode calls still work. Do not
+  // require this optional binary for the default health check.
+  const { defaults } = cfg;
+  const enabled = cfg.enabled === LANES ? cfg.enabled.filter(lane => lane !== 'opencode') : cfg.enabled;
   let bad = 0;
   if (!compact) console.log(`doctor: ${enabled.length} enabled lane(s): ${enabled.join(', ') || 'none'}`);
   const primaryLane = primary === 'claude-code' ? 'claude' : primary;
@@ -1388,7 +1486,8 @@ export async function doctor(run, { here = dirname(fileURLToPath(import.meta.url
     // A disabled lane has no route worth reporting; saying "not pinned" there
     // reads as a finding about a lane that is not going to run.
     const model = `${d.provider ? d.provider + ':' : ''}${d.model || 'lane default'}`;
-    const route = !on ? '' : d.effort === 'auto' ? `route ${model}/auto (sized per call)` : d.model || d.effort || d.provider ?
+    const route = !on ? '' : lane === 'opencode' ? (d.model ? 'route ' + d.model : 'requires --model provider/model')
+      : d.effort === 'auto' ? `route ${model}/auto (sized per call)` : d.model || d.effort || d.provider ?
        `route ${model}/${d.effort || 'lane default'}` : 'route not pinned (inherits the lane\'s own config)';
     let line = ("  " +
       `${lane.padEnd(7)}` +
@@ -1398,7 +1497,10 @@ export async function doctor(run, { here = dirname(fileURLToPath(import.meta.url
       `${bin ? 'binary ok' : 'binary MISSING'}` +
       `${route ? '  ' + route : ''}`);
     if (on && !bin) bad++;
-    if (on && bin && run) {
+    if (on && bin && run && lane === 'opencode' && !d.model) {
+      line += '  canary skipped (pin defaults.opencode.model first)';
+      bad++;
+    } else if (on && bin && run) {
       const rc = await main([lane, 'Reply with exactly the word OK and nothing else.', '--timeout', '120', '--quiet', '--no-fallback'], { here });
       line += rc === OK ? '  canary ok' : `  canary FAILED rc=${rc}`;
       if (rc !== OK) bad++;
@@ -1553,6 +1655,10 @@ export function selectFallback(config, lane, exhausted, options = {}) {
     const pool = entry && typeof entry.pool === 'string' ? entry.pool : '';
     if (!name || !pool) {
       skips.push({ lane: name || '?', reason: 'malformed fallback entry' });
+      continue;
+    }
+    if (name === 'opencode' || lane === 'opencode') {
+      skips.push({ lane: name, reason: 'OpenCode requires explicit dispatch' });
       continue;
     }
     if (!LANES.includes(name)) {
@@ -1788,13 +1894,36 @@ async function executeLane(lane, prompt, opts, { here, hops, before, initial }) 
     return { code: REJECTED, base };
   };
   try {
-    const { argv: cmd, outFile } = buildArgv(lane, binary, prompt, runOpts, tmp);
+    const { argv: cmd, outFile, stdin } = buildArgv(lane, binary, prompt, runOpts, tmp);
     const oversize = argvSizeProblem(cmd);
     if (oversize) return tooLarge(oversize);
-    const r = await runBounded(cmd, opts.timeout);
+    const start = Date.now();
+    let remaining = opts.timeout;
+    if (lane === 'opencode') {
+      const timeout = (signal = null) => {
+        const code = signal ? (signal === 'SIGINT' ? 130 : 143) : TIMEOUT;
+        const cls = signal ? 'interrupted' : 'timeout';
+        console.error('cli-run: opencode models ' + cls + ' before dispatch');
+        log({ ...base, verdict: cls, class: cls, rc: code, refused: null, reason: signal ? 'killed' : 'timeout' });
+        return { code, base };
+      };
+      const fix = 'run aunx opencode --discover and choose an exact listed provider/model';
+      try {
+        const ids = await listOpenCodeModels(binary, remaining);
+        if (!ids.includes(route.model)) return unavailable({ msg: 'OpenCode model is not in the current list', reason: 'unavailable', fix });
+      } catch (error) {
+        if (error.interrupted || error.timedOut) return timeout(error.interrupted);
+        return unavailable({ msg: error.message, reason: 'unavailable', fix });
+      }
+      remaining -= (Date.now() - start) / 1000;
+      if (remaining <= 0) return timeout();
+    }
+    const r = await runBounded(cmd, remaining, undefined, stdin);
+    if (lane === 'opencode') r.seconds = (Date.now() - start) / 1000;
     if (r.error && TOO_LARGE_CODES.has(r.error.code)) return tooLarge(`spawn ${r.error.code}`);
     const out = r.stdout || '';
-    const err = r.stderr || '';
+    // OpenCode can include request bodies in diagnostics. Use its structured status instead.
+    const err = lane === 'opencode' && r.stderr ? 'Check the provider and CLI version in OpenCode (tested with 2.5.1).' : r.stderr || '';
     let verdict, reason, detail, cls, text = '', refused = null;
     if (r.interrupted) {
       verdict = 'interrupted'; reason = 'killed'; detail = `cli-run received ${r.interrupted}; the lane's process group was killed`; cls = 'interrupted';
@@ -1811,7 +1940,11 @@ async function executeLane(lane, prompt, opts, { here, hops, before, initial }) 
       reason = j.reason;
       detail = j.detail;
       ({ cls, refused } = classifyRun(lane, { rc: r.status, out, err, reason: j.reason, detail: j.detail, text: j.text || '' }));
-      if (r.status !== 0) {
+      // A provider may reject before consuming stdin. Keep its structured error,
+      // but never deliver a success when the brief was only partially written.
+      if (r.inputError && reason !== 'is_error') {
+        verdict = 'no_deliverable'; reason = 'no_terminal_event'; detail = 'could not send the complete brief'; cls = 'cut_short';
+      } else if (r.status !== 0) {
         verdict = 'exit_nonzero';
         if (reason === 'ok') reason = 'exit_nonzero';
         const head = stderrHead(err);
@@ -1971,11 +2104,15 @@ export async function main(argv, { here = dirname(fileURLToPath(import.meta.url)
   if (opts.safeMode && lane !== 'qwen') return usage('--safe-mode is qwen-only');
   for (const [kind, v] of [['model', opts.model], ['effort', opts.effort], ['provider', opts.provider]]) {
     if (v == null) continue;
+    if (lane === 'opencode' && kind === 'model') {
+      if (!validOpenCodeModel(v)) return usage('OpenCode requires --model provider/model');
+      continue;
+    }
     const bad = badRouteValue(kind, v);
     if (bad) return usage(bad);
     if (kind === 'effort' && v.startsWith('auto') && v !== 'auto') return usage('--effort auto must be spelled exactly');
   }
-  // qwen has no reasoning flag. Dropping --effort silently would leave the caller
+  // Qwen and OpenCode have no reasoning flag. Dropping --effort silently would leave the caller
   // believing a route that never happened, which is the defect this feature fixes.
   if (opts.effort && !(LANE_FLAGS[lane] &&
      LANE_FLAGS[lane].effort)) return usage(`${lane} has no reasoning-effort flag; --effort is not available on this lane`);
@@ -2019,6 +2156,7 @@ export async function main(argv, { here = dirname(fileURLToPath(import.meta.url)
     return unavailable({ msg: `${lane} is not enabled in lanes.json`, reason: 'disabled', fix:
        `add "${lane}" to "enabled" in bin/lanes.json, or use an enabled lane` });
   }
+  if (lane === 'opencode' && !route.model) return usage('OpenCode requires --model provider/model or defaults.opencode.model in lanes.json');
   const binary = which(lane);
   if (!binary) {
     return unavailable({ msg: `${lane} not found on PATH`, reason: 'unavailable', fix: `install the ${lane} CLI and put it on PATH` });
@@ -2037,7 +2175,7 @@ export async function main(argv, { here = dirname(fileURLToPath(import.meta.url)
     const attemptOpts = switched ? { ...opts, model: null, effort: null, provider: null, audit: false, safeMode: false } : opts;
     const initial = switched ? null : { cfg, route, sizing, binary, digest };
     outcome = await executeLane(active, prompt, attemptOpts, { here, hops, before, initial });
-    if (outcome.code !== QUOTA || opts.audit || !fallbackWanted(opts)) {
+    if (active === 'opencode' || outcome.code !== QUOTA || opts.audit || !fallbackWanted(opts)) {
       if (outcome.rec) log(outcome.rec);
       break;
     }

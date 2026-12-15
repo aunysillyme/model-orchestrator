@@ -36,13 +36,13 @@ node bin/cli-run.mjs codex --brief TASK_BRIEF.md --effort high
 | 24 | A verify command failed after the lane returned output; that output stays on stdout |
 | 130 / 143 | Interrupted by a signal on POSIX |
 
-The prompt travels as one command-line argument. When it passes the platform cap (Linux: 128 KiB in one argument; Windows: 32,767 characters of command line), or spawning fails with `E2BIG`, the runner exits 16 with reason `prompt_too_large` and does not start the lane. Save a large brief to a file and pass a short prompt that names its path; `--brief` pastes the file into the command line, so it has the same cap.
+OpenCode takes the prompt on standard input. Other lanes receive one command-line argument. When it passes the platform cap (Linux: 128 KiB in one argument; Windows: 32,767 characters of command line), or spawning fails with `E2BIG`, the runner exits 16 with reason `prompt_too_large` and does not start the lane. Save a large brief to a file and pass a short prompt that names its path; `--brief` pastes the file into the command line, so it has the same cap.
 
 The local log records requested model and effort, their source, fixed result classes and the vendor exit code. Its existing schema is preserved. It stores no prompt text or provider-supplied failure text. A verify run adds `verify`, `verify_log` and a bounded redacted `verify_output`. A quota walk adds `hops` (lane, reason, exit). Those fields are omitted when the feature did not run. Verify command output also goes to `~/.ai-orchestrator/cli-run-verify.log`.
 
 `--verify CMD` repeats. `--verify-timeout SECS` bounds each command (default 600). A brief's verify section ends at the next heading or bold field, including inline fields. Verify processes are cleaned up on normal exit, timeout and catchable interruption; POSIX interruptions exit 130 or 143. Output is redacted before retaining a bounded tail.
 
-After exit 15, `fallbacks.json` in the rules folder names the next lane in a different billing pool. Agensi packs use `rules/fallbacks.json`; `CLI_RUN_FALLBACKS` selects an explicit file. `--no-fallback` and `CLI_RUN_NO_FALLBACK=1` disable that walk. Audit runs keep exit 15 without hopping, preserving Codex's read-only sandbox and effort floor. A missing file leaves the quota result unchanged. Each attempt writes one record, including its fallback skips when a walk runs. `aunx route --class frontier|fast|swarm` resolves one installed eligible lane from `classes.json`.
+OpenCode never participates in quota fallback. For other lanes, after exit 15, `fallbacks.json` in the rules folder names the next lane in a different billing pool. Agensi packs use `rules/fallbacks.json`; `CLI_RUN_FALLBACKS` selects an explicit file. `--no-fallback` and `CLI_RUN_NO_FALLBACK=1` disable that walk. Audit runs keep exit 15 without hopping, preserving Codex's read-only sandbox and effort floor. A missing file leaves the quota result unchanged. Each attempt writes one record, including its fallback skips when a walk runs. `aunx route --class frontier|fast|swarm` resolves one installed eligible lane from `classes.json`.
 
 The regression tests for verify process cleanup on POSIX in `test/runner-audit-regressions.test.js` skip Windows: normal exit with a background sleep, SIGINT and SIGTERM require POSIX shell jobs and process-group signals. The two skip markers cover these three cases; `test/prose.test.js` requires this explanation. Stream-close output, redaction, routing and log-schema regressions run on every platform.
 
@@ -50,13 +50,23 @@ The regression tests for verify process cleanup on POSIX in `test/runner-audit-r
 
 ## OpenCode model suggestions
 
-With [OpenCode v2](https://opencode.ai/docs/cli/commands/) installed, pipe its model list to the helper. Run the command in the project whose model choices you want to inspect.
+Use `--discover` to ask your installed [OpenCode v2](https://opencode.ai/docs/cli/commands/) for its current list. The helper runs `opencode models --standalone` once and ignores standard input. Without `--discover`, it reads one `provider/model` ID per line from a pipe and launches no vendor command.
 
 ```bash
+aunx opencode --discover
+aunx opencode --discover --prefer-local
+aunx opencode --discover --provider opencode --free-label --json
 opencode models | aunx opencode
 ```
 
-For a shorter list, save statistics outside your repository in a private file and pass its path to `--used`. This shell example uses a fresh temporary directory.
+Each filter works with either input. When combined, all must match.
+
+- `--prefer-local` shows only listed `ollama/` candidates. It excludes IDs containing `cloud`, `hosted` or `remote`, ignoring case. No hosted fallback is added. Check that the server and model run locally before sharing private data.
+- `--provider ID` matches the exact, case-sensitive provider before the first slash. Nested model names stay intact.
+- `--free-label` matches names ending in `-free` or `:free`, ignoring case. Check the provider's current rates and allowance before use. A label cannot establish the price.
+- `--used FILE` keeps exact provider and model matches with at least one recorded step, regardless of variant. A step can include a failed call.
+
+To use `--used`, save statistics outside your repository in a private file. This shell example creates a temporary directory.
 
 ```bash
 stats_dir=$(mktemp -d) &&
@@ -64,11 +74,25 @@ stats_dir=$(mktemp -d) &&
   opencode models | aunx opencode --used "$stats_dir/usage.json" --json
 ```
 
-Delete the temporary file when finished. Treat the export as private. Both inputs must be UTF-8 and at most 1 MiB each. The helper accepts regular files for statistics and reads one `provider/model` per line on standard input. It never runs OpenCode itself.
+Delete the temporary file when finished. The listing and statistics must each be UTF-8 and at most 1 MiB. The statistics must be a regular file.
 
-The result preserves listing order and ignores duplicate IDs. `--used` keeps an exact provider and model match with at least one recorded step, regardless of variant. A recorded step can include a failed call. An empty intersection returns an empty list and exit 0. Bad input or an unreadable export exits 2. Check the listing and the export separately if a model is missing.
+Results preserve listing order and remove duplicates. An empty intersection returns an empty list and exit 0. Invalid input, failed discovery or an unreadable export exits 2. Check the listing and the export separately if a model is missing.
 
-The suggested roles come from names. Verify the model card, provider terms and remaining allowance before selecting a model in OpenCode with `/models`. The `non-chat` and `unknown` labels leave the decision open. No model receives the task automatically. Existing `cli-run` lanes stay unchanged.
+Choose manually in OpenCode with `/models`. This helper sends no prompt and never changes your selection. Role hints come from names alone. Confirm capabilities, provider terms and the actual model family independently before using a model for review. The `non-chat` and `unknown` labels leave the decision open.
+
+## Send a task to OpenCode
+
+Choose OpenCode explicitly during a Level 2 or 3 install. Use the exact provider and model ID from the current list in the same project. To run one task after checking the provider's terms and price, replace the placeholder below.
+
+```bash
+aunx cli-run opencode --model '<provider>/<model-id>' --brief TASK_BRIEF.md
+```
+
+A per-call `--model` wins over `defaults.opencode.model` in `bin/lanes.json`. Without either, the runner exits 2. Omit `--effort`, `--provider`, `--safe-mode` and `--audit`. A pin is a plain provider/model ID, with nested names supported. Do not append a variant.
+
+Before forwarding the prompt, the runner checks `opencode models --standalone` for an exact match. A failed listing or missing model exits 13. Discovery has a 30-second limit within the overall call timeout. The runner sends the prompt over stdin to `opencode run --standalone --format json` with the selected model and a fixed title, then checks the final step for non-empty text and a normal stop. Tool output and unfinished steps cannot satisfy the answer contract.
+
+The CLI uses your existing configuration, tools and permissions. It may store the archived session locally. The runner does not pass `--auto`, sign you in, or authorize a fallback. Check your own provider, plugins, secondary models, session sharing and agent settings before sending data. A local-looking ID alone cannot establish private execution. Use `--doctor` for a passive check. The optional `--doctor --run` reports a problem and skips OpenCode when there is no pin.
 
 ## Acceptance-check runner (`aunx checks run`)
 

@@ -20,6 +20,7 @@
 //              jsonField names the boolean field read from the command's JSON
 //              stdout under positive-only trust; default 'loggedIn'.
 //   rulesFile  the instructions file that agent reads from a project root, if any
+//   explicitOnly  detection cannot select this CLI or opt its main agent into automatic activation
 //   projectMcp verified project-local MCP config: relative file and server-map key.
 //              Absent means setup remains a manual step; never infer a global path.
 //   builtAgainst  the vendor version this release's lane wiring and judges were
@@ -432,6 +433,35 @@ export const AIS = [
     chatName: 'the Gemini app',
     chatSurface: 'saved instructions or a Gem',
     rulesFile: null,
+  },
+  {
+    id: 'opencode',
+    name: 'OpenCode',
+    vendor: 'Anomaly',
+    bin: 'opencode',
+    minLevel: 2,
+    explicitOnly: true,
+    facts: {
+      modelFamily: null,
+      kind: 'agent-cli',
+      billing: 'provider-dependent',
+      pricing: null,
+      headless: true,
+      cliRun: true,
+      writesFiles: true,
+      readOnlyMode: false,
+      liveWeb: null,
+      runsLocally: null,
+      fanOut: null,
+      contextWindow: null,
+      loadsProjectRules: null, // Main-agent AGENTS.md support does not establish subagent inheritance.
+      agentDefinitions: null
+    },
+    summary: 'Opt-in coding agent. Choose a provider/model explicitly for cli-run. Check permissions and provider costs before dispatch.',
+    install: { url: 'https://github.com/anomalyco/opencode/releases/tag/v2.5.1' },
+    builtAgainst: '2.5.1',
+    auth: 'open `opencode` in the project, use `/connect` if needed and check `/models`',
+    rulesFile: 'AGENTS.md'
   }
 ];
 

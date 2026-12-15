@@ -2,8 +2,15 @@
   "capturedAt": "2026-09-06",
   "capturedOn": { "os": "Darwin 25.6.0", "node": "22.22.3" },
   "prompt": "Reply with exactly the word OK and nothing else. Task bundle: none (one-line lookup, read-only, no artifact)",
-  "sanitization": ["every UUID -> 00000000-0000-0000-0000-000000000000", "/Users/auny -> /home/user"],
+  "sanitization": ["every UUID -> 00000000-0000-0000-0000-000000000000", "personal home directory -> /home/user"],
   "fixtures": [
+    {
+      "lane": "opencode", "vendorVersion": "opencode v2.5.1", "file": "opencode-2.5.1.jsonl",
+      "provenance": "captured", "capturedAt": "2026-12-15", "capturedOn": { "os": "Linux x86_64" },
+      "flags": ["run", "--standalone", "--format", "json", "--title", "CLI task", "--archived", "--model", "example/sample"],
+      "prompt": "Reply with exactly the word OK and nothing else.", "rc": 0, "expect": "deliverable",
+      "covers": "Real CLI using a loopback test provider. Kept event and part types, text and stop reason only."
+    },
     {
       "lane": "grok", "vendorVersion": "grok 1.0.5 (5115b46bc909) [stable]", "file": "grok-1.0.5.json",
       "flags": ["--output-format", "json", "-p", "<prompt>"], "rc": 0, "expect": "deliverable",

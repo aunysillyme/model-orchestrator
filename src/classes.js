@@ -1,7 +1,7 @@
 // Capability classes: an ordered lane preference plus one shared eligibility block.
 // Installed-lane detection and Claude tier names come from the existing modules.
 import { dirname, join, resolve } from 'node:path';
-import { enabledLanes } from '../bin/cli-run.mjs';
+import { laneConfig, validOpenCodeModel } from '../bin/cli-run.mjs';
 import { MANIFEST_BYTE_CAP, readRegularFile } from './bounded-file.js';
 import { which } from './detect.js';
 import { CLI_LANES as LANES, resolveClassModel, SNAPSHOT_MAX_AGE_MS, validateSnapshot } from './models.js';
@@ -106,9 +106,9 @@ export function takeClassFlags(args) {
 
 /** @param {any} config
  * @param {{name?: string, data?: string, write?: boolean, installed?: (lane: string) => boolean,
- *   enabled?: string[] | null, snapshot?: any}} [options] */
+ *   enabled?: string[] | null, openCodePin?: string, snapshot?: any}} [options] */
 export function resolveCapabilityClass(config, {
-  name, data = 'private', write = false, installed = (lane) => Boolean(which(lane)), enabled = LANES, snapshot = null
+  name, data = 'private', write = false, installed = (lane) => Boolean(which(lane)), enabled = LANES, openCodePin, snapshot = null
 } = {}) {
   const list = config && config.classes ? config.classes[name] : undefined;
   if (!Array.isArray(list)) throw new Error(`unknown class ${name}`);
@@ -145,6 +145,15 @@ export function resolveCapabilityClass(config, {
       skipped.push({ lane, reason: `not eligible to ${modeKey}` });
       continue;
     }
+    if (lane === 'opencode') {
+      // Discovery and class hints are separate. Never start a provider here.
+      if (dataKey !== 'public' || !validOpenCodeModel(openCodePin) || entry.effort != null ||
+          (entry.model != null && entry.model !== 'lane-default' && entry.model !== openCodePin)) {
+        skipped.push({ lane, reason: 'requires public data, a matching project provider/model pin and no effort' });
+        continue;
+      }
+      return { lane, model: openCodePin, effort: null, skipped };
+    }
     return { lane, model: resolveClassModel(entry.model, snapshot), effort: entry.effort == null ? null : entry.effort, skipped };
   }
   return { lane: null, model: null, effort: null, skipped };
@@ -168,9 +177,10 @@ export function routeClass(flags, { dir, cwd = process.cwd() } = {}) {
   const { snapshot, snapshotStatus } = snapshotBeside(loaded.path);
   // Reuse the packaged runner's data reader. A standalone classes.json has
   // no lane file and keeps the runner's default of all supported lanes.
-  const enabled = enabledLanes(join(dirname(loaded.path), 'bin'));
-  const result = resolveCapabilityClass(loaded.config, { name: flags.className, data: flags.data, write: flags.write, enabled, snapshot });
-  if (result.model && snapshotStatus === 'stale') {
+  const cfg = laneConfig(join(dirname(loaded.path), 'bin'));
+  const result = resolveCapabilityClass(loaded.config, { name: flags.className, data: flags.data, write: flags.write,
+    enabled: cfg?.enabled ?? null, openCodePin: cfg?.defaults.opencode?.model, snapshot });
+  if (result.model && result.lane !== 'opencode' && snapshotStatus === 'stale') {
     console.error('aunx: stale model snapshot (over 72 hours old). Showing the installed pin. Refresh with aunx models --probe before dispatch.');
   }
   process.stdout.write(formatClassRoute({ ...result, snapshotStatus }, flags.json) + '\n');

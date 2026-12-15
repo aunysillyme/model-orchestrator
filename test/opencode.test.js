@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { mkdtempSync, readdirSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
+import { mkdtempSync, readdirSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
@@ -27,7 +27,19 @@ function fixture(t) {
   };
   const file = join(cwd, 'usage stats.json');
   const stats = models => writeFileSync(file, JSON.stringify({ models, projects: [{ path: privateText }] }));
-  return { cwd, run, file, stats };
+  const stub = code => {
+    const bin = mkdtempSync(join(tmpdir(), 'aunx-opencode-bin-'));
+    t.after(() => rmSync(bin, { recursive: true, force: true }));
+    env.PATH = bin;
+    const log = join(bin, 'argv.jsonl');
+    const script = 'require("node:fs").appendFileSync(' + JSON.stringify(log) + ', JSON.stringify(process.argv.slice(2)) + "\\n");\n' + code;
+    if (process.platform === 'win32') {
+      writeFileSync(join(bin, 'opencode.cjs'), script);
+      writeFileSync(join(bin, 'opencode.cmd'), '"%_prog%" "%dp0%opencode.cjs" %*\r\n');
+    } else writeFileSync(join(bin, 'opencode'), '#!' + process.execPath + '\n' + script, { mode: 0o755 });
+    return () => readFileSync(log, 'utf8').trim().split('\n').map(line => JSON.parse(line));
+  };
+  return { cwd, run, file, stats, stub };
 }
 
 test('OpenCode help explains how to supply a listing and usage export', t => {
@@ -35,7 +47,72 @@ test('OpenCode help explains how to supply a listing and usage export', t => {
   const help = run('', ['--help']);
   assert.match(help, /opencode models \| aunx opencode \[--used FILE\] \[--json\]/);
   assert.match(help, /opencode stats --all --models --limit 1000 --json/);
+  assert.match(help, /--discover.*opencode models --standalone/);
+  assert.match(help, /--prefer-local.*--provider ID.*--free-label/);
   assert.match(help, /1 MiB/);
+});
+
+test('OpenCode discovery only runs the standalone listing on request and honors usage and model filters', t => {
+  const { file, stats, run, stub } = fixture(t);
+  const id = 'ollama/team/compact:1b';
+  const listing = [id, 'sample/fast', 'ollama/unused', 'ollama/other:cloud', id].join('\r\n');
+  const calls = stub('console.log(' + JSON.stringify(listing) + ');');
+  stats([
+    { model: { providerID: 'ollama', id: 'team/compact:1b' }, steps: 2 },
+    { model: { providerID: 'sample', id: 'fast' }, steps: 4 },
+    { model: { providerID: 'ollama', id: 'other:cloud' }, steps: 1 }
+  ]);
+  assert.match(run('vendor/piped'), /vendor\/piped/);
+  assert.match(run('', ['--discover', '--used'], 2), /stats file/);
+  const result = JSON.parse(run('ignored/input', ['--discover', '--prefer-local', '--used', file, '--json']));
+  assert.deepEqual(result.models.map(m => m.id), [id]);
+  assert.equal(result.historyMatched, true);
+  assert.equal(result.manual, true);
+  assert.match(result.notice, /Ollama server and model both run locally/);
+  assert.deepEqual(calls(), [['models', '--standalone']]);
+});
+
+test('OpenCode discovery refuses partial, invalid and oversized output without leaking it or using piped data', t => {
+  const { run, stub } = fixture(t);
+  for (const code of [
+    'console.log("vendor/example"); console.error("' + privateText + '"); process.exitCode = 1;',
+    'console.log("vendor/example\\ninvalid ' + privateText + '");',
+    'console.log("vendor/example\\n".repeat(80000));'
+  ]) {
+    const calls = stub(code);
+    assert.match(run('vendor/piped', ['--discover', '--json'], 2), /opencode|model/i);
+    assert.deepEqual(calls(), [['models', '--standalone']]);
+  }
+});
+
+test('local preference requires a listed Ollama ID, excludes remote labels, and never fills gaps with hosted models', t => {
+  const { run } = fixture(t);
+  const excluded = ['vendor/local', 'ollama-cloud/item', 'vendor/ollama/small', 'ollama/item:cloud',
+    'ollama/other-CLOUD', 'ollama/hosted/team', 'ollama/remote-v2', 'ollama/cloud.example/compact'];
+  const local = ['ollama/compact:1b', 'ollama/team/fast'];
+  const args = ['--prefer-local'];
+  const result = JSON.parse(run([...excluded, ...local].join('\n'), [...args, '--json']));
+  assert.deepEqual(result.models.map(m => m.id), local);
+  assert.match(result.notice, /No hosted fallback/);
+  const empty = run(excluded.join('\n'), args);
+  assert.match(empty, /No listed model matched the filters/);
+  assert.ok(excluded.every(id => !empty.includes(id)));
+});
+
+test('OpenCode provider and free labels match exact IDs without claiming access or cost', t => {
+  const { file, stats, run } = fixture(t);
+  const list = ['sample/other:free', 'sample/team/item-free', 'sample/unknown', 'samplex/item-free',
+    'sample/item-free-preview', 'sample/free/item', 'other/sample/item:free', 'sample/freebie'].join('\n');
+  const args = ['--provider', 'sample', '--free-label', '--json'];
+  const result = JSON.parse(run(list, args));
+  assert.deepEqual(result.models.map(m => [m.id, m.role]), [['sample/other:free', 'unknown'], ['sample/team/item-free', 'unknown']]);
+  assert.match(result.notice, /does not guarantee zero cost/);
+  assert.deepEqual(JSON.parse(run(list, [...args, '--prefer-local'])).models, []);
+  stats([{ model: { providerID: 'sample', id: 'unknown' }, steps: 1 }]);
+  const empty = JSON.parse(run(list, [...args, '--used', file]));
+  assert.deepEqual(empty.models, []);
+  assert.equal(empty.historyMatched, false);
+  assert.deepEqual(JSON.parse(run(list, ['--provider', 'Sample', '--json'])).models, []);
 });
 
 test('OpenCode lists unique current IDs in order with manual hints and no claim of access', t => {
@@ -111,6 +188,10 @@ test('OpenCode rejects missing and duplicate options or positional arguments', t
   const { run } = fixture(t);
   for (const args of [['--used'], ['--used', '--json'], ['--used', 'a', '--used', 'b'], ['--json', '--json'], ['--run'], [privateText]]) {
     assert.match(run(cloud, args, 2), /usage|duplicate|needs a stats file/);
+  }
+  for (const arg of ['--discover', '--prefer-local', '--free-label']) assert.match(run(cloud, [arg, arg], 2), /duplicate/);
+  for (const args of [[], ['--json'], ['vendor/item'], ['a', '--provider', 'b'], [privateText + '\x1b']]) {
+    assert.match(run(cloud, ['--provider', ...args], 2), /duplicate|needs one provider ID/);
   }
 });
 

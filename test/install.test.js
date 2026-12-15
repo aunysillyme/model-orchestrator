@@ -484,7 +484,7 @@ test('context7: optional, off by default, writes its doc and snippets only when 
   assert.ok(!c7Only.includes('CODECALC.md'));
 });
 
-// AUN-1230 fix: every context7 snippet sent an unexpanded or empty
+// Previously, every context7 snippet sent an unexpanded or empty
 // "Authorization: Bearer ${CONTEXT7_API_KEY}" header by default. Probed live
 // against https://mcp.context7.com/mcp: no header authenticates at the
 // anonymous tier; both the literal unexpanded text and an empty bearer value
@@ -512,7 +512,7 @@ test('every shipped context7 mcp snippet is keyless: no Authorization header, no
   }
 });
 
-// AUN-1230 round 1, F1: code.claude.com/docs/en/mcp: "A JSON entry that has a
+// code.claude.com/docs/en/mcp: "A JSON entry that has a
 // `url` but no `type` is a configuration error ... Claude Code skips that
 // server." The shared mcpServers.json (Cursor's own documented shape, url
 // only) must never be the file the Claude Code row points at.

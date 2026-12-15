@@ -19,7 +19,7 @@ Reply with exactly the word OK and nothing else. Task bundle: none (one-line loo
 Two substitutions preserve the vendor fields and result text. Claude captures are also formatted as JSON:
 
 - Every UUID → `00000000-0000-0000-0000-000000000000`. These were session, conversation and request ids.
-- `/Users/auny` → `/home/user`. Vendors echo the working directory.
+- Personal home directories → `/home/user`. Vendors echo the working directory.
 
 No credential, key or token appears in any of these files; the lanes authenticate out of band and none of them echo their auth.
 
@@ -53,3 +53,7 @@ The canary command ran with approved execution outside the outer command sandbox
 On 2026-09-30, the same restricted flag set and prompt produced the captured `result: "OK"` success with exit 0. A separate run with plain `-p --output-format json --permission-mode dontAsk -- <prompt>` flags captured `Failed to authenticate: OAuth session expired and could not be refreshed` with exit 1.
 
 The manifest records the full flags for all three captures. The restricted runs disabled tools, MCP, customizations, hooks and persistence. Together these captures check native success and authentication-failure handling at 2.1.285; MCP worker behavior remains unverified by these fixtures.
+
+## OpenCode 2.5.1
+
+The official Linux CLI ran on a disposable VM against a loopback test provider. It received a one-word task on stdin. The JSON Lines fixture keeps the event types, part types, answer and final stop reason. It omits session identifiers, timestamps, usage metadata and configuration. See the exact flags in the manifest.

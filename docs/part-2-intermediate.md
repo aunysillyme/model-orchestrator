@@ -26,6 +26,20 @@ aunx cli-run '<lane>' --brief TASK_BRIEF.md --effort high
 
 `--model` and `--effort` set a request for one call. `defaults` in `bin/lanes.json` supplies per-tool defaults. The local log records requested values and their source; the vendor's own output is the place to confirm actual model execution.
 
+## OpenCode with local or hosted models
+
+Select `opencode` explicitly in the installer. With OpenCode as the main agent, review the generated `AGENTS.snippet.md` or opt in to applying it to your project's `AGENTS.md`. This leaves your provider configuration alone.
+
+```bash
+aunx opencode --discover --prefer-local
+aunx opencode --discover --free-label
+aunx cli-run opencode --model '<provider>/<model-id>' --brief TASK_BRIEF.md
+```
+
+The first two commands list candidates. Check the actual endpoint and rates. The third sends a task after you replace the placeholder with a listed chat model. Omit the effort flag for OpenCode and Qwen. See the [OpenCode runner guide](../bin/README.md#send-a-task-to-opencode) for pins, timeouts and exit codes.
+
+The underlying model determines whether a review is independent. OpenCode can run many model families, so it never qualifies by name alone. Use an approved local runtime for private tasks.
+
 ## Plans and automatic effort
 
 `--plans codex=pro-200,agy=ultra-5x` records plan headroom for volume allocation. Capability and independent review still follow the task and available tools. `--effort-auto` opts eligible high-headroom tools into the runner's prompt-size heuristic. Explicitly choose higher effort for security or irreversible work when the heuristic is insufficient. [Runner reference](../bin/README.md).

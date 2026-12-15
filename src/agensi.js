@@ -22,8 +22,8 @@ export function packLanes() {
     available: AIS.filter(ai => ai.facts.cliRun).map(ai => ai.bin),
     note: ("Fill at setup: add only verified installed CLI names from available to enabled. Every lane starts " +
       "disabled. An unlisted lane exits 13."),
-    defaultsNote: ("Unpinned: inherit each CLI configuration. Verify its current model and effort before a call. Flags " +
-      "override defaults. Qwen has no effort flag. Hermes provider selection requires a matching model. " +
+    defaultsNote: ("OpenCode requires provider/model. Other lanes inherit CLI defaults. Verify its current model and effort before a call. Flags " +
+      "override defaults. Qwen and OpenCode have no effort flag. Hermes provider selection requires a matching model. " +
       "Doctor exits 13 until a lane is enabled.")
   };
 }
@@ -106,6 +106,8 @@ export function unconfiguredVars(level) {
     RESEARCH_RUN: ("# Fill at setup: replace <lane> with an enabled research CLI; repeat for independent questions.\nnode " +
       "<skill-dir>/bin/cli-run.mjs <lane> --brief \"$BRIEF\""),
     EXAMPLE_LANE: '<lane>',
+    EXAMPLE_MODEL: '<model-id>',
+    OPENCODE_SETUP: '',
     EXAMPLE_EFFORT_FLAGS: ' --effort high',
     EXAMPLE_AUDIT_BLOCK: ("When using Codex for an authorized read-only review, use `node <skill-dir>/bin/cli-run.mjs codex " +
       "--audit --brief TASK_BRIEF.md`. Other lanes require their own verified review permissions."),

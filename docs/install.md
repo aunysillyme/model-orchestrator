@@ -116,6 +116,12 @@ npx model-orchestrator --yes --level 2 --ais claude-code,codex --project ~/my-ap
 npx model-orchestrator --yes --level 2 --ais claude-code,codex,grok --primary claude-code --dir ./ai-orchestrator --project . --update-docs   # added a lane: regenerate the docs you never edited
 ```
 
+## Adding OpenCode
+
+Use the [upstream OpenCode release](https://github.com/anomalyco/opencode/releases/tag/v2.5.1). Detection shows its presence. Choose `opencode` explicitly at Level 2 or 3 and keep your other tools selected. OpenCode project rules start in manual mode. Choose activation explicitly to merge them into `AGENTS.md`.
+
+Check `aunx opencode --discover` in your project. Pass the exact `provider/model` to `aunx cli-run opencode --model` or set `defaults.opencode.model` in `bin/lanes.json`. A normal refresh keeps a valid enabled OpenCode pin in the same managed project. Removing the lane or using `--force` clears the pin. Review your [provider and model choice](part-2-intermediate.md#opencode-with-local-or-hosted-models) before sending a prompt.
+
 ## Upgrading companion launch commands
 
 Version 1.0.1 pins newly generated companion launch commands. Existing MCP server entries remain yours and are not silently replaced. Preview your existing selection and paths with `--update-docs --dry`, then apply that update after checking the plan. Unchanged managed snippets in `mcp/` refresh; edited snippets are preserved and named. Compare the refreshed snippets with each client's configuration and manually replace any preserved floating package command with its catalog-pinned form. Keep unrelated server settings and credentials unchanged.
@@ -182,7 +188,7 @@ ai-orchestrator/
   CLAUDE.snippet.md         rules block for CLAUDE.md (Claude Code main agent)
   settings.hooks.snippet.json  hooks for .claude/settings.json (Claude Code main agent)
   GEMINI.snippet.md         rules block for GEMINI.md (Antigravity main agent)
-  AGENTS.snippet.md         rules block for AGENTS.md (Codex main agent)
+  AGENTS.snippet.md         rules block for AGENTS.md (Codex or OpenCode main agent)
   QWEN.snippet.md           rules block for QWEN.md (Qwen Code main agent)
   PASTE-INTO-YOUR-AGENT.md  paste into instructions (main agent with no project rules file)
   ROUTING.md                multi-lane decision tree (level 2+)
