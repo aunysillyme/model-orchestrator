@@ -612,6 +612,24 @@ const runLane = (args, env) =>
     env: mergeEnv(process.env, { ...env, USERPROFILE: (env && (env.HOME ?? env.USERPROFILE)) ?? process.env.USERPROFILE })
   });
 
+test('direct cli-run drains a large accepted JSON result into a pipe before exiting', () => {
+  const d = mkdtempSync(join(tmpdir(), 'orch-drain-'));
+  try {
+    writeNodeStub(join(d, 'claude'), `
+      const result = JSON.stringify({ payload: 'x'.repeat(1024 * 1024), tail: 'complete' });
+      process.stdout.write(JSON.stringify({ type: 'result', subtype: 'success', is_error: false, result }));
+    `);
+    const r = spawnSync(process.execPath, [CLI_RUN, 'claude', 'fixture', '--expect-json', '--quiet', '--no-fallback'], {
+      encoding: 'utf8', env: winEnv(withNode(d), d), maxBuffer: 2 * 1024 * 1024, timeout: 30000
+    });
+    assert.ifError(r.error);
+    assert.equal(r.status, 0, r.stderr);
+    const expected = JSON.stringify({ payload: 'x'.repeat(1024 * 1024), tail: 'complete' }) + '\n';
+    assert.equal(r.stdout.length, expected.length);
+    assert.equal(r.stdout, expected);
+  } finally { rmSync(d, { recursive: true, force: true }); }
+});
+
 test('claude: native adapter failures and contracts preserve exit classes and fixed logs', () => {
   const d = mkdtempSync(join(tmpdir(), 'orch-claude-'));
   const bin = join(d, 'bin');
@@ -744,6 +762,23 @@ test('#1: a background child of the lane does not survive the timeout', async ()
   await new Promise((res) => setTimeout(res, 1200));
   assert.ok(!existsSync(marker), 'the detached grandchild kept working after the wrapper reported 12');
   rmSync(d, { recursive: true, force: true });
+});
+
+test('a detached descendant cannot extend the timeout through inherited pipes', () => {
+  const d = mkdtempSync(join(tmpdir(), 'orch-detached-'));
+  try {
+    writeNodeStub(join(d, 'claude'), `
+      const { spawn } = require('node:child_process');
+      spawn(process.execPath, ['-e', 'setTimeout(() => {}, 5000)'], {
+        detached: true, stdio: ['ignore', 'inherit', 'inherit']
+      }).unref();
+      setTimeout(() => {}, 5000);
+    `);
+    const t0 = Date.now();
+    const r = runLane(['claude', 'fixture', '--timeout', '0.5', '--quiet', '--no-fallback'], { PATH: withNode(d), HOME: d });
+    assert.equal(r.status, 12, r.stderr);
+    assert.ok(Date.now() - t0 < 3000, 'detached descendant kept capture pipes open');
+  } finally { rmSync(d, { recursive: true, force: true }); }
 });
 
 test('#1: a grandchild holding the stdout pipe cannot keep the wrapper from returning 12 promptly', () => {

@@ -1198,12 +1198,15 @@ export function runBounded(argv, timeoutSec, maxBuffer = 16 * 1024 * 1024) {
       clearTimeout(timer);
       process.off('SIGINT', onSignal);
       process.off('SIGTERM', onSignal);
-      out += outDec.end();
-      err += errDec.end();
-      // Resolve on the child's exit with a short grace for the pipes, so a stray
-      // descendant holding stdout cannot keep this promise open.
-      setTimeout(() => resolveRun({ status, signal, stdout: out, stderr: err, error, timedOut, overrun, interrupted, outBytes, seconds:
-         (Date.now() - t0) / 1000 }), 20);
+      // Give trailing bytes a chance to arrive, then release our capture pipes.
+      // Descendants may keep their ends open long after the direct child exits.
+      setTimeout(() => {
+        child.stdout.destroy();
+        child.stderr.destroy();
+        out += outDec.end();
+        err += errDec.end();
+        resolveRun({ status, signal, stdout: out, stderr: err, error, timedOut, overrun, interrupted, outBytes, seconds: (Date.now() - t0) / 1000 });
+      }, 20);
     };
     child.on('error', (e) => finish(null, null, e));
     child.on('exit', (status, signal) => {
@@ -2064,5 +2067,6 @@ function isEntryPoint() {
   }
 }
 if (isEntryPoint()) {
-  main(process.argv.slice(2)).then((code) => process.exit(code));
+  // Forced exit can truncate an accepted result while a slow pipe is draining.
+  main(process.argv.slice(2)).then((code) => { process.exitCode = code; });
 }
