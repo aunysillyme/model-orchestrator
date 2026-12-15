@@ -10,7 +10,9 @@ npx model-orchestrator
 
 ![Terminal walkthrough of the installer](demo.gif)
 
-This recording shows the published 0.1.x installer. Current 1.x releases detect your tools and ask for one confirmation. Companions start unselected, and third-party installation instructions are printed for you to run. Re-record from the published release with `bash scripts/record-demo.sh`.
+This recording shows a Level 2 dry run from the published 1.1.8 package. The preview lists the routes and files without writing them. Run `npx model-orchestrator` without flags to choose tools interactively and confirm the setup. Companions start unselected.
+
+To reproduce the recording, run `bash scripts/record-demo.sh 1.1.8`.
 
 ## What a run does
 
