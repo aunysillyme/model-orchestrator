@@ -8,7 +8,8 @@ import { stdin, stdout } from 'node:process';
 import { makeAsker } from '../src/prompt.js';
 import { resolve, join } from 'node:path';
 import { which } from '../src/detect.js';
-import { AIS, LEVELS, TOOLS, PROVIDERS, aisForLevel, agentCandidates, byId, npmSpec, summaryWithEvidence } from '../src/catalog.js';
+import { localModels, providerModels } from '../src/gateway-guide.js';
+import { AIS, LEVELS, TOOLS, PROVIDERS, GATEWAY_GUIDE, aisForLevel, agentCandidates, byId, npmSpec, summaryWithEvidence } from '../src/catalog.js';
 import { planFiles, writeFiles, writePreflightProblems, resolveSelection, resolveTools, resolveApis, dirProblems, readManifest, activationSteps,
    MACHINE_OWNED, RUNTIME, toPosixRel, GENERATOR_VERSION } from '../src/install.js';
 import { assertSnippetPrimary, planSnippetApplication } from '../src/apply-snippets.js';
@@ -127,7 +128,15 @@ if (flag('help') || flag('h')) {
   process.exit(0);
 }
 
-if (flag('list')) {
+function listAliases(pairs) {
+  for (const [alias, model] of pairs) {
+    const { purpose, endpoint } = GATEWAY_GUIDE[alias];
+    console.log(`              ${alias} -> ${model} (${endpoint})`);
+    console.log('                ' + purpose);
+  }
+}
+
+function listCatalog() {
   for (const l of LEVELS) console.log(`level ${l.id}  ${l.name}: ${l.tagline}`);
   console.log('');
   for (const a of AIS) {
@@ -168,10 +177,13 @@ if (flag('list')) {
   console.log('\nmetered API providers (--apis a,b, level 3 gateway only):');
   for (const prov of PROVIDERS) {
     console.log(`${prov.id.padEnd(13)} ${prov.name}  (variable name: ${prov.envName})`);
-    for (const [alias, model] of prov.lanes) console.log(`              ${alias} -> ${model}`);
+    listAliases(providerModels(prov));
     console.log(`              Checked ${prov.modelsChecked}. Review by ${prov.modelsExpires}. ${prov.modelsSource}`);
     if (prov.pricingNote) console.log(`              ${prov.pricingNote} ${prov.pricingSource}`);
   }
+  console.log('\nlocal gateway models (select Ollama at level 3, additional models require a manual pull):');
+  listAliases(localModels());
+  console.log('\nOpenCode model suggestions: opencode models | aunx opencode');
   console.log('\ncompanion tools (--tools a,b), all optional:');
   for (const t of TOOLS) console.log((`${t.id.padEnd(13)}` +
     " " +
@@ -192,7 +204,6 @@ if (flag('list')) {
     `${''.padEnd(13)}` +
     " " +
     `${t.repo}`));
-  process.exit(0);
 }
 
 const yes = flag('yes');
@@ -453,6 +464,8 @@ async function editSetup(state, sources) {
 }
 
 async function main() {
+  // A forced exit can truncate the expanded catalog on a slow pipe.
+  if (flag('list')) return listCatalog();
   if (flag('uninstall')) {
     const allowed = new Set(['uninstall', 'dir', 'project', 'dry', 'dry-run', 'yes']);
     const incompatible = Object.keys(parsed.out).filter((name) => !allowed.has(name));

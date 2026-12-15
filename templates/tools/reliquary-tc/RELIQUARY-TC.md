@@ -80,4 +80,4 @@ Track record worth knowing: an independent code audit of v1.8.1 (July 2026) foun
 
 ## Level 3
 
-On a box it runs as a stdio server next to the orchestrator, or as the Docker service, against the vault the box holds. Keep the HTTP transport off unless every caller is on your private mesh and auth is on. Its embeddings run on the box's Ollama, so nothing leaves the machine.
+On a box it runs as a stdio server next to the orchestrator, or as the Docker service, against the vault the box holds. Keep the HTTP transport off unless every caller is on your private mesh and auth is on. Use a local Ollama embedding model for local indexing. Verify your configured backend before indexing private notes. A hosted embedding service receives the text you send it.

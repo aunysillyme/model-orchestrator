@@ -2,6 +2,7 @@
 // rule is enforced rather than requested in CONTRIBUTING.md. Walks the tree without git so the
 // check works in a tarball checkout too; skips .git, node_modules and the dry-run scratch folder.
 import { test } from 'node:test';
+import { catalogMarkdown } from '../scripts/gen-catalog.js';
 import assert from 'node:assert/strict';
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { join, dirname, extname, sep } from 'node:path';
@@ -46,6 +47,11 @@ test('real model ids live only in the dated catalog', () => {
   const hits = [];
   for (const f of publicFiles()) {
     if (f === join(ROOT, 'src', 'catalog.js')) continue;
+    // Permit the exact generated projection of the dated catalog. Hand edits still fail.
+    if (f === join(ROOT, 'docs', 'catalog.md')) {
+      assert.equal(readFileSync(f, 'utf8'), catalogMarkdown());
+      continue;
+    }
     readFileSync(f, 'utf8').split('\n').forEach((line, i) => {
       if (FIXED_MODEL.test(line)) hits.push(`${f.slice(ROOT.length + 1)}:${i + 1}`);
     });

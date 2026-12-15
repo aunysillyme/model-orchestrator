@@ -7,6 +7,8 @@
 | `markdown.js` | shared table-cell escaping for role tables and generated catalog facts. Preserves existing backslashes before escaping pipes and flattens line breaks. |
 | `models.js` | opt-in current Claude model resolution from the official overview, candidate-specific family and price approvals, optional isolated alias probes and bounded offline checks of installed agent definitions. The installer reads validated snapshots without making resolver network requests. |
 | `roles.js` | pure role assignment from selected catalog capability facts, billing and selection order. Renders the stack table and manifest roles, and infers the main agent from its supported surfaces. Unknown facts remain unverified; review requires a known different model family and private work requires local execution. |
+| `gateway-guide.js` | provider aliases, endpoint guidance and selected local pull commands shared by the catalog and generated VM guide. |
+| `opencode.js` | reads a supplied model list and optional usage statistics for manual model suggestions. |
 | `aunx.js` | command dispatch for briefs, context, checks, routing and runner calls. Route suggestions read manifest roles through a capped regular-file JSON reader; symlinks and malformed files are ignored. Route lookup executes no project code. Doctor reads the default project's selected lanes as data only; executing a project's runner requires explicit `--dir`. |
 | `detect.js` | PATH lookup for a binary, plus the few places vendor installers drop binaries without touching PATH. No shell-outs. |
 | `install.js` | stable public entry point re-exporting the installer API. Existing imports in commands, tests and generators keep their paths. |

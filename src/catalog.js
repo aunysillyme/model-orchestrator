@@ -329,6 +329,10 @@ export const AIS = [
       agentDefinitions: null, // UNVERIFIED: no project agent-definition path is cataloged.
     },
     gatewayModel: 'ollama/llama3.2:3b',
+    optionalLocal: [
+      ['local-tiny', 'ollama/gemma3:1b'],
+      ['local-compact', 'ollama/gemma4:e2b']
+    ],
     modelsSource: 'https://ollama.com/library/llama3.2:3b',
     modelsChecked: CATALOG_MODELS.measuredAt,
     modelsExpires: CATALOG_MODELS.expiresAt,
@@ -503,7 +507,8 @@ export const PROVIDERS = [
     modelsChecked: CATALOG_MODELS.measuredAt, modelsExpires: CATALOG_MODELS.expiresAt, lanes: [
       ['second-opinion', 'openai/gpt-6.2-sol'],
       ['openai-vision', 'openai/gpt-6.1-terra'],
-      ['openai-fast', 'openai/gpt-6-luna']
+      ['openai-fast', 'openai/gpt-6-luna'],
+      ['openai-astra', 'openai/gpt-6.3-astra']
     ] },
   { id: 'google', name: 'Google Gemini API', envName: 'GEMINI_API_KEY',
     modelsSource: 'https://aistudio.google.com/docs/deprecations',
@@ -511,7 +516,11 @@ export const PROVIDERS = [
     pricingNote: 'Standard google-fast input and output rates double on January 1, 2027. Review your budget before then.',
     modelsChecked: CATALOG_MODELS.measuredAt, modelsExpires: '2026-12-31', lanes: [
       ['long-context', 'gemini/gemini-4-carbon'],
-      ['google-fast', 'gemini/gemini-3.8-flash']
+      ['google-fast', 'gemini/gemini-3.8-flash'],
+      ['google-neon', 'gemini/gemini-4-neon']
+    ], embeddings: [
+      ['google-embed', 'gemini/gemini-embedding-2'],
+      ['google-embed-text', 'gemini/gemini-embedding-001']
     ] },
   { id: 'xai', name: 'xAI API', envName: 'XAI_API_KEY',
     modelsSource: 'https://docs.grok.com/developers/pricing',
@@ -531,6 +540,33 @@ export const IMAGES = {
 };
 
 export const byId = Object.fromEntries(AIS.map((a) => [a.id, a]));
+
+// Recommended gateway endpoints. These hints never select a model or trigger a request.
+function guide(purpose, source, endpoint = '/v1/chat/completions') {
+  return { purpose, source, endpoint };
+}
+
+export const GATEWAY_GUIDE = {
+  standard: guide('Routine code changes and reviews.', 'https://platform.claude.com/docs/en/models/sonnet-5-5/overview'),
+  deep: guide('Architecture decisions and complex refactors.', 'https://platform.claude.com/docs/en/models/opus-5-5/overview'),
+  'second-opinion': guide('Cross-check a design or code review.', 'https://developers.openai.com/api/docs/models/gpt-6.2-sol', '/v1/responses'),
+  'openai-vision': guide('Inspect screenshots and reason about UI issues.', 'https://developers.openai.com/api/docs/models/gpt-6.1-terra', '/v1/responses'),
+  'openai-fast': guide('Classify or extract short text at volume.', 'https://developers.openai.com/api/docs/models/gpt-6-luna'),
+  'openai-astra': guide('Difficult reasoning and coding. Check pricing separately when gateway rates are missing.',
+    'https://developers.openai.com/api/docs/models/gpt-6.3-astra', '/v1/responses'),
+  'long-context': guide('Verify details across large documents or codebases.', 'https://aistudio.google.com/docs/models/gemini-4-carbon'),
+  'google-fast': guide('Quick multimodal summaries and extraction.', 'https://aistudio.google.com/docs/models/gemini-3.8-flash'),
+  'google-neon': guide('Interactive coding and debugging across files.', 'https://aistudio.google.com/docs/models/gemini-4-neon'),
+  'google-embed': guide('Index text for retrieval. Use the native API for multimodal inputs.',
+    'https://aistudio.google.com/docs/models/gemini-embedding-2', '/v1/embeddings'),
+  'google-embed-text': guide('Search text indexes built with this same model and dimension.',
+    'https://aistudio.google.com/docs/models/gemini-embedding-001', '/v1/embeddings'),
+  'live-fast': guide('Quick lookups. Enable a search tool for current facts.', 'https://docs.grok.com/developers/models/grok-4.3'),
+  'bulk-cheap': guide('Batch labeling and extraction through OpenRouter.', 'https://openrouter.ai/qwen/qwen3.7-flash'),
+  'local-small': guide('Default local model for short summaries.', byId.ollama.modelsSource),
+  'local-tiny': guide('Simple local text labels. Pull manually first.', 'https://ollama.com/library/gemma3:1b'),
+  'local-compact': guide('Local document questions. Pull manually first.', 'https://ollama.com/library/gemma4:e2b')
+};
 
 // The ONE place an npm install spec is built. The printed
 // fallback command, the install table and the box script all call this, so

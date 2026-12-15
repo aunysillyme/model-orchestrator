@@ -48,6 +48,28 @@ The regression tests for verify process cleanup on POSIX in `test/runner-audit-r
 
 `cli-run.mjs` exports its output judges so `test/judges.test.js` can prove each rejects the failure shapes it exists to catch. Tests use fixture output and stub CLIs.
 
+## OpenCode model suggestions
+
+With [OpenCode v2](https://opencode.ai/docs/cli/commands/) installed, pipe its model list to the helper. Run the command in the project whose model choices you want to inspect.
+
+```bash
+opencode models | aunx opencode
+```
+
+For a shorter list, save statistics outside your repository in a private file and pass its path to `--used`. This shell example uses a fresh temporary directory.
+
+```bash
+stats_dir=$(mktemp -d) &&
+  opencode stats --all --models --limit 1000 --json > "$stats_dir/usage.json" &&
+  opencode models | aunx opencode --used "$stats_dir/usage.json" --json
+```
+
+Delete the temporary file when finished. Treat the export as private. Both inputs must be UTF-8 and at most 1 MiB each. The helper accepts regular files for statistics and reads one `provider/model` per line on standard input. It never runs OpenCode itself.
+
+The result preserves listing order and ignores duplicate IDs. `--used` keeps an exact provider and model match with at least one recorded step, regardless of variant. A recorded step can include a failed call. An empty intersection returns an empty list and exit 0. Bad input or an unreadable export exits 2. Check the listing and the export separately if a model is missing.
+
+The suggested roles come from names. Verify the model card, provider terms and remaining allowance before selecting a model in OpenCode with `/models`. The `non-chat` and `unknown` labels leave the decision open. No model receives the task automatically. Existing `cli-run` lanes stay unchanged.
+
 ## Acceptance-check runner (`aunx checks run`)
 
 Scaffold with `aunx checks ACCEPTANCE_CHECKS.json`, then fill each command and its expected property. `aunx checks run ACCEPTANCE_CHECKS.json` executes the commands and reports PASS or FAIL. Any failure exits 1. These are shell commands with your permissions: run only a reviewed check file. Gate a later action by running it only after exit 0.

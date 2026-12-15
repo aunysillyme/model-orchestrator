@@ -2,6 +2,7 @@ import { existsSync } from 'node:fs';
 import { join, relative, resolve, sep, posix } from 'node:path';
 import { assignRoles, roleTable, inferPrimary } from '../roles.js';
 import { AIS, LEVELS, IMAGES, byId, toolById, npmSpec, summaryWithEvidence } from '../catalog.js';
+import { gatewayGuide, gatewayModelId, localModels } from '../gateway-guide.js';
 import { EFFORT_LANES } from '../models.js';
 import { companionRegistrationSteps } from '../apply-companions.js';
 import { table } from './shared.js';
@@ -63,13 +64,22 @@ export function installTable(selected) {
 // Only variable NAMES appear here. The installer never writes a value.
 export function gatewayModels(selected, apis = [], models = null) {
   const lines = [];
+  function add(alias, model, connection) {
+    lines.push(`  - model_name: ${alias}`, '    litellm_params:', `      model: ${model}`, `      ${connection}`);
+  }
   if (selected.some((a) => a.id === 'ollama')) {
-    lines.push('  - model_name: local-small', '    litellm_params:', `      model: ${byId.ollama.gatewayModel}`, '      api_base: http://ollama:11434');
+    for (const [alias, model] of localModels()) {
+      add(alias, model, 'api_base: http://ollama:11434');
+    }
   }
   for (const prov of apis) {
+    const key = `api_key: os.environ/${prov.envName}`;
     for (const [alias, model] of prov.lanes) {
-      const resolvedModel = prov.id === 'anthropic' && models?.tiers[alias]?.model_id ? `anthropic/${models.tiers[alias].model_id}` : model;
-      lines.push(`  - model_name: ${alias}`, '    litellm_params:', `      model: ${resolvedModel}`, `      api_key: os.environ/${prov.envName}`);
+      add(alias, gatewayModelId(prov, alias, model, models), key);
+    }
+    for (const [alias, model] of prov.embeddings || []) {
+      add(alias, model, key);
+      lines.push('    model_info:', '      mode: embedding');
     }
   }
   if (!lines.length) lines.push('  # No provider key and no local runtime selected. Add one lane per provider here; keys stay in the environment.');
@@ -428,7 +438,7 @@ export function vars(opts) {
     RELIQUARY_TC_PIN: pinOf('reliquary-tc'),
     CONTEXT7_PIN: pinOf('context7'),
     APIS_LIST: apis.length ? apis.map((prov) => '- ' + prov.name + ' (`' + prov.envName + '`)').join('\n') :
-       '- none: no metered provider key was selected, so the gateway serves only a local lane if you picked one',
+       '- No metered provider selected. Local aliases are available if you picked Ollama.',
     INSTALL_DIR: dirPosix,
     INSTALL_DIR_SH: shellQuote(dirPosix),
     INSTALL_DIR_SYSTEMD: systemdEscape(dirPosix),
@@ -499,6 +509,7 @@ export function vars(opts) {
         "workflow, and preserve the task scope. See `CLI-RUN.md` for dispatch and fallback boundaries.\n")
       : '',
     GATEWAY_MODELS: gatewayModels(selected, apis, opts.models),
+    GATEWAY_GUIDE_TABLE: gatewayGuide(selected, apis, opts.models),
     ENV_NAMES: envNames(selected, apis).map((n) => '- `' + n + '`').join('\n'),
     ENV_EXPORTS: envNames(selected, apis).map((n) => n + '=').join('\n'),
     NPM_PACKAGES: selected.map(npmSpec).filter(Boolean).join(' ') || '""',
