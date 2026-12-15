@@ -4,6 +4,19 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
+## [1.2.0] - 2026-12-14
+
+### Added
+
+- Choose Gemini 4 Neon for interactive coding or GPT-6.3 Astra for demanding analysis in the Level 3 gateway. Existing model aliases keep their targets.
+- Use separate Google embedding aliases for vector retrieval. Each generated gateway guide lists the selected models, endpoints and suggested uses.
+- Try smaller local models with a manual pull. The default Ollama setup and health check stay unchanged.
+- Pipe the OpenCode model list into `aunx opencode` for manual suggestions. Supply a local usage export to show only models with recorded steps.
+
+### Fixed
+
+- Let the installer finish writing its expanded catalog through a pipe before exiting. Distinguish vector requests from live web research.
+
 ### Changed
 
 - Refresh the installer walkthrough and the website’s offline release information from the published package.
@@ -817,7 +830,8 @@ First release.
 - Tests: a case per fix, judges proven to go red, mutation checks; `npm test` prints the current count.
 - Adversarial audit: two Codex rounds plus a two-engine review (Codex, Antigravity); findings and fixes in `docs/audit-brief.md`. After the review: subagents go to the project root (`--project`), snippet paths computed from `--dir`, lane sections rendered from the selection, a primary agent required, level 3 asks for API keys separately from CLIs, images and CLI installs pinned, an activation summary at the end of every install.
 
-[Unreleased]: https://github.com/aunysillyme/model-orchestrator/compare/v1.1.8...HEAD
+[Unreleased]: https://github.com/aunysillyme/model-orchestrator/compare/v1.2.0...HEAD
+[1.2.0]: https://github.com/aunysillyme/model-orchestrator/compare/v1.1.8...v1.2.0
 [1.1.8]: https://github.com/aunysillyme/model-orchestrator/compare/v1.1.7...v1.1.8
 [1.1.7]: https://github.com/aunysillyme/model-orchestrator/compare/v1.1.6...v1.1.7
 [1.1.6]: https://github.com/aunysillyme/model-orchestrator/compare/v1.1.5...v1.1.6

@@ -123,6 +123,34 @@ test('aunx scaffold rejects symlink parents', t => {
   assert.match(r.stderr, /real directory/);
 });
 
+test('vector operations stay separate from live research, implementation and review', t => {
+  for (const task of ['generate embeddings for document search', 'embed these notes', 'run a semantic search across the index']) {
+    assert.equal(suggestRoute(task)?.role, 'embeddings');
+    assert.equal(suggestRoute(task)?.agent, null);
+  }
+  assert.equal(suggestRoute('build semantic search')?.role, 'build');
+  assert.equal(suggestRoute('fix semantic search in production')?.effort, 'xhigh');
+  assert.equal(suggestRoute('design a vector search index')?.role, 'plan');
+  assert.equal(suggestRoute('review the embedding pipeline')?.role, 'review');
+  assert.equal(suggestRoute('research the latest embeddings')?.role, 'research');
+  assert.notEqual(suggestRoute('embed a video player in the page')?.role, 'embeddings');
+  const cwd = temp(t);
+  const args = ['route', '--dir', '.', 'generate embeddings for the notes'];
+  const preview = () => run(args, cwd, { env: noBinaries(cwd) });
+  assert.doesNotMatch(preview().stdout, /google-embed/);
+  const roles = { read: { ai: 'codex', via: 'main-agent' } };
+  const save = (level, apis) => writeFileSync(join(cwd, 'MANIFEST.json'), JSON.stringify({ roles, level, apis }));
+  save(3, ['openai']);
+  assert.doesNotMatch(preview().stdout, /google-embed/);
+  save(2, ['google']);
+  assert.doesNotMatch(preview().stdout, /google-embed/);
+  save(3, ['google']);
+  const result = preview();
+  assert.equal(result.status, 0, result.stderr);
+  assert.match(result.stdout, /google-embed.*google-embed-text.*\/v1\/embeddings/);
+  assert.doesNotMatch(result.stdout, /Agent:|live-researcher/);
+});
+
 test('aunx route covers the decision tree and explicitly labels suggestions', () => {
   const cases = [
     ['rename this file', 'bulk-worker'], ['format the files', 'bulk-worker'],

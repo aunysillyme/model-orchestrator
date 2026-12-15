@@ -2,7 +2,8 @@
 // Regenerates docs/catalog.md and the README's vendor compatibility table from
 // src/catalog.js. The test suite checks they agree, so neither can drift (#23).
 import { writeFileSync, readFileSync } from 'node:fs';
-import { AIS, LEVELS, TOOLS, IMAGES, npmSpec, summaryWithEvidence } from '../src/catalog.js';
+import { gatewayGuide } from '../src/gateway-guide.js';
+import { AIS, LEVELS, TOOLS, IMAGES, PROVIDERS, byId, npmSpec, summaryWithEvidence } from '../src/catalog.js';
 import { readdirSync } from 'node:fs';
 import { markdownCell } from '../src/markdown.js';
 
@@ -97,6 +98,14 @@ export function catalogMarkdown() {
       "\n- **Default:** " +
       `${t.recommended ? 'selected' : 'not selected'}` +
       "\n\n");
+  }
+  md += '\n## Level 3 gateway models\n\n';
+  md += 'Choose the provider with `--apis` or select Ollama in `--ais`. The setup uses only the providers you select. ';
+  md += 'Consult each linked source for live rates and availability.\n\n';
+  md += gatewayGuide([byId.ollama], PROVIDERS) + '\n\n';
+  for (const item of [...PROVIDERS, byId.ollama]) {
+    md += `- ${item.name} · checked ${item.modelsChecked} · review by ${item.modelsExpires}\n`;
+    if (item.pricingNote) md += `  - ${item.pricingNote} [See pricing](${item.pricingSource})\n`;
   }
   return md;
 }

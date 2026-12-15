@@ -22,6 +22,34 @@ For jobs you add, configure an eligible lane, token limits, spending limits and 
 
 The supplied weekly audit uses the assigned review lane, falling back to the assigned bulk lane when review is unavailable. The installed stack table explains which capabilities and billing facts chose it. Each run calls that fixed lane through `cli-run` with a timeout. Its behavior is a single report request to that selected lane; token caps and escalation require your own job configuration. A bulk-lane fallback does not establish independent review.
 
+### Choosing a model
+
+The [catalog](catalog.md#level-3-gateway-models) maps each alias to its provider ID and endpoint. Your generated `vm/ENVIRONMENT.md` lists the selected subset. Compare it with the actual YAML if you kept edits during an upgrade.
+
+- With `--apis google`, choose `google-neon` for interactive debugging and `long-context` for extended checks across documents. See [Google’s comparison](https://aistudio.google.com/docs/choosing-a-model).
+- With `--apis openai`, keep `second-opinion` for routine cross-checks. Use `openai-astra` explicitly for difficult analysis or coding. [Astra’s standard short-context input and output rates](https://developers.openai.com/api/docs/pricing) are four times those of Sol. Over 272,000 input tokens, long-context rates apply to the whole request. Treat missing or zero gateway rates as unknown. Use [Responses for tool calls](https://developers.openai.com/api/docs/guides/deployment-checklist) on Astra, Sol and Terra.
+
+### Vector search
+
+Run `aunx route "generate embeddings for document search"` for a suggestion. With Google selected, use `/v1/embeddings` and an explicit alias. A vector represents an input for comparison. Store the results in your index, retrieve matching documents for each query, then supply those documents to a generation model if you want an answer.
+
+| Alias | When to choose it | Input |
+|---|---|---|
+| `google-embed` | New retrieval index | Up to 8,192 tokens per input. Use Google's native API for supported images, audio, PDFs or video. |
+| `google-embed-text` | Existing text-only index on the older model | Up to 2,048 tokens per input. |
+
+Example request body for a text query against an index made with the same model and default dimensions:
+
+```json
+{"model":"google-embed","input":["task: search result | query: which documents describe the release process?"]}
+```
+
+For that model, format indexed text as `title: {title} | text: {content}`. Follow [Google’s retrieval and migration guidance](https://aistudio.google.com/docs/embeddings) for other tasks. Re-embed the full index before changing model or dimension. Keep private inputs on a local backend unless you have permission to send them to Google. The installer leaves existing vector stores and schedules alone.
+
+### Optional local models
+
+Selecting Ollama keeps the `local-small` setup check. For short labels and extracting a field, try `local-tiny`. Try `local-compact` for short document questions. Use the [manual pull command](catalog.md#level-3-gateway-models) for the alias from your installation’s `vm/` directory. Each download needs additional disk space. Use a sample with a known answer and reject empty or malformed output before scaling up. For strict JSON, request a structured response and validate it.
+
 ## 3. Dispatch on the box
 
 Use `vm/box-CLAUDE.md` as the starting policy for your main agent:
@@ -70,7 +98,7 @@ If selected and separately installed, codecalc runs as a stdio MCP server next t
 
 ## 9. reliquary-tc on the box
 
-If selected, use stdio next to the orchestrator, or the upstream Docker service against a bind-mounted vault. Without it, use a searchable notes folder with one writer. Embeddings on the box's Ollama, so nothing leaves the machine. HTTP transport stays off unless every caller is on the private mesh and auth is on.
+If selected, use stdio next to the orchestrator, or the upstream Docker service against a bind-mounted vault. Without it, use a searchable notes folder with one writer. For local embeddings, configure the box’s Ollama endpoint and confirm which model the index uses. Cloud embedding requests send their input to the chosen provider. HTTP transport stays off unless every caller is on the private mesh and auth is on.
 
 ## 10. Context7 on the box
 

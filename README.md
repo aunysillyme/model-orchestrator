@@ -146,6 +146,20 @@ The first suggests cheap bulk work; the second suggests planning. Each prints th
 
 The class command respects the enabled lanes in your installation and prints the first installed lane eligible for that class, data and read or write access, and names why each earlier candidate was skipped. Classes live in editable `classes.json`; `--json` gives machine output.
 
+## More model choices
+
+For the Level 3 gateway, see [the model and endpoint table](docs/catalog.md#level-3-gateway-models). Try `google-neon` for interactive coding or `openai-astra` for demanding analysis. Each requires its own provider selection. The existing long-context and second-opinion routes keep their models.
+
+For vector retrieval, try `aunx route "generate embeddings for document search"`. Google embedding aliases use the embeddings endpoint. For local text work, two optional Ollama models have manual pull commands in the [Level 3 guide](docs/part-3-advanced.md#optional-local-models).
+
+### Choose a model in OpenCode
+
+```bash
+opencode models | aunx opencode
+```
+
+This shows task suggestions for the IDs in your current list. To see only models with recorded use, [supply a local statistics file](bin/README.md#opencode-model-suggestions). You choose the model in OpenCode. The helper never submits a prompt or enables a paid fallback.
+
 ## See where your agent sends work (`aunx route-metrics`)
 
 ```bash

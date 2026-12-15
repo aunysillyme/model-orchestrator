@@ -15,6 +15,8 @@ const HELP = `aunx: model router tools for AI coding agents
   aunx cli-run [--dir PATH] <args>     Run a lane; --dir names a project's own runner
   aunx route-metrics [--summary]      Read the local routing summary
   aunx models --help                 Resolve current Claude models or check installed agent pins
+  opencode models | aunx opencode [--used FILE] [--json]
+                                      Suggest roles for listed models you can choose manually
   aunx brief [PATH]                   Print the task brief template, or scaffold it at PATH
   aunx brief new [PATH]               Create TASK_BRIEF.md
   aunx context [new] [PATH]           Create CONTEXT.md
@@ -195,7 +197,7 @@ export async function runChecks(file) {
 // Unlike a runner lookup, this discovers data only. lstat plus O_NOFOLLOW
 // refuses symlinks; an identity check and bounded read cover replacement/growth.
 /** @param {{dir?: string, cwd?: string}} [options] */
-export function readManifestRoles({ dir, cwd = process.cwd() } = {}) {
+function routingManifest({ dir, cwd = process.cwd() } = {}) {
   const candidates = [
     ...(dir === undefined ? [] : [join(resolve(cwd, dir), 'MANIFEST.json')]),
     join(cwd, 'ai-orchestrator', 'MANIFEST.json'),
@@ -211,12 +213,27 @@ export function readManifestRoles({ dir, cwd = process.cwd() } = {}) {
           || (role.ai !== null && (typeof role.ai !== 'string' || !role.ai))
           || !['main-agent', 'cli-run', 'subagent', 'manual', 'local', 'none'].includes(role.via)
           || ['agent', 'tier', 'command', 'why', 'reason'].some(key => role[key] !== undefined && typeof role[key] !== 'string'))) continue;
-      return roles;
+      return manifest;
     } catch {
       // Missing, invalid, non-regular or unreadable JSON is an absent manifest.
     }
   }
   return null;
+}
+
+export function readManifestRoles(options = {}) {
+  return routingManifest(options)?.roles ?? null;
+}
+
+function embeddingAdvice(manifest) {
+  const lines = ['Suggestion: embeddings for retrieval. Use the same model and dimensions for queries and indexed documents.'];
+  if (manifest?.level === 3 && Array.isArray(manifest.apis) && manifest.apis.includes('google')) {
+    lines.push('Google was selected. Check vm/gateway.config.yaml for google-embed or google-embed-text before using /v1/embeddings.');
+    lines.push('Check data permissions and rates first. Keep private content on an approved local backend.');
+  } else {
+    lines.push('No Google embedding route confirmed. Check the index configuration before choosing a local or hosted embedding provider.');
+  }
+  return lines.join('\n');
 }
 
 // A single verify assignment covers two prompts. Older manifests also name
@@ -270,6 +287,22 @@ const ROUTES = [
 
 export function suggestRoute(task) {
   const text = task.toLowerCase();
+  // Keep tasks about implementing, reviewing or researching retrieval on
+  // their usual engineering routes. Direct vector requests need no agent.
+  const vectors = /\b(?:semantic search|vector search|vector similarity|embeddings?)\b/.test(text);
+  const embed = /^(?:please )?(?:re-?)?embed\b.*\b(text|queries|documents?|files?|passages?|images?|corpus|notes?|chunks?)\b/.test(text);
+  if ((vectors || embed) && !/\b(review|audit|verify|check|compare|explain|research|latest|news|browse|current)\b/.test(text)) {
+    if (/\b(debug|design|architect|plan|diagnose)\b/.test(text)) {
+      return raiseForRisk(text, { role: 'plan', agent: 'deep-planner', tier: 'planning model', effort: 'xhigh', reason: 'Plan the index and retrieval tests.' });
+    }
+    if (/\b(build|implement|add|fix|refactor|write)\b/.test(text)) {
+      return raiseForRisk(text, { role: 'build', agent: 'builder', tier: 'working model', effort: 'high', reason: 'Test retrieval against known queries.' });
+    }
+    const request = /^(?:(?:please )?(?:generate|compute|create|get|make|run|use|perform|find)\b|semantic search\b|vector search\b)/;
+    if (!RISK.test(text) && !CHANGE.test(text) && (embed || request.test(text))) {
+      return { role: 'embeddings', agent: null, tier: null, effort: null, reason: 'No chat worker is required for vector generation.' };
+    }
+  }
   for (const [pattern, agent, tier, effort, reason, role] of ROUTES) {
     if (pattern.test(text)) return raiseForRisk(text, { agent, tier, effort, reason, role });
   }
@@ -309,6 +342,10 @@ export async function main(args) {
   if (command === 'models') {
     const { modelsMain } = await import('./models.js');
     return modelsMain(rest);
+  }
+  if (command === 'opencode') {
+    const { opencodeMain } = await import('./opencode.js');
+    return opencodeMain(rest);
   }
   if (command === 'install') return runNode(join(ROOT, 'bin', 'cli.js'), rest);
   if (command === 'cli-run') {
@@ -355,7 +392,12 @@ export async function main(args) {
     if (classFlags) return routeClass(classFlags, { dir: parsed.dir });
     if (parsed.rest.length !== 1 || !parsed.rest[0].trim()) throw new Error('usage: aunx route [--dir PATH] "<task>"');
     const route = suggestRoute(parsed.rest[0]);
-    const roles = readManifestRoles({ dir: parsed.dir });
+    const manifest = routingManifest({ dir: parsed.dir });
+    if (route?.role === 'embeddings') {
+      console.log(embeddingAdvice(manifest));
+      return 0;
+    }
+    const roles = manifest?.roles;
     const assignment = taskAssignment(route, roles);
     console.log(route ? ("Suggestion: " +
       `${route.role}` +
@@ -375,7 +417,7 @@ export async function main(args) {
   if (command && !command.startsWith('-')) {
     throw new Error(("unknown aunx subcommand: " +
       `${command}` +
-      "\nAvailable subcommands: install, cli-run, route-metrics, brief, context, checks, route, models"));
+      "\nAvailable subcommands: install, cli-run, route-metrics, brief, context, checks, route, models, opencode"));
   }
   return runNode(join(ROOT, 'bin', 'cli.js'), args);
 }

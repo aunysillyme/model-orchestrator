@@ -10,6 +10,12 @@ These are variable **names**. The values live in a secrets manager and are injec
 
 `GATEWAY_MASTER_KEY` is the bearer every client presents to the gateway. Generate it once (`openssl rand -hex 32`), store it in the manager, never paste it into a file here. It must be a single token matching `^[A-Za-z0-9._-]+$`: the audit job interpolates it into curl's config grammar and refuses anything else.
 
+## Model choices
+
+Use an alias as the request's `model`. Check the model and endpoint before dispatch. Selecting a provider adds configuration only. Each request to a metered API can incur charges.
+
+{{GATEWAY_GUIDE_TABLE}}
+
 ## Gateway and scheduled audit environments
 
 Inject the provider names above only into the environment used to launch the gateway with Compose. The weekly audit service instead reads `~/.config/ai-orchestrator/weekly-audit.env`, outside the installation and mode 600, containing `GATEWAY_MASTER_KEY` and optional documented runtime/location settings. Do not point that service at the gateway's provider-key file. Existing installations must update and reload their copied systemd unit when adopting this template.
