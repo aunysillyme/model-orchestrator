@@ -4,6 +4,10 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
+### Fixed
+
+- Let the direct CLI runner finish writing large results to pipes before exiting. A successful JSON check now delivers the complete response to the next command.
+
 ### Security
 
 - Update the Level 3 linux/amd64 image pins to LiteLLM v1.113.4 and Ollama 0.40.22 (#111). Replace the old image exceptions with 126 exact matches from the December 13 report. They expire on 2027-01-04 (#118).

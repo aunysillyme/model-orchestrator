@@ -2064,5 +2064,6 @@ function isEntryPoint() {
   }
 }
 if (isEntryPoint()) {
-  main(process.argv.slice(2)).then((code) => process.exit(code));
+  // Forced exit can truncate an accepted result while a slow pipe is draining.
+  main(process.argv.slice(2)).then((code) => { process.exitCode = code; });
 }

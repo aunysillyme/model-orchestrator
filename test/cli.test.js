@@ -612,6 +612,24 @@ const runLane = (args, env) =>
     env: mergeEnv(process.env, { ...env, USERPROFILE: (env && (env.HOME ?? env.USERPROFILE)) ?? process.env.USERPROFILE })
   });
 
+test('direct cli-run drains a large accepted JSON result into a pipe before exiting', () => {
+  const d = mkdtempSync(join(tmpdir(), 'orch-drain-'));
+  try {
+    writeNodeStub(join(d, 'claude'), `
+      const result = JSON.stringify({ payload: 'x'.repeat(1024 * 1024), tail: 'complete' });
+      process.stdout.write(JSON.stringify({ type: 'result', subtype: 'success', is_error: false, result }));
+    `);
+    const r = spawnSync(process.execPath, [CLI_RUN, 'claude', 'fixture', '--expect-json', '--quiet', '--no-fallback'], {
+      encoding: 'utf8', env: winEnv(withNode(d), d), maxBuffer: 2 * 1024 * 1024, timeout: 30000
+    });
+    assert.ifError(r.error);
+    assert.equal(r.status, 0, r.stderr);
+    const expected = JSON.stringify({ payload: 'x'.repeat(1024 * 1024), tail: 'complete' }) + '\n';
+    assert.equal(r.stdout.length, expected.length);
+    assert.equal(r.stdout, expected);
+  } finally { rmSync(d, { recursive: true, force: true }); }
+});
+
 test('claude: native adapter failures and contracts preserve exit classes and fixed logs', () => {
   const d = mkdtempSync(join(tmpdir(), 'orch-claude-'));
   const bin = join(d, 'bin');
