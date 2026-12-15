@@ -764,7 +764,7 @@ test('#1: a background child of the lane does not survive the timeout', async ()
   rmSync(d, { recursive: true, force: true });
 });
 
-test('a detached descendant cannot extend the timeout through inherited pipes', { skip: process.platform === 'win32' }, () => {
+test('a detached descendant cannot extend the timeout through inherited pipes', () => {
   const d = mkdtempSync(join(tmpdir(), 'orch-detached-'));
   try {
     writeNodeStub(join(d, 'claude'), `
