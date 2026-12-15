@@ -10,9 +10,9 @@ npx model-orchestrator
 
 ![Terminal walkthrough of the installer](demo.gif)
 
-This recording shows a Level 2 dry run from the published 1.2.0 package. The preview lists the routes and files without writing them. Run `npx model-orchestrator` without flags to choose tools interactively and confirm the setup. Companions start unselected.
+This recording shows a Level 2 dry run from the published 1.3.0 package. The preview lists the routes and files without writing them. Run `npx model-orchestrator` without flags to choose tools interactively and confirm the setup. Companions start unselected.
 
-To reproduce the recording, run `bash scripts/record-demo.sh 1.2.0`.
+To reproduce the recording, run `bash scripts/record-demo.sh 1.3.0`.
 
 ## What a run does
 
