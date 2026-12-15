@@ -136,6 +136,7 @@ test('OpenCode requires bounded regular UTF-8 files for usage history', t => {
   writeFileSync(file, Buffer.from([0xff]));
   assert.match(failure(file), /UTF-8/);
   const link = join(cwd, 'link.json');
-  symlinkSync(file, link, 'file');
+  if (process.platform === 'win32') symlinkSync(tmpdir(), link, 'junction');
+  else symlinkSync(file, link, 'file');
   assert.match(failure(link), /symlink/);
 });

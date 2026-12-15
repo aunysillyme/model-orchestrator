@@ -149,6 +149,9 @@ test('vector operations stay separate from live research, implementation and rev
   assert.equal(result.status, 0, result.stderr);
   assert.match(result.stdout, /google-embed.*google-embed-text.*\/v1\/embeddings/);
   assert.doesNotMatch(result.stdout, /Agent:|live-researcher/);
+  const local = run(['route', 'embed private notes'], cwd, { env: noBinaries(cwd) });
+  assert.match(local.stdout, /local embedding backend/);
+  assert.doesNotMatch(local.stdout, /google-embed/);
 });
 
 test('aunx route covers the decision tree and explicitly labels suggestions', () => {

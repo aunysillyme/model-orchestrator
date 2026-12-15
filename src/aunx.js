@@ -225,7 +225,10 @@ export function readManifestRoles(options = {}) {
   return routingManifest(options)?.roles ?? null;
 }
 
-function embeddingAdvice(manifest) {
+function embeddingAdvice(manifest, task) {
+  if (/\b(private|confidential|local[- ]only|offline|sensitive)\b/i.test(task)) {
+    return 'Suggestion: use an approved local embedding backend for both documents and queries. Keep the model and dimensions consistent.';
+  }
   const lines = ['Suggestion: embeddings for retrieval. Use the same model and dimensions for queries and indexed documents.'];
   if (manifest?.level === 3 && Array.isArray(manifest.apis) && manifest.apis.includes('google')) {
     lines.push('Google was selected. Check vm/gateway.config.yaml for google-embed or google-embed-text before using /v1/embeddings.');
@@ -293,7 +296,8 @@ export function suggestRoute(task) {
   const embed = /^(?:please )?(?:re-?)?embed\b.*\b(text|queries|documents?|files?|passages?|images?|corpus|notes?|chunks?)\b/.test(text);
   if ((vectors || embed) && !/\b(review|audit|verify|check|compare|explain|research|latest|news|browse|current)\b/.test(text)) {
     if (/\b(debug|design|architect|plan|diagnose)\b/.test(text)) {
-      return raiseForRisk(text, { role: 'plan', agent: 'deep-planner', tier: 'planning model', effort: 'xhigh', reason: 'Plan the index and retrieval tests.' });
+      return raiseForRisk(text, { role: 'plan', agent: 'deep-planner', tier: 'planning model', effort: 'xhigh',
+        reason: 'Plan the index and retrieval tests.' });
     }
     if (/\b(build|implement|add|fix|refactor|write)\b/.test(text)) {
       return raiseForRisk(text, { role: 'build', agent: 'builder', tier: 'working model', effort: 'high', reason: 'Test retrieval against known queries.' });
@@ -394,7 +398,7 @@ export async function main(args) {
     const route = suggestRoute(parsed.rest[0]);
     const manifest = routingManifest({ dir: parsed.dir });
     if (route?.role === 'embeddings') {
-      console.log(embeddingAdvice(manifest));
+      console.log(embeddingAdvice(manifest, parsed.rest[0]));
       return 0;
     }
     const roles = manifest?.roles;

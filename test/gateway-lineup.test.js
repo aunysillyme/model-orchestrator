@@ -1,6 +1,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { join } from 'node:path';
+import { spawnSync } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
 import { byId, GATEWAY_GUIDE, PROVIDERS, providerById } from '../src/catalog.js';
 import { gatewayModels, planFiles } from '../src/install.js';
 
@@ -89,4 +91,16 @@ test('VM usage notes and gateway YAML reflect the same selected models', () => {
     assert.ok(environment.includes(source) && environment.includes(endpoint), alias);
   }
   assert.doesNotMatch(environment, /local-tiny|local-compact|bulk-cheap|live-fast/);
+});
+
+test('the installer lists all endpoints and finishes the catalog on a pipe', () => {
+  const cli = fileURLToPath(new URL('../bin/cli.js', import.meta.url));
+  const result = spawnSync(process.execPath, [cli, '--list'], { encoding: 'utf8', timeout: 15000 });
+  assert.equal(result.status, 0, result.stderr);
+  for (const [alias, guide] of Object.entries(GATEWAY_GUIDE)) {
+    const line = result.stdout.split('\n').find(row => row.includes(alias + ' -> '));
+    assert.ok(line?.includes(guide.endpoint), alias);
+  }
+  assert.match(result.stdout, /companion tools/);
+  assert.match(result.stdout, /opencode models \| aunx opencode/);
 });
