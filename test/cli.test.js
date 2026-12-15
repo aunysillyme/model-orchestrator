@@ -764,6 +764,23 @@ test('#1: a background child of the lane does not survive the timeout', async ()
   rmSync(d, { recursive: true, force: true });
 });
 
+test('a detached descendant cannot extend the timeout through inherited pipes', { skip: process.platform === 'win32' }, () => {
+  const d = mkdtempSync(join(tmpdir(), 'orch-detached-'));
+  try {
+    writeNodeStub(join(d, 'claude'), `
+      const { spawn } = require('node:child_process');
+      spawn(process.execPath, ['-e', 'setTimeout(() => {}, 5000)'], {
+        detached: true, stdio: ['ignore', 'inherit', 'inherit']
+      }).unref();
+      setTimeout(() => {}, 5000);
+    `);
+    const t0 = Date.now();
+    const r = runLane(['claude', 'fixture', '--timeout', '0.5', '--quiet', '--no-fallback'], { PATH: withNode(d), HOME: d });
+    assert.equal(r.status, 12, r.stderr);
+    assert.ok(Date.now() - t0 < 3000, 'detached descendant kept capture pipes open');
+  } finally { rmSync(d, { recursive: true, force: true }); }
+});
+
 test('#1: a grandchild holding the stdout pipe cannot keep the wrapper from returning 12 promptly', () => {
   const d = mkdtempSync(join(tmpdir(), 'orch-pipe-'));
   const bin = stubLane(d, 'grok', '/bin/sleep 5 &\n/bin/sleep 5'); // the backgrounded sleep inherits stdout
