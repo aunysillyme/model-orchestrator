@@ -4,6 +4,10 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
+### Changed
+
+- Refresh the installer walkthrough and the website’s offline release information from the published package.
+
 ## [1.1.8] - 2026-12-14
 
 ### Fixed
