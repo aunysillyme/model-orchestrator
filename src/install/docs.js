@@ -17,7 +17,8 @@ export function lanesTable(selected, plans = {}, primary = inferPrimary(selected
     a.facts.billing,
     summaryWithEvidence(a),
     Object.entries(roles).filter(([, role]) => role.ai === a.id).map(([id]) => id).join(', ') || 'none',
-    a.facts.cliRun ? '`cli-run ' + a.bin + '`' : a.bin ? '`' + a.bin + '`' : 'the app',
+    a.id === 'opencode' ? "`cli-run opencode --model '<provider>/<model-id>'`"
+      : a.facts.cliRun ? '`cli-run ' + a.bin + '`' : a.bin ? '`' + a.bin + '`' : 'the app',
     plans[a.id] ? `${plans[a.id].name} (${plans[a.id].headroom} headroom)` : 'not stated'
   ]);
   return table(rows, ['AI', 'Lane', 'What it is', 'Assigned roles', 'Call it with', 'Plan']);
@@ -206,6 +207,10 @@ export function activationSteps(opts) {
       ? `sign in to ${a.name}: ${a.auth}`
       : `${a.name}, if you have not signed in yet: ${a.auth}`);
   }
+  if (level >= 2 && selected.some(ai => ai.id === 'opencode')) {
+    steps.push("run `opencode models | aunx opencode` from your project. Choose a listed chat model and check its cost, data policy and permissions. " +
+      "For OpenCode, pass `--model '<provider>/<model-id>'` to cli-run or set `defaults.opencode.model` in `bin/lanes.json` to that exact ID.");
+  }
   // A local runtime has a bin but no sign-in, so the agent-cli loop above skips it
   // and before this it appeared in no ordered list at any level (#26).
   for (const a of selected.filter((a) => a.bin && a.facts.kind === 'local-runtime')) {
@@ -233,6 +238,32 @@ export function activationSteps(opts) {
   return steps;
 }
 
+function runnerFor(path = 'ai-orchestrator') {
+  return path === 'ai-orchestrator' ? 'aunx cli-run' : 'aunx cli-run --dir ' + shellQuote(path.startsWith('--') ? './' + path : path);
+}
+
+function openCodeSetup(rulesPath, primary) {
+  return [
+    '## Run OpenCode with a chosen model',
+    '',
+    '1. In the project, run `aunx opencode --discover` or pipe a list with `opencode models | aunx opencode`.',
+    '2. Check the provider, costs, data policy and tool permissions. Send the task only with permission. A listing does not prove access.',
+    "3. Replace the quoted placeholder with one listed chat model. This example uses quota and may incur charges.",
+    '',
+    '   ```bash',
+    `   ${runnerFor(rulesPath)} opencode --model '<provider>/<model-id>' 'Sort pear, apple, banana.'`,
+    '   ```',
+    '',
+    'To use OpenCode in examples that omit `--model`, set `defaults.opencode.model` in `bin/lanes.json` to the exact provider/model ID first. ' +
+      'The runner requires that pin or a per-call model. It does not choose a model or automatically fall back to a different lane.',
+    '',
+    'The installer leaves OpenCode settings and permissions alone.' + (primary?.id === 'opencode'
+      ? ' Review `AGENTS.snippet.md` before merging it into the project’s `AGENTS.md` unless you explicitly applied it during installation.'
+      : ''),
+    ''
+  ].join('\n');
+}
+
 // The verification list, in order. Gated on level for the same reason
 // activationSteps is: level 1 writes no bin/, so a step naming cli-run.mjs or
 // lanes.json there described an install that did not happen (#27).
@@ -246,19 +277,27 @@ export function proofSteps(opts) {
       "check, not proof that every future task follows the rules.")
   ];
   if (level >= 2) {
-    const path = opts.rulesPath || 'ai-orchestrator';
-    const runner = path === 'ai-orchestrator' ? 'aunx cli-run' : 'aunx cli-run --dir ' + shellQuote(path.startsWith('--') ? './' + path : path);
+    const runner = runnerFor(opts.rulesPath);
+    const openCode = selected.some(ai => ai.id === 'opencode');
     steps.push((`Run \`node bin/cli-run.mjs --doctor\` from this folder, or \`${runner} --doctor\` from your project ` +
       "root. It checks binary presence, not authentication or loaded instructions, and prints the model and " +
       "effort each lane is pinned to. `--doctor --run` additionally uses a little quota to test live " +
       "responses. No enabled lanes means delegation is inactive."));
-    steps.push(("Decide whether the route matters to you. Every lane starts unpinned, which means it runs on whatever " +
+    if (openCode) {
+      steps.push("OpenCode needs an explicit provider/model, even if it has a default in its own settings. From your project root, replace the " +
+        `placeholder in \`${runner} opencode --model '<provider>/<model-id>' 'Sort pear, apple, banana.'\` before running it. This uses quota. ` +
+        "The installer keeps a valid pin when refreshing the same project and rules folder with OpenCode still enabled. `--force` clears it.");
+      if (selected.some(ai => ai.id !== 'opencode' && ai.facts.cliRun)) {
+        steps.push("Other CLI workers inherit their own settings unless you pin a route in `bin/lanes.json` or pass `--model` per call.");
+      }
+    } else steps.push(("Decide whether the route matters to you. Every lane starts unpinned, which means it runs on whatever " +
       "its own config file says: a CLI configured months ago at a low reasoning effort will keep auditing " +
       "at that effort while your docs describe something stronger. Pin it in `bin/lanes.json` under " +
       "`defaults`, or per call with `--model` and `--effort`. Either way the run is recorded in the log " +
       "with the value requested and where it came from."));
     if (selected.some(a => a.facts.cliRun)) {
-      steps.push(("To test a real output contract, choose an enabled lane from `bin/lanes.json` and run `node " +
+      steps.push(((openCode ? "For OpenCode, set the model pin first. " : "") +
+        "To test a real output contract, choose an enabled lane from `bin/lanes.json` and run `node " +
         "bin/cli-run.mjs <lane> 'Return only {\"sorted\":[\"apple\",\"banana\",\"pear\"]}' --expect-json`. The same " +
         `command is available as \`${runner} <lane>\` with those arguments from your project root. This uses quota. Expect JSON and ` +
         "exit 0; inspect the array yourself. A non-JSON response exits 10, a missing binary exits 13, and an " +
@@ -293,7 +332,8 @@ export function vars(opts) {
   const stack = stackContext(selected, primary, opts.detected);
   const enabled = selected.filter(a => a.facts.cliRun);
   const exampleLane = enabled[0]?.bin || '<lane>';
-  const exampleDefaults = { model: '<model-id>', ...(EFFORT_LANES.has(exampleLane) ? { effort: 'high' } : {}) };
+  const exampleModel = exampleLane === 'opencode' ? '<provider>/<model-id>' : '<model-id>';
+  const exampleDefaults = { model: exampleModel, ...(EFFORT_LANES.has(exampleLane) ? { effort: 'high' } : {}) };
   const auditExample = enabled.find(a => a.facts.readOnlyMode);
   const fallbackNote = ("When no separate lane qualifies, your main agent carries the job at its stated tier. Independent " +
     "review and local-only work require an eligible lane.");
@@ -380,6 +420,8 @@ export function vars(opts) {
     STACK_SUMMARY: ['## Your stack: who does what', fallbackNote, gaps].filter(Boolean).join('\n')
       + '\n\nFull assignments: [README.md](README.md#your-stack-who-does-what).',
     EXAMPLE_LANE: exampleLane,
+    EXAMPLE_MODEL: exampleModel,
+    OPENCODE_SETUP: enabled.some(ai => ai.id === 'opencode') ? openCodeSetup(rulesPath, primary) : '',
     EXAMPLE_EFFORT_FLAGS: EFFORT_LANES.has(exampleLane) ? ' --effort high' : '',
     EXAMPLE_AUDIT_LANE: auditExample?.id || '',
     EXAMPLE_AUDIT_BLOCK: auditExample ? ("When reviewing with an available read-only mode, select its audit shape:\n\n```bash\naunx cli-run " +
@@ -474,6 +516,8 @@ export function vars(opts) {
         : 'no lane selected',
     AUDIT_LANE_GUARD: lane
       ? ''
+      : selected.some(ai => ai.id === 'opencode')
+      ? 'echo "weekly-audit: OpenCode is not selected for scheduled work. Choose an eligible audit lane explicitly." >&2; exit 13'
       : ("echo \"weekly-audit: no cli-run lane was enabled at install time; enable one in bin/lanes.json and " +
         "edit AUDIT_LANE\" >&2; exit 13"),
     TOOLS_LIST: tools.length ? tools.map((t) => '- ' + t.name + ': ' + t.role).join('\n') :

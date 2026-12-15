@@ -54,7 +54,8 @@ export function realRoot(dir) {
 // Resolve the user's home as well as the requested root to cover system aliases.
 export function globalConfigProblem(path) {
   const home = realRoot(homedir()).root;
-  const globalFolders = new Set(['.claude', '.codex', '.grok', '.qwen', '.gemini', '.agents', '.antigravity', '.hermes']);
+  const globalFolders = new Set(['.claude', '.codex', '.grok', '.qwen', '.gemini', '.agents', '.antigravity', '.hermes',
+    '.opencode', '.config/opencode']);
   for (const ai of AIS) {
     if (ai.facts?.agentDefinitions) globalFolders.add(ai.facts.agentDefinitions.split('/')[0]);
   }

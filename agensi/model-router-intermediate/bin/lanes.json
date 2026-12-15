@@ -7,8 +7,9 @@
     "agy",
     "grok",
     "hermes",
-    "qwen"
+    "qwen",
+    "opencode"
   ],
   "note": "Fill at setup: add only verified installed CLI names from available to enabled. Every lane starts disabled. An unlisted lane exits 13.",
-  "defaultsNote": "Unpinned: inherit each CLI configuration. Verify its current model and effort before a call. Flags override defaults. Qwen has no effort flag. Hermes provider selection requires a matching model. Doctor exits 13 until a lane is enabled."
+  "defaultsNote": "OpenCode requires provider/model. Other lanes inherit CLI defaults. Verify its current model and effort before a call. Flags override defaults. Qwen and OpenCode have no effort flag. Hermes provider selection requires a matching model. Doctor exits 13 until a lane is enabled."
 }

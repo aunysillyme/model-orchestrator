@@ -283,3 +283,16 @@ test('level 2 dry run lists fallbacks.json and classes.json', () => {
   assert.match(dry.stdout, /fallbacks\.json/);
   assert.match(dry.stdout, /classes\.json/);
 });
+
+test('OpenCode class hints require a public task and an exact eligible project pin', () => {
+  const classes = parseClasses(readFileSync(fileURLToPath(new URL('../templates/intermediate/classes.json', import.meta.url)), 'utf8'));
+  const options = { name: 'fast', data: 'public', installed: lane => lane === 'opencode' };
+  const pinned = { ...options, openCodePin: 'example/team/model' };
+  assert.equal(resolveCapabilityClass(classes, options).lane, null);
+  assert.equal(resolveCapabilityClass(classes, pinned).model, 'example/team/model');
+  assert.equal(resolveCapabilityClass(classes, { ...pinned, enabled: [] }).lane, null);
+  classes.eligibility.private.push('opencode');
+  assert.equal(resolveCapabilityClass(classes, { ...pinned, data: 'private' }).lane, null);
+  classes.classes.fast.at(-1).effort = 'high';
+  assert.equal(resolveCapabilityClass(classes, pinned).lane, null);
+});

@@ -15,6 +15,7 @@ const HELP = `aunx: model router tools for AI coding agents
   aunx cli-run [--dir PATH] <args>     Run a lane; --dir names a project's own runner
   aunx route-metrics [--summary]      Read the local routing summary
   aunx models --help                 Resolve current Claude models or check installed agent pins
+  aunx opencode --discover [--prefer-local] [--provider ID] [--free-label]
   opencode models | aunx opencode [--used FILE] [--json]
                                       Suggest roles for listed models you can choose manually
   aunx brief [PATH]                   Print the task brief template, or scaffold it at PATH

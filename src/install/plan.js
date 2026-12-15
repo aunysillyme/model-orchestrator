@@ -104,17 +104,21 @@ export function planFiles(opts) {
   if (level >= 2) {
     addTemplates('intermediate');
     add(join('bin', 'cli-run.mjs'), readFileSync(CLI_RUN_SRC, 'utf8'), 0o755);
+    const enabled = selected.filter(a => a.facts.cliRun).map(a => a.bin);
+    const example = enabled[0] || '<lane>';
+    const defaults = { model: example === 'opencode' ? '<provider>/<model-id>' : '<model-id>',
+      ...(EFFORT_LANES.has(example) ? { effort: 'high' } : {}) };
     add(
       join('bin', 'lanes.json'),
       JSON.stringify(
         {
-          enabled: selected.filter((a) => a.facts.cliRun).map((a) => a.bin),
+          enabled,
           defaults: Object.fromEntries((opts.effortAuto || []).map((id) => [selected.find(a => a.id === id)?.bin || id, { effort: 'auto' }])),
           note: 'Lanes cli-run may call. Edit to enable or disable a lane. A lane not listed here exits 13 (unavailable).',
-          defaultsNote: 'Pin what a lane runs with, so the route in your docs is the route that runs: "defaults": {"' + (selected.find(a =>
-             a.facts.cliRun)?.bin || '<lane>') + '": ' + JSON.stringify({ model: '<model-id>', ...(EFFORT_LANES.has(selected.find(a =>
-                a.facts.cliRun)?.bin) ? { effort: 'high' } : {
-                  }) }) + ("}. Left empty, a lane inherits its own config file, which cli-run cannot see and does not guess. " +
+          defaultsNote: 'Pin what a lane runs with, so the route in your docs is the route that runs: "defaults": {"' + example + '": '
+            + JSON.stringify(defaults) + '}. ' + (enabled.includes('opencode')
+            ? 'OpenCode requires defaults.opencode.model or --model provider/model from opencode models. Other lanes may inherit their own config. '
+            : 'Left empty, a lane inherits its own config file, which cli-run cannot see and does not guess. ') + (
             "`--model` and `--effort` override this per call, and `--doctor` prints what each lane is pinned to. " +
             "Every enabled lane takes a model; the runner reports which lanes support an effort flag. Hermes also " +
             "takes \"provider\" beside \"model\", so the model goes to a provider that serves it.")

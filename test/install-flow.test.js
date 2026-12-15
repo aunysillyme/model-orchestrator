@@ -220,10 +220,11 @@ test('inference follows detected capabilities and never infers level 3', () => {
   for (let mask = 0; mask < 2 ** AIS.length; mask++) {
     const found = AIS.filter((ai, index) => ai.bin && mask & (1 << index));
     const setup = inferSetup({ detect: (bin) => found.some((ai) => ai.bin === bin) ? '/example/' + bin : null });
-    assert.deepEqual(setup.selected.map((ai) => ai.id), found.map((ai) => ai.id));
+    const inferred = found.filter(ai => ai.id !== 'opencode');
+    assert.deepEqual(setup.selected.map((ai) => ai.id), inferred.map((ai) => ai.id));
     assert.deepEqual([...setup.detected], found.map((ai) => ai.id));
     assert.ok([1, 2].includes(setup.level));
-    assert.equal(setup.primary, inferPrimary(agentCandidates(found)) || null);
+    assert.equal(setup.primary, inferPrimary(agentCandidates(inferred)) || null);
   }
 });
 
@@ -238,13 +239,18 @@ test('inferPrimary matches the specified facts rank for every catalog-order subs
     assert.equal(inferPrimary(candidates), expected);
     const legacy = candidates.find((ai) => ai.id === 'claude-code') || candidates.find((ai) => ai.facts.agentDefinitions) || candidates[0];
     if (legacy !== expected) {
+      if (candidates.some(ai => ai.id === 'opencode')) {
+        assert.ok(['opencode', 'qwen'].includes(expected.id));
+        assert.ok(!legacy.rulesFile);
+        continue;
+      }
       legacyDifferences++;
       assert.equal(expected.id, 'qwen');
       assert.ok(['grok', 'hermes'].includes(legacy.id));
     }
   }
-  // The spec's claimed equivalence misses QWEN.md: that rules file raises its
-  // rank above earlier selected agents without a rules file.
+  // Retain the pre-OpenCode count. QWEN.md raises its rank above earlier
+  // selected agents without a rules file.
   assert.equal(legacyDifferences, 48);
 });
 

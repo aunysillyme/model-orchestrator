@@ -101,6 +101,7 @@ The installer detects your AI tools, shows the proposed setup and asks **Write t
 | Grok | `grok` | xAI's terminal agent on a subscription |
 | Hermes | `hermes` | A terminal agent whose usage cost depends on your provider |
 | Qwen Code | `qwen` | A terminal agent using your provider key; project rules when main |
+| [OpenCode](https://github.com/anomalyco/opencode) | `opencode` | Opt-in terminal agent for local or hosted models, with project rules when main |
 | Ollama | `ollama` | A model runtime that runs on your machine |
 | Claude, ChatGPT and Gemini apps | `claude-app`, `chatgpt-app`, `gemini-app` | `PASTE-INTO-YOUR-AGENT.md`: a routing block for your chat app |
 
@@ -121,7 +122,7 @@ aunx cli-run '<lane>' --brief TASK_BRIEF.md
 node bin/cli-run.mjs '<lane>' --brief TASK_BRIEF.md
 ```
 
-`--doctor --run` sends a small live check through your own vendor sign-ins. Each run records the requested model and effort and a fixed result class in a local log. A missing result returns nonzero. Add `--expect-file` or `--expect-json` when success needs a concrete output contract. Verify commands from a brief's `## Verify commands` section or repeatable `--verify` run after accepted output; a failure exits 24 and keeps the output. After a quota result, `fallbacks.json` guides the runner to the next installed lane in another billing pool and names the lane that ran; `--no-fallback` turns this off. [Runner reference](bin/README.md).
+`--doctor --run` sends a small live check through your own vendor sign-ins. Each run records the requested model and effort and a fixed result class in a local log. A missing result returns nonzero. Add `--expect-file` or `--expect-json` when success needs a concrete output contract. Verify commands from a brief's `## Verify commands` section or repeatable `--verify` run after accepted output; a failure exits 24 and keeps the output. After a quota result, `fallbacks.json` guides the runner to the next installed lane in another billing pool and names the lane that ran; `--no-fallback` turns this off. OpenCode stays out of automatic fallback. [Runner reference](bin/README.md).
 
 ## Task brief (`aunx brief`) and acceptance checks (`aunx checks`)
 
@@ -155,10 +156,28 @@ For vector retrieval, try `aunx route "generate embeddings for document search"`
 ### Choose a model in OpenCode
 
 ```bash
+aunx opencode --discover
+aunx opencode --discover --prefer-local
 opencode models | aunx opencode
 ```
 
-This shows task suggestions for the IDs in your current list. To see only models with recorded use, [supply a local statistics file](bin/README.md#opencode-model-suggestions). You choose the model in OpenCode. The helper never submits a prompt or enables a paid fallback.
+This shows task suggestions for the IDs in your current list. To see only models with recorded use, [supply a local statistics file](bin/README.md#opencode-model-suggestions). Discovery sends no prompt.
+
+### Delegate to OpenCode
+
+[OpenCode](https://github.com/anomalyco/opencode) is an MIT-licensed coding agent. Select it explicitly at Level 2 or 3. It can use [Ollama](https://docs.ollama.com/integrations/opencode) or hosted providers. Check the endpoint, permissions and cost before dispatch.
+
+```bash
+npx model-orchestrator --yes --level 2 --ais codex,opencode --primary codex --dry-run
+```
+
+Keep your own tools and project paths. Remove `--dry-run` to apply the setup. Then replace the quoted placeholder with a listed chat model.
+
+```bash
+aunx cli-run opencode --model '<provider>/<model-id>' 'Explain the project layout.'
+```
+
+The runner checks the current listing and uses the chosen ID. You can also [pin the model for this project](bin/README.md#send-a-task-to-opencode). A missing model stops the call. No automatic switch to another lane.
 
 ## See where your agent sends work (`aunx route-metrics`)
 
@@ -278,6 +297,7 @@ The lane wiring and the output judges were written against these versions, which
 | `hermes` | Nous Research | 0.20.0 | `test/fixtures/hermes-0.20.0.txt`, a recorded run |
 | `qwen` | Alibaba | 0.22.3 | `test/fixtures/qwen-0.22.3-nokey.json`, a recorded run |
 | `ollama` | Ollama | 0.40.22 | the pinned image the level 3 box runs, `ollama/ollama:0.40.22@sha256:427a038b83452dcc780021326c41efad71d50a025602bb2afa61d7551948a3fd` |
+| `opencode` | Anomaly | 2.5.1 | `test/fixtures/opencode-2.5.1.jsonl`, a recorded run |
 
 Generated from `src/catalog.js` by `npm run gen:catalog`; `npm test` fails if this table and the catalog disagree. Original vendor fixtures were captured 2026-09-06; [fixture provenance](test/fixtures/README.md) records later captures and remaining gaps.
 

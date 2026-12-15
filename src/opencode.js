@@ -1,32 +1,47 @@
 import { MANIFEST_BYTE_CAP, readRegularFile } from './bounded-file.js';
+import { listOpenCodeModels, validOpenCodeModel } from '../bin/cli-run.mjs';
 
-const USAGE = 'opencode models | aunx opencode [--used FILE] [--json]';
+const FILTERS = ' [--prefer-local] [--provider ID] [--free-label]';
+const USAGE = 'opencode models | aunx opencode [--used FILE] [--json]' + FILTERS;
+const DISCOVER = 'aunx opencode --discover [--used FILE] [--json]' + FILTERS;
 const STATS = 'opencode stats --all --models --limit 1000 --json';
 const NOTICE = 'Choose manually in OpenCode with /models. Names alone cannot verify access, costs, privacy, capabilities or independent review.';
+const LOCAL = 'Check that the Ollama server and model both run locally before sharing private data. No hosted fallback.';
+const FREE = 'A free label does not guarantee zero cost. Check current rates and limits.';
 const HELP = [
   USAGE,
-  'Pipe one provider/model ID per line. Nested model IDs are supported.',
+  DISCOVER,
+  'Pipe one provider/model ID per line, including nested IDs, or use --discover to run opencode models --standalone and ignore stdin.',
+  '--prefer-local keeps only listed ollama/ IDs without cloud, hosted or remote labels. ' + LOCAL,
+  '--provider ID matches the exact provider before the first slash.',
+  '--free-label keeps IDs ending in -free or :free. ' + FREE,
+  'All filters apply together. An empty selection stays empty.',
   'For --used, export OpenCode v2 stats to a private file with ' + STATS + '.',
-  'Only listed IDs with recorded steps will appear. Matching uses the provider and model, ignoring variants.',
+  'With --used, only listed IDs with recorded steps appear. Matching uses the provider and model, ignoring variants.',
   'Each input must be UTF-8 and at most 1 MiB. The stats file must be a regular file.',
-  'This command reads the supplied data only. It never runs a model or changes your configuration.',
+  'This command never sends a prompt or changes your model selection.',
   NOTICE
 ].join('\n');
 
 function options(args) {
-  let used;
-  let json = false;
+  const flags = new Set();
+  let used, provider;
   for (let i = 0; i < args.length; i++) {
-    if (args[i] === '--json') {
-      if (json) throw new Error('duplicate --json');
-      json = true;
-    } else if (args[i] === '--used') {
-      if (used !== undefined) throw new Error('duplicate --used');
+    const arg = args[i];
+    if (flags.has(arg)) throw new Error('duplicate ' + arg);
+    flags.add(arg);
+    if (arg === '--used') {
       used = args[++i];
       if (!used || used.startsWith('-')) throw new Error('--used needs a stats file path');
-    } else throw new Error('usage: ' + USAGE);
+    } else if (arg === '--provider') {
+      provider = args[++i];
+      if (!validPair(provider, 'x')) throw new Error('--provider needs one provider ID without a slash');
+    } else if (!['--json', '--discover', '--prefer-local', '--free-label'].includes(arg)) {
+      throw new Error('usage: ' + USAGE + '\n' + DISCOVER);
+    }
   }
-  return { used, json };
+  return { used, provider, json: flags.has('--json'), discover: flags.has('--discover'),
+    local: flags.has('--prefer-local'), free: flags.has('--free-label') };
 }
 
 function utf8(buffer, source) {
@@ -35,7 +50,7 @@ function utf8(buffer, source) {
 }
 
 async function readListing() {
-  if (process.stdin.isTTY) throw new Error('pipe the current model list with ' + USAGE);
+  if (process.stdin.isTTY) throw new Error('use --discover or pipe the current model list with ' + USAGE);
   const bytes = Buffer.alloc(MANIFEST_BYTE_CAP);
   let length = 0;
   const timer = setTimeout(() => process.stdin.destroy(new Error('timed out waiting for the end of opencode models output')), 60000);
@@ -51,17 +66,14 @@ async function readListing() {
 // Only the first slash separates the provider. A model can itself be a path,
 // including a scoped organization, a release tag or an Ollama size suffix.
 function validPair(provider, model) {
-  return typeof provider === 'string' && typeof model === 'string' && provider.length + model.length < 512
-    && /^[A-Za-z0-9][A-Za-z0-9_.-]*$/.test(provider)
-    && model.split('/').every(part => /^@?[A-Za-z0-9_][A-Za-z0-9._+@:-]*$/.test(part));
+  return typeof provider === 'string' && !provider.includes('/') && typeof model === 'string' && validOpenCodeModel(provider + '/' + model);
 }
 
 function listedIds(text) {
   const ids = new Set();
   for (const [index, line] of text.split(/\r?\n/).entries()) {
     if (!line) continue;
-    const split = line.indexOf('/');
-    if (split < 1 || !validPair(line.slice(0, split), line.slice(split + 1))) {
+    if (!validOpenCodeModel(line)) {
       throw new Error('expected one plain provider/model ID on line ' + (index + 1) + '. Run ' + USAGE);
     }
     ids.add(line);
@@ -108,18 +120,25 @@ function suggest(id) {
 
 export async function opencodeMain(args) {
   if (args.length === 1 && ['--help', '-h'].includes(args[0])) { console.log(HELP); return 0; }
-  const { used, json } = options(args);
-  const listed = listedIds(await readListing());
+  const { used, provider, json, discover, local, free } = options(args);
   const history = used === undefined ? null : usedIds(used);
-  const models = [...listed].filter(id => !history || history.has(id)).map(suggest);
+  const listed = discover ? new Set(await listOpenCodeModels()) : listedIds(await readListing());
+  const candidates = [...listed].filter(id => {
+    if (provider && !id.startsWith(provider + '/')) return false;
+    if (local && (!id.startsWith('ollama/') || /cloud|hosted|remote/i.test(id))) return false;
+    return !free || /[-:]free$/i.test(id);
+  });
+  const models = candidates.filter(id => !history || history.has(id)).map(suggest);
   const historyMatched = history ? models.length > 0 : null;
+  const notice = [NOTICE, local && LOCAL, free && FREE].filter(Boolean).join(' ');
   if (json) {
-    console.log(JSON.stringify({ manual: true, historyMatched, models, notice: NOTICE }));
+    console.log(JSON.stringify({ manual: true, historyMatched, models, notice }));
   } else {
     console.log(history ? 'Listed models with recorded use' : 'Listed models (usage history not checked)');
-    if (!models.length) console.log('No listed model matched the supplied usage history. No alternative selected.');
+    if (!candidates.length) console.log('No listed model matched the filters. No alternative selected.');
+    else if (!models.length) console.log('No listed model matched the supplied usage history. No alternative selected.');
     for (const item of models) console.log(item.id + ' | ' + item.role + ' | ' + item.hint);
-    console.log(NOTICE);
+    console.log(notice);
   }
   return 0;
 }

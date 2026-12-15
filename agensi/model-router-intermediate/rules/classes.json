@@ -1,10 +1,10 @@
 {
   "note": "Edit this file. public and private choose who may see the data. read and write choose who may change files. The first installed lane on both lists that your runner enables wins.",
   "eligibility": {
-    "public": ["grok", "codex", "agy", "hermes", "qwen", "claude"],
+    "public": ["grok", "codex", "agy", "hermes", "qwen", "claude", "opencode"],
     "private": ["grok", "codex", "claude"],
-    "read": ["grok", "codex", "agy", "hermes", "qwen", "claude"],
-    "write": ["grok", "codex", "agy", "claude"]
+    "read": ["grok", "codex", "agy", "hermes", "qwen", "claude", "opencode"],
+    "write": ["grok", "codex", "agy", "claude", "opencode"]
   },
   "classes": {
     "frontier": [
@@ -19,7 +19,8 @@
       { "lane": "codex", "model": "lane-default", "effort": "medium" },
       { "lane": "claude", "model": "fast", "effort": "low" },
       { "lane": "grok", "model": "lane-default", "effort": "low" },
-      { "lane": "hermes", "model": "lane-default", "effort": "low" }
+      { "lane": "hermes", "model": "lane-default", "effort": "low" },
+      { "lane": "opencode", "model": "lane-default", "effort": null }
     ],
     "swarm": [
       { "lane": "agy", "model": "lane-default", "effort": "low" },

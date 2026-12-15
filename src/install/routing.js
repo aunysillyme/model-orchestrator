@@ -9,7 +9,8 @@ import { TEMPLATES, table } from './shared.js';
 export function auditLane(selected, primary = selected[0]) {
   const { roles } = assignRoles({ selected, primary });
   const id = roles.review.ai ?? roles.bulk.ai ?? null;
-  return selected.find(a => a.id === id && a.facts.cliRun)?.bin || null;
+  // An explicitly selected worker is not consent to schedule OpenCode runs.
+  return selected.find(a => a.id === id && a.facts.cliRun && !a.explicitOnly)?.bin || null;
 }
 
 export function stackContext(selected, primary, detected = new Set()) {

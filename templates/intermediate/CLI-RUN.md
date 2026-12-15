@@ -4,6 +4,7 @@ When assigning work to a CLI lane, use `aunx cli-run` or the installed `bin/cli-
 
 Enabled lanes (edit `bin/lanes.json`): {{CLI_RUN_LANES}}.
 
+{{OPENCODE_SETUP}}
 ## Call a lane with a task brief
 
 - When Claude Code is assigned and a Claude worker MCP service is connected, prefer it. Inspect its schema and instructions, then call its tools from the host. Runner subprocesses cannot access the host's connected tools. The manifest's `preferredTransport: "mcp"` records the preference and `command` gives the CLI fallback; `aunx route` reports it without discovering or invoking servers.
@@ -24,8 +25,8 @@ When `aunx` runs, it uses the packaged runner. Doctor reads `./ai-orchestrator/b
 When requesting a particular route, inspect the lane's current roster and select the model and effort for the job:
 
 ```bash
-aunx cli-run {{EXAMPLE_LANE}} "<prompt>" --model '<model-id>'{{EXAMPLE_EFFORT_FLAGS}}
-node bin/cli-run.mjs {{EXAMPLE_LANE}} "<prompt>" --model '<model-id>'{{EXAMPLE_EFFORT_FLAGS}}
+aunx cli-run {{EXAMPLE_LANE}} "<prompt>" --model '{{EXAMPLE_MODEL}}'{{EXAMPLE_EFFORT_FLAGS}}
+node bin/cli-run.mjs {{EXAMPLE_LANE}} "<prompt>" --model '{{EXAMPLE_MODEL}}'{{EXAMPLE_EFFORT_FLAGS}}
 ```
 
 {{EXAMPLE_AUDIT_BLOCK}}
@@ -43,7 +44,7 @@ aunx cli-run --doctor --run
 node bin/cli-run.mjs --doctor --run
 ```
 
-Use `--doctor` to inspect enabled lanes, binaries and requested defaults. Use `--doctor --run` for a small live prompt on each enabled lane, consuming vendor quota. When no lanes are enabled, the doctor exits 13; choose a supported CLI or use level 1. Verify authentication and loaded project instructions separately from binary presence.
+Use `--doctor` to inspect enabled lanes, binaries and requested defaults. Use `--doctor --run` for a small live prompt on each enabled lane, consuming vendor quota. It skips unpinned OpenCode and reports the missing choice. When no lanes are enabled, the doctor exits 13; choose a supported CLI or use level 1. Verify authentication and loaded project instructions separately from binary presence.
 
 ## Verify the result contract
 
@@ -71,6 +72,7 @@ The runner supports these lanes whether or not you selected them.
 | codex | `exec --json --color never --skip-git-repo-check -o FILE` | terminal `turn.completed` event and non-empty output file |
 | agy | `--print-timeout Nm --output-format stream-json -p` | terminal `result` event, `status == "SUCCESS"`, non-empty `response` |
 | hermes | `-z` with a usage file | vendor exit 0 and a non-empty response |
+| opencode | `run --standalone --format json --model provider/model` with the prompt on stdin | non-empty text from the final step with reason `stop` |
 | qwen | `-o json`, optional model and safe-mode flags, `-p` | successful terminal result, no error flag or API-error result, non-empty text and every model's `api.totalErrors == 0` |
 
 When Qwen's error telemetry is absent, the runner refuses the response. These checks distinguish response structure from successful task execution.
@@ -108,7 +110,7 @@ node bin/cli-run.mjs {{EXAMPLE_LANE}} --brief TASK_BRIEF.md --verify "npm test"
 
 ## Quota fallback
 
-`fallbacks.json`, installed beside the other files in this rules folder, lists an ordered fallback for each lane, with the billing pool that fallback spends. After exit 15, the runner tries the next fallback whose pool is still unused and whose CLI is installed, with the same prompt and brief. Each hop is printed and stored. A `FALLBACK` line names the lane that ran. `--no-fallback` and `CLI_RUN_NO_FALLBACK=1` disable the walk. A missing `fallbacks.json` leaves the quota result unchanged. A lane that is absent or not installed is skipped with a reason. Model and effort flags stay with the first lane.
+`fallbacks.json`, installed beside the other files in this rules folder, lists an ordered fallback for each lane, with the billing pool that fallback spends. After exit 15, the runner tries the next fallback whose pool is still unused and whose CLI is installed, with the same prompt and brief. Each hop is printed and stored. A `FALLBACK` line names the lane that ran. `--no-fallback` and `CLI_RUN_NO_FALLBACK=1` disable the walk. A missing `fallbacks.json` leaves the quota result unchanged. A lane that is absent or not installed is skipped with a reason. Model and effort flags stay with the first lane. OpenCode requires an explicit choice and never participates in quota fallback.
 
 Agensi packs keep the file at `rules/fallbacks.json`; `CLI_RUN_FALLBACKS` selects an explicit file. Audit runs return exit 15 without hopping so Codex's read-only sandbox and audit effort floor stay in effect. Each attempt writes one complete log record, including fallback skips when its walk runs. Unknown lanes are diagnosed without entering the recorded hops.
 
@@ -118,7 +120,7 @@ The runner classifies authoritative vendor error fields, with precedence `auth`,
 
 ## Record the requested route
 
-When a command flag is present, it overrides `bin/lanes.json` defaults. When both are absent, the lane uses its own configuration. Inspect that configuration when the model or effort matters.
+When a command flag is present, it overrides `bin/lanes.json` defaults. When both are absent, OpenCode stops before sending a prompt. Other lanes use their own configuration. Inspect that configuration when the model or effort matters.
 
 ```json
 {{EXAMPLE_LANES_JSON}}
@@ -135,6 +137,7 @@ The runner supports these lanes whether or not you selected them.
 | codex | `-m` | `-c model_reasoning_effort="LEVEL"` | Unsupported |
 | agy | `--model` | `--effort` | Unsupported |
 | hermes | `-m` | `--reasoning` | `--provider` |
+| opencode | `--model` required or pinned | Unsupported | Included in `provider/model` |
 | qwen | `-m` | Unsupported; an effort request is a usage error | Unsupported |
 
 Hermes signs in to many providers, and a model sent to a provider that does not serve it fails with HTTP 400. Pin both with `--provider` and `--model`, or with `"provider"` beside `"model"` under `"hermes"` in `bin/lanes.json` defaults. A provider with no model is a usage error. That failure is reported as `rejected` (exit 16) with a model/provider mismatch line; `hermes model` repairs the pairing in Hermes itself.
@@ -145,7 +148,7 @@ When using `--effort auto`, treat its medium/high selection as a bounded heurist
 
 The runner grants no additional permissions. Claude uses `dontAsk` to deny calls needing approval; Codex `--audit` requests a read-only filesystem sandbox. Keep each vendor's permissions in its own configuration and route work within the task's granted scope. A denied write becomes a handoff to an authorized writer.
 
-Prompts travel in argv, which other processes may inspect. Never put secrets in a prompt. For large task inputs, give the worker a brief with authorized source paths instead of exceeding the operating system's argument-size limit.
+OpenCode receives prompts over stdin. Other lanes use command-line arguments, which other processes may inspect. Never put secrets in a prompt. For large task inputs, give the worker a brief with authorized source paths instead of exceeding the operating system's argument-size limit.
 
 Terminal status and error details are redacted before clipping. Local logs exclude prompt text and provider free text. `--quiet` also suppresses the human-readable details.
 
@@ -157,7 +160,7 @@ Use `model_source: "lane_default"` to identify an inherited route. These fields 
 
 ## Configuration and process boundaries
 
-- When `lanes.json` is absent, all supported lanes are enabled with inherited defaults. When it is malformed or unreadable, the runner refuses every lane with exit 13 until corrected.
+- When `lanes.json` is absent, all supported lanes are available. OpenCode still requires `--model provider/model`. When it is malformed or unreadable, the runner refuses every lane with exit 13 until corrected.
 - When a lane dies by signal, discard its partial response and handle `cut_short` exit 18.
 - On POSIX, timeout, output overrun and catchable interruption kill the lane's process group. A child that creates its own session can escape that boundary; use a service-level process boundary where needed.
 - On Windows, lanes use a direct executable or a resolved Node shim, never `cmd.exe`. Windows termination behavior differs from POSIX signal cleanup.

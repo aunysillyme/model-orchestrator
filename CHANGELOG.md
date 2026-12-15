@@ -4,6 +4,15 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
+## [1.3.0] - 2026-12-15
+
+### Added
+
+- Choose OpenCode as a Level 2 or 3 CLI worker. Select the exact provider and model per call or pin a model in your project's lane settings.
+- Discover configured models with `aunx opencode --discover`. Narrow the list by provider, local Ollama candidates, free labels or recorded use.
+- Check the current model list before sending a task. Read the final completed step, preserve the caller's permissions and stop on an unavailable model or failed request.
+- Keep a valid OpenCode pin when refreshing the same managed project. OpenCode stays outside automatic quota fallback and scheduled checks.
+
 ### Changed
 
 - Refresh the Level 2 walkthrough and the website’s offline release version from npm 1.2.0.
@@ -114,7 +123,7 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ### Added
 
-- Check set block drift and pinned renderer and set file hashes offline in CI (AUN-1619).
+- Check set block drift and pinned renderer and set file hashes offline in CI.
 
 ## [1.1.0] - 2026-10-16
 
@@ -140,7 +149,7 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ### Security
 
-- Pin the Level 3 images to `ghcr.io/berriai/litellm:v1.105.1` (from v1.104.0, clears the multidict advisory) and `ollama/ollama:0.40.5` (from 0.35.1, 139 findings to 122), the newest stable releases. No published image, release candidates included, clears the rest: litellm still ships glibc 2.44-r6 and ollama still compiles in older Go modules. The remaining findings are dated exceptions that expire on 2026-11-15 (AUN-1552). Ollama 0.40.2+ upgrades previously downloaded models in the background on first run and keeps the original copy as a backup, so the `ollama` volume temporarily grows.
+- Pin the Level 3 images to `ghcr.io/berriai/litellm:v1.105.1` (from v1.104.0, clears the multidict advisory) and `ollama/ollama:0.40.5` (from 0.35.1, 139 findings to 122), the newest stable releases. No published image, release candidates included, clears the rest: litellm still ships glibc 2.44-r6 and ollama still compiles in older Go modules. The remaining findings are dated exceptions that expire on 2026-11-15. Ollama 0.40.2+ upgrades previously downloaded models in the background on first run and keeps the original copy as a backup, so the `ollama` volume temporarily grows.
 
 ## [1.0.15] - 2026-10-16
 
@@ -171,12 +180,12 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ### Added
 
-- Resolve current Claude tier models from official documentation with `aunx models --probe`, explicit candidate approvals for new families and price increases, optional isolated alias canaries, validated installer snapshots through `--models`, and offline checks against installed agent definitions (AUN-1345).
+- Resolve current Claude tier models from official documentation with `aunx models --probe`, explicit candidate approvals for new families and price increases, optional isolated alias canaries, validated installer snapshots through `--models`, and offline checks against installed agent definitions.
 
 ### Fixed
 
-- Reject incomplete family approvals before optional alias probes and report model snapshot changes during reconfiguration (AUN-1345).
-- Refresh the Anthropic gateway compatibility IDs from the official model overview checked on 2026-10-07 (AUN-1345).
+- Reject incomplete family approvals before optional alias probes and report model snapshot changes during reconfiguration.
+- Refresh the Anthropic gateway compatibility IDs from the official model overview checked on 2026-10-07.
 
 ## [1.0.12] - 2026-10-07
 
@@ -834,7 +843,8 @@ First release.
 - Tests: a case per fix, judges proven to go red, mutation checks; `npm test` prints the current count.
 - Adversarial audit: two Codex rounds plus a two-engine review (Codex, Antigravity); findings and fixes in `docs/audit-brief.md`. After the review: subagents go to the project root (`--project`), snippet paths computed from `--dir`, lane sections rendered from the selection, a primary agent required, level 3 asks for API keys separately from CLIs, images and CLI installs pinned, an activation summary at the end of every install.
 
-[Unreleased]: https://github.com/aunysillyme/model-orchestrator/compare/v1.2.0...HEAD
+[Unreleased]: https://github.com/aunysillyme/model-orchestrator/compare/v1.3.0...HEAD
+[1.3.0]: https://github.com/aunysillyme/model-orchestrator/compare/v1.2.0...v1.3.0
 [1.2.0]: https://github.com/aunysillyme/model-orchestrator/compare/v1.1.8...v1.2.0
 [1.1.8]: https://github.com/aunysillyme/model-orchestrator/compare/v1.1.7...v1.1.8
 [1.1.7]: https://github.com/aunysillyme/model-orchestrator/compare/v1.1.6...v1.1.7

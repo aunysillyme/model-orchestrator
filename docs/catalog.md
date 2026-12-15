@@ -317,6 +317,35 @@ Generated from `src/catalog.js`. Do not hand-edit; `npm run gen:catalog` rewrite
 | `loadsProjectRules` | no |
 | `agentDefinitions` | unverified |
 
+### `opencode` · OpenCode
+
+- **Kind:** agent-cli · **Billing:** provider-dependent · **Level:** 2+
+- **What it is:** Opt-in coding agent. Choose a provider/model explicitly for cli-run. Check permissions and provider costs before dispatch.
+- **Install:** https://github.com/anomalyco/opencode/releases/tag/v2.5.1
+- **Sign in:** open `opencode` in the project, use `/connect` if needed and check `/models`
+- **Reads rules from:** `AGENTS.md`
+- **cli-run lane:** yes
+- **Built against:** 2.5.1
+
+**Capability facts.** An unverified value needs a current capability check before use. Role assignments come from the selected stack, using these facts.
+
+| Fact | Value |
+|---|---|
+| `modelFamily` | unverified |
+| `kind` | agent-cli |
+| `billing` | provider-dependent |
+| `pricing` | unverified |
+| `headless` | yes |
+| `cliRun` | yes |
+| `writesFiles` | yes |
+| `readOnlyMode` | no |
+| `liveWeb` | unverified |
+| `runsLocally` | unverified |
+| `fanOut` | unverified |
+| `contextWindow` | unverified |
+| `loadsProjectRules` | unverified |
+| `agentDefinitions` | unverified |
+
 ## Companion tools
 
 Model-orchestrator project activation merges supported MCP entries for selected companions when activation is enabled. The vendor command auto-registration field below describes what the listed vendor command does when you run it yourself. Global client configuration remains manual.

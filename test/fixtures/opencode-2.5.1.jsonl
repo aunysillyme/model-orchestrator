@@ -1,0 +1,3 @@
+{"type":"step_start","part":{"type":"step-start"}}
+{"type":"text","part":{"type":"text","text":"OK"}}
+{"type":"step_finish","part":{"type":"step-finish","reason":"stop"}}

@@ -1,6 +1,7 @@
 import { readFileSync, existsSync, mkdirSync, writeFileSync, chmodSync, statSync, lstatSync, unlinkSync, openSync, closeSync, fstatSync,
    constants } from 'node:fs';
 import { join, dirname, relative, resolve, sep } from 'node:path';
+import { laneConfig, validOpenCodeModel } from '../../bin/cli-run.mjs';
 import { validateActivationOwnership } from '../activation-ownership.js';
 import { sha256, LEGACY_BRIEF } from './shared.js';
 import { realRoot, preflight } from './paths.js';
@@ -208,6 +209,22 @@ export function writeFiles(files, opts) {
           }
         }
         let content = f.content;
+        // OpenCode cannot run without a user-supplied route. Retain only its
+        // validated pin when refreshing the same managed installation.
+        if (k === 'dir' && key === 'bin/lanes.json' && exists && !force && sameRoots.project && sameRoots.dir
+          && previous?.generator === 'model-orchestrator' && /^[a-f0-9]{64}$/.test(prevHashes?.[key])
+          && Array.isArray(previous.ais) && previous.ais.includes('opencode')) {
+          const lanes = JSON.parse(content);
+          if (lanes.enabled.includes('opencode') && !lanes.defaults?.opencode) {
+            const prior = laneConfig(dirname(abs));
+            const model = prior?.defaults.opencode?.model;
+            if (prior?.enabled.includes('opencode') && model && validOpenCodeModel(model)) {
+              lanes.defaults = { ...lanes.defaults, opencode: { model } };
+              content = JSON.stringify(lanes, null, 2) + '\n';
+              lanesHash = sha256(content);
+            }
+          }
+        }
         if (k === 'dir' && key === 'bin/lanes.json' && keptKeys.has('bin/cli-run.mjs')) {
           // planFiles puts the runner first, so its keep decision is known here.
           let supported;

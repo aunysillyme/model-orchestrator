@@ -76,7 +76,7 @@ When work runs in the background, check liveness and output growth every five mi
 - When delegating, pass the context file and task brief with scoped source references and acceptance checks.
 - When role, complexity or stakes change, reassess model, effort and reviewer together. See `TIERS.md`.
 - Before each build, inspect the lane's live roster and any configured pin. Flag stale pins and record the model and effort selected for this task.
-- When the route matters, set `--model` and `--effort` or verify `bin/lanes.json` defaults. Run `aunx cli-run --doctor` to inspect requested defaults; an unpinned lane uses its own configuration.
+- When the route matters, set `--model` and `--effort` or verify `bin/lanes.json` defaults. Run `aunx cli-run --doctor` to inspect requested defaults; OpenCode requires an explicit provider/model. Other unpinned lanes use their own configuration.
 
 ## Example routings
 

@@ -113,7 +113,7 @@ if (flag('help') || flag('h')) {
     "          skip confirmations; requires --level and --ais for a reproducible install\n  " +
     "--apply-snippets   apply main-agent rules and supported project config with backups; enables " +
     "activation with --yes\n  --no-apply         leave project rules and settings for manual activation " +
-    "(interactive default: apply)\n  --force            overwrite every file that already exists, " +
+    "(interactive default: apply except for OpenCode)\n  --force            overwrite every file that already exists, " +
     "documents included\n  --upgrade-runtime  replace the runtime files (cli-run, the audit job, compose, " +
     "gateway config, setup script) even\n                     when they cannot be verified as untouched; " +
     "documents are still kept\n  --update-docs      regenerate the documents a previous run wrote and " +
@@ -266,7 +266,7 @@ export function legacyPrimary(candidates) {
 /** @param {{selected?: typeof AIS, detect?: typeof which}} [options] */
 export function inferSetup({ selected, detect = which } = {}) {
   const detected = new Set(AIS.filter((ai) => ai.bin && detect(ai.bin)).map((ai) => ai.id));
-  const picks = selected || AIS.filter((ai) => detected.has(ai.id));
+  const picks = selected || AIS.filter((ai) => !ai.explicitOnly && detected.has(ai.id));
   return { detected, selected: picks, level: inferLevel(picks), primary: inferPrimary(agentCandidates(picks)) || null, tools: [], apis: [], plans:
      {}, effortAuto: [] };
 }
@@ -448,6 +448,8 @@ async function editSetup(state, sources) {
       sources.delete('no-apis');
     } else if (choice === '8') {
       state.applySnippets = !state.applySnippets;
+      state.activationChosen = true;
+      state.activationPrimary = state.primary;
       sources.delete('apply-snippets');
       sources.delete('no-apply');
     } else {
@@ -497,6 +499,7 @@ async function main() {
   console.log('Looking for AI tools on your PATH...');
   const setup = inferSetup({ selected: opt('ais') ? selectedFromIds(opt('ais')) : undefined });
   console.log('  found: ' + (AIS.filter((ai) => setup.detected.has(ai.id)).map((ai) => `${ai.bin} (${ai.name})`).join(', ') || 'none'));
+  if (setup.detected.has('opencode') && !opt('ais')) console.log('  OpenCode requires an explicit selection. Pick it by ID or number to enable it.');
   if (!setup.selected.length && !yes) {
     const available = opt('level') ? aisForLevel(Number(opt('level'))) : AIS;
     setup.selected = await askAis(available, setup.detected);
@@ -510,7 +513,8 @@ async function main() {
   setup.effortChosen = flag('effort-auto');
   setup.dir = resolve(opt('dir') || './ai-orchestrator');
   setup.project = resolve(opt('project') || '.');
-  setup.applySnippets = flag('apply-snippets') || (!yes && !flag('no-apply'));
+  setup.activationChosen = flag('apply-snippets') || flag('no-apply');
+  setup.applySnippets = flag('apply-snippets');
   if (opt('tools')) {
     const result = resolveTools(opt('tools').split(',').map((value) => value.trim()).filter(Boolean));
     if (result.unknown.length) bad('unknown tool id(s): ' + result.unknown.join(', ') + ' (see --list)');
@@ -541,6 +545,9 @@ async function main() {
     const eligible = eligibleEffort(setup.selected, setup.plans);
     const consent = setup.effortChosen ? setup.effortAuto : sameProject && Array.isArray(prev?.effortAuto) ? prev.effortAuto : [];
     setup.effortAuto = sources.has('effort-auto') ? eligible : eligible.filter(id => consent.includes(id));
+    if (!setup.activationChosen) setup.applySnippets = !yes && !setup.primary.explicitOnly;
+    // A toggle intended for another agent cannot authorize OpenCode activation.
+    if (setup.primary.explicitOnly && setup.activationPrimary && setup.activationPrimary !== setup.primary) setup.applySnippets = false;
     const { level, selected, primary, dir, project, tools, apis, plans, effortAuto, detected, applySnippets } = setup;
     if (applySnippets) assertSnippetPrimary(primary);
     files = planFiles({ level, selected, primary, dir, project, tools, apis, plans, effortAuto, detected, applySnippets, models: setup.models });
@@ -600,6 +607,9 @@ async function main() {
       }
     }
     if (plansKept) console.log('  plans kept from the previous run');
+    if (selected.some(ai => ai.id === 'opencode')) {
+      console.log('  OpenCode requires --model provider/model or defaults.opencode.model in bin/lanes.json. Check the provider rate and permissions.');
+    }
     if (setup.models) {
       const origin = inheritModels ? 'from this installation' : 'from --models';
       const tiers = setup.models.tiers;
