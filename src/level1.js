@@ -53,6 +53,10 @@ export const discovery = {
 };
 
 export function scopeAdvice(primary) {
+  if (!primary.rulesFile) {
+    return 'Stay in this client. Confirm coverage and limits in its picker and account. Ask before any extra call or paid fallback. ' +
+      'Keep current settings when unsure. Report the requested model and what the client actually shows.';
+  }
   const worker = primary.id === 'hermes'
     ? 'Hermes delegate_task shares the configured worker. Keep its provider, model and fallbacks unchanged. Verify all before delegation.'
     : primary.facts.agentDefinitions
