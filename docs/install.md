@@ -1,10 +1,98 @@
 # Installing
 
-Everything the installer asks, writes and accepts as a flag. The short version is in the [README](../README.md).
+To use one tool, choose its [Level 1 guide](part-1-beginner.md). Run **one** command from the target project root, check the proposed files, then answer `y` to apply or `n` to stop. Use Node.js 18 or later and npm.
+
+| Guide | Interactive install |
+|---|---|
+| [Claude Code](part-1-beginner.md#claude-code) | `npx model-orchestrator --level 1 --ais claude-code` |
+| [Codex](part-1-beginner.md#codex) | `npx model-orchestrator --level 1 --ais codex` |
+| [Antigravity CLI](part-1-beginner.md#antigravity-cli) | `npx model-orchestrator --level 1 --ais agy` |
+| [Hermes Agent](part-1-beginner.md#hermes-agent) | `npx model-orchestrator --level 1 --ais hermes` |
+
+See [headless previews](../AGENTS.md#use-the-model-router-in-a-project) for agents and [manual setup](part-1-beginner.md#manual-setup) for Grok and chat. To detect several installed tools and edit the proposed setup, run
 
 ```bash
 npx model-orchestrator
 ```
+
+## Level 1 model choices
+
+To start with inherited settings, omit the model flags. Check that your current model, workers and fallback destinations are covered before delegating. An inherited model can still have a cost. Use the [client-specific discovery steps](part-1-beginner.md#check-coverage) and confirm included usage separately.
+
+| Flag | What to supply |
+|---|---|
+| `--roster` | Path to a local model list for the selected client, or `-` for standard input with `--yes` only. The installer reads the file without running a vendor model query. |
+| `--included` | Comma-separated IDs or worker aliases confirmed as included for this account. This is your confirmation. A list alone cannot authorize usage. |
+| `--metered` | Comma-separated choices that would cost extra. These are excluded from new assignments. Leave unknown choices out of both flags. |
+| `--response-format detailed` | Show the detailed installer output when you need to inspect the full plan. |
+
+You can supply known choices with `--included` alone. Codex also requires supported effort settings for a pin. When a roster is supplied, use exact visible entries. The Antigravity worker aliases below can be confirmed separately. Do not put the same ID in both flags.
+
+### Send a model list directly
+
+For a headless preview, run just the pipeline for this project. With `--yes`, `--roster -` reads standard input. Keep raw output out of logs and chat. No need to store it.
+
+```sh
+codex debug models | npx model-orchestrator --yes --level 1 --ais codex --roster - --apply-snippets --dry-run
+```
+
+```sh
+agy models | npx model-orchestrator --yes --level 1 --ais agy --roster - --apply-snippets --dry-run
+```
+
+Check coverage, then repeat the entire pipeline with `--included` and any `--metered` choices on the installer side. Review the updated preview. Repeat with the same choices and remove only `--dry-run` to apply.
+
+### Match the format to the client
+
+- **Claude Code.** Use only confirmed worker aliases. `haiku` maps to fast, `sonnet` to standard and `opus` to deep. For example, add `--included haiku,sonnet` only if both are covered. Leave the other tier unpinned. The separate [Claude snapshot workflow](#current-claude-model-snapshots) checks the public catalog.
+- **Codex.** Use the JSON output of `codex debug models` where supported, a complete App Server `model/list` result, or the compact format below. A visible ID needs advertised efforts and separate inclusion. If several models fit equally, specify a single choice per tier in the compact format.
+- **Antigravity CLI.** Use `agy models` output with a tab between the exact session ID and display name. Session IDs cannot pin project workers. If the client confirms both worker tiers, `--included flash,pro` assigns Flash to fast tasks and Pro to deep ones. Standard work inherits the parent.
+- **Hermes Agent.** Use at most one included ID for the existing shared worker. It is an advisory choice. Check the actual provider, model and all fallbacks in Hermes before delegating. The installer leaves profile settings alone.
+- **Grok.** Choices are advisory. Check the model in the client and apply instructions manually.
+
+### Example with a private roster
+
+Use an ordinary UTF-8 file in a private directory outside the project. Use its real path without symlinks. Keep raw client data, credentials and instructions out of your project and logs. Delete temporary raw output after use. Only use model IDs you can safely include in the project's generated settings.
+
+In this **illustrative** Codex roster, replace the sample IDs and effort lists with real client values. `fast` is for bounded routine work, `standard` for normal coding and `deep` for difficult decisions. A single covered model without a `tier` can serve all three roles at supported effort levels.
+
+```json
+{
+  "harness": "codex",
+  "models": [
+    {"id": "example-reader", "tier": "fast", "efforts": ["low", "medium"]},
+    {"id": "example-builder", "tier": "standard", "efforts": ["medium", "high"]},
+    {"id": "example-extra", "tier": "deep", "efforts": ["high"]}
+  ]
+}
+```
+
+If only the first two models are included, preview with their IDs, the metered ID and the path to your private file. Replace the examples before running.
+
+```sh
+npx model-orchestrator --yes --level 1 --ais codex --apply-snippets --dry-run \
+  --roster ../private/roster.json --included example-reader,example-builder --metered example-extra
+```
+
+Review which settings will be inherited before applying. The installer excludes the metered choice from new pins. It cannot enforce billing limits on the provider or prevent a client override. Remove only `--dry-run` to apply. On a change of account, plan, model or effort support, repeat the preview with the refreshed roster, coverage flags and `--update-docs`. Inspect retained edits before using the new assignments.
+
+## Verify Level 1
+
+Run `npx model-orchestrator --verify` from the original project. For structured output use `npx model-orchestrator --verify --json`. Use the original `--project` and `--dir` values for custom paths.
+
+1. Check the installed files and expected rule location. Resolve missing clients, manual activation or conflicting instructions before relying on a route.
+2. In a fresh session ask which routing rule loaded before opening any files. Confirm it refers to `ai-orchestrator/ORCHESTRATOR.md` under the default paths.
+3. If you have permission to use quota, observe a completed worker in the client. If the client reports an exact model, compare that observation with the requested role. For a reader, replace the sample ID below.
+
+```sh
+npx model-orchestrator --verify --role reader --observed-model example-reader
+```
+
+The observation is supplied by you. The command cannot watch the client or prove a handoff. Leave the model unknown if the client supplies only a tier or a requested model. See [refresh and removal](part-1-beginner.md#refresh-or-undo).
+
+If you already have a [Claude Code foreground Agent result](https://code.claude.com/docs/en/hooks#posttooluse), `--verify --claude-event PATH --json` accepts one local JSON record up to 1 MiB. Use only a trusted record from the project root. It needs `cwd`, `hook_event_name` set to `PostToolUse`, `tool_name` set to `Agent`, `tool_input.subagent_type` and the completed `tool_response` fields `status`, `resolvedModel` and optional `modelsUsed`. Omit prompts and output. This reads supplied evidence without enabling new hooks, storing the record or running a model. It reports mid-run changes separately. A supplied record cannot prove billing.
+
+Verification exits 1 when files or the client still need attention, including manual activation, or an exact model differs or changes. A worker alias can resolve to a longer model ID. Check that mapping in the client. A zero exit leaves actual instruction loading and subscription coverage for you to confirm.
 
 ## Install walkthrough
 
@@ -17,7 +105,7 @@ To reproduce the recording, run `bash scripts/record-demo.sh 1.3.0`.
 ## What a run does
 
 
-The installer detects the AI binaries on your PATH, proposes a setup and shows **Your stack: who does what** before writing. The default flow asks exactly one question:
+The installer checks PATH. With several detections, choose the tool for this project or explicitly select several for Level 2. A scoped run goes straight to the plan. Use `--response-format detailed` for the full file and assignment list. The final confirmation is
 
 ```text
 Write these files?
@@ -31,7 +119,7 @@ Write these files?
 - **Main agent:** capability ranking prefers project-rule-loading subagents, then an agent-definition surface, then a CLI with a project rules file. Ties keep selection order.
 - **Overrides:** explicit flags take precedence and appear in the plan. Existing recorded plans and automatic-effort consent survive a rerun.
 
-The installer never writes a secret, runs no third-party installer, and preserves existing documents by default. `--force` explicitly replaces them. Interactive activation updates the main agent's project rules and supported settings with backups; `--yes` requires `--apply-snippets` for those changes. The summary lists every project file it will change before confirmation.
+The installer never writes a secret, runs no third-party installer, and preserves existing documents by default. `--force` explicitly replaces them. Interactive activation updates the main agent's project rules and supported settings with backups; `--yes` requires `--apply-snippets` for those changes. The Level 1 summary groups worker files by directory. Pass `--response-format detailed` for individual paths before confirmation.
 
 `MANIFEST.json` and `bin/lanes.json` are machine-owned and refreshed on every run. Runtime files upgrade when their content matches the previous installed hash; edited or unverifiable copies stay and are named. `--upgrade-runtime` replaces runtime files only. `--update-docs` applies the same hash check to generated documents, preserving your edits. Docs and protocols go to `--dir` (default `./ai-orchestrator`). Supported subagent definitions and Claude Code hook scripts go to `--project` (default the current directory); their locations appear in the summary.
 
@@ -43,7 +131,7 @@ The manifest's `roles` assignment is refreshed on every run. If a changed assign
 
 Interactive installs apply activation by default as part of the one confirmation. Turn it off with `--no-apply` or the edit screen. Headless `--yes` preserves 0.1.x behavior: add `--apply-snippets` to apply activation; without it, project rules and settings remain untouched.
 
-- **Rules:** the catalog selects the main agent's project rules file: `CLAUDE.md`, `AGENTS.md`, `GEMINI.md` or `QWEN.md`. A block between `<!-- model-orchestrator:start -->` and `<!-- model-orchestrator:end -->` is created or replaced in place, keeping every byte outside it. Incomplete or duplicate markers are refused before writing.
+- **Rules:** the main agent determines the file. Common targets include `CLAUDE.md`, `AGENTS.md`, `GEMINI.md` and `QWEN.md`. Level 1 respects a nonempty `AGENTS.override.md` for Codex and [existing project context for Hermes](part-1-beginner.md#hermes-agent). A block between `<!-- model-orchestrator:start -->` and `<!-- model-orchestrator:end -->` is created or replaced in place, keeping every byte outside it. Incomplete or duplicate markers are refused before writing.
 - **Applied content:** the marked block holds plain routing rules with project-relative paths. Manual `.snippet.md` guides retain their copy instructions and fenced blocks.
 - **Hook ownership:** hook executables are runtime files. Unchanged owned hooks upgrade; activation refuses edited or unverified hooks. Inspect them before using `--upgrade-runtime` to replace them.
 - **Write safety:** generated files are published through temporary files in the same directory, without writing through existing hard links. Target paths containing double quotes are refused before rendering systemd commands.
@@ -70,13 +158,13 @@ Start a fresh agent session in the displayed project to load the installed rules
 
 Use `--list` to check plan IDs. Existing manifests and flags can still name legacy plans. Select your current plan explicitly to change the allocation guidance. Clearing a plan or switching to a base plan clears automatic effort for that lane.
 
-State known subscription plans with `--plans codex=pro-200,agy=ultra-5x`, or choose subscription plans from the edit menu. The generated guidance uses plan headroom to allocate volume only. Every catalog plan currently has an unverified model mapping, so agent definitions omit `model:` and use your tool's configuration. Probe the available models before dispatching work. Claude Code also honors `CLAUDE_CODE_SUBAGENT_MODEL`; a manual `model:` line can set a verified choice. Plan support for `xhigh` and `max` effort remains UNVERIFIED.
+State known subscription plans with `--plans codex=pro-200,agy=ultra-5x`, or choose subscription plans from the edit menu. The generated guidance uses plan headroom to allocate volume only. A plan alone leaves the model unpinned. [Confirmed Level 1 choices](#level-1-model-choices) can set native worker models. Probe the available models before dispatching work. Claude Code also honors `CLAUDE_CODE_SUBAGENT_MODEL`; a manual `model:` line can set a verified choice. Plan support for `xhigh` and `max` effort remains UNVERIFIED.
 
 `--effort-auto` is explicit consent to set `auto` only for selected high or max headroom CLI lanes. Auto chooses medium below 4,000 prompt characters and high otherwise, never higher. An audit lane may impose its own effort floor; check its configuration. Name `xhigh` explicitly for security-critical or irreversible work. The default install skips plan and effort questions; choosing plans in the edit menu enables the effort choice in that same step.
 
 ## Current Claude model snapshots
 
-An install without a snapshot keeps the inherited model selection described above. To choose current Claude models explicitly, run `aunx models --probe > models.json`. The command reads the official model overview and prints a JSON snapshot; it writes no files itself. `--docs FILE` reads a saved overview for offline use. By default it uses full current IDs and runs no vendor CLI. `--probe-aliases` opts into paid, isolated Claude canaries with no tools, project settings or MCP servers. An alias is selected only when its observed model matches the official current ID. If every requested canary fails, the command exits 3 and produces no snapshot.
+Without a snapshot or an explicit model choice, workers normally inherit the configured model. To choose current Claude models explicitly, run `aunx models --probe > models.json`. The command reads the official model overview and prints a JSON snapshot; it writes no files itself. `--docs FILE` reads a saved overview for offline use. By default it uses full current IDs and runs no vendor CLI. `--probe-aliases` opts into paid, isolated Claude canaries with no tools, project settings or MCP servers. An alias is selected only when its observed model matches the official current ID. If every requested canary fails, the command exits 3 and produces no snapshot.
 
 The resolver keeps the catalog's capability families: planning uses Opus, working uses Sonnet and cheap work uses Haiku. A new family blocks installation until an explicit `--approve-family family=<current-model-id>` acknowledges it as unrouted. A price increase above the last approved snapshot or initial catalog ceiling requires `--approve-tier deep=<current-model-id>`, `standard=<current-model-id>` or `fast=<current-model-id>`. Pass `--previous models.json` on subsequent probes to preserve approved prices and pending holds; a later cheaper probe does not clear a hold automatically. Haiku's published prices are stated as "From", so that initial ceiling is a lower bound. Approvals apply only to the named current candidate. Inspect a blocked snapshot's structured `escalations` before approving; a blocked probe exits 1 and the installer refuses that snapshot.
 
@@ -94,7 +182,7 @@ An install has two targets, and a scripted run should set both.
 | Flag | Default | What lands there |
 |---|---|---|
 | `--dir` | `./ai-orchestrator` | the docs, protocols and (level 2+) `bin/cli-run.mjs`. Named after what it contains, not after this package, so a project can hold one without looking like a checkout of it. Pass `--dir ./model-orchestrator` if you prefer the package name. |
-| `--project` | the current directory | the main agent's supported subagent definitions: `.claude/agents/` for Claude Code or `.agents/agents/` for Antigravity; Claude Code's hook scripts in `.claude/hooks/`. With activation enabled, the catalog-supported rules file, Claude Code's `.claude/settings.json` and selected companion entries in its `.mcp.json` are merged with backups. |
+| `--project` | the current directory | the main agent's supported subagent definitions: `.claude/agents/` for Claude Code, `.codex/agents/` for Codex at Level 1 or `.agents/agents/` for Antigravity; Claude Code's hook scripts in `.claude/hooks/`. With activation enabled, the catalog-supported rules file, Claude Code's `.claude/settings.json` and selected companion entries in its `.mcp.json` are merged with backups. |
 
 `--project` defaults to the current directory. Home-level agent configuration is refused: a Claude Code install targeting your home folder cannot write its subagents, hooks or project settings there. Choose a project folder below your home directory and set `--project` explicitly. The installer prints the resolved project path in the plan and says when you left it at the default.
 
@@ -198,6 +286,7 @@ ai-orchestrator/
 
 <project>/.claude/agents/  Claude Code main agent's subagent set
 <project>/.claude/hooks/   route-gate.mjs, subagent-context.mjs, route-metrics.mjs (Claude Code main agent)
+<project>/.codex/agents/   Codex worker definitions at Level 1
 <project>/.agents/agents/  Antigravity main agent's custom agent set
 ```
 

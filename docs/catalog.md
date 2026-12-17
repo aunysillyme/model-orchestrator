@@ -54,6 +54,7 @@ Generated from `src/catalog.js`. Do not hand-edit; `npm run gen:catalog` rewrite
 - **Install:** `npm install -g @openai/codex@0.153.4`
 - **Sign in:** `codex login` (add `--device-auth` on a machine with no browser)
 - **Reads rules from:** `AGENTS.md`
+- **Level 1 workers:** `.codex/agents/`
 - **cli-run lane:** yes
 - **Plans:**
   - ChatGPT Plus (base headroom, checked 2026-12-14; tier models: unverified): https://learn.chatgpt.com/docs/pricing
@@ -156,10 +157,11 @@ Generated from `src/catalog.js`. Do not hand-edit; `npm run gen:catalog` rewrite
 
 ### `hermes` · Hermes Agent (Nous Research)
 
-- **Kind:** agent-cli · **Billing:** provider-dependent · **Level:** 2+
+- **Kind:** agent-cli · **Billing:** provider-dependent · **Level:** 1+
 - **What it is:** A terminal agent that chains providers. Check the inference rate for each provider and fallback before dispatch.
 - **Install:** https://github.com/NousResearch/hermes-agent
 - **Sign in:** `hermes auth add <provider>` per provider; its own fallback chain handles outages
+- **Level 1 rules:** existing project context or `HERMES.md`
 - **cli-run lane:** yes
 - **Built against:** 0.20.0
 

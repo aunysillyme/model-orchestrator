@@ -239,7 +239,7 @@ test('--dry prints the plan and writes nothing', () => {
 test('bad input exits 2 with a reason', () => {
   assert.equal(run(['--yes', '--level', '9', '--ais', 'codex']).status, 2);
   assert.equal(run(['--yes', '--level', '1', '--ais', 'nope']).status, 2);
-  assert.equal(run(['--yes', '--level', '1', '--ais', 'hermes']).status, 2, 'hermes needs level 2');
+  assert.equal(run(['--yes', '--level', '1', '--ais', 'qwen']).status, 2, 'qwen needs level 2');
   assert.equal(run(['--yes', '--level', '1', '--ais', 'ollama']).status, 2, 'ollama needs level 2');
   const noPrimary = run(['--yes', '--level', '2', '--ais', 'ollama', '--no-tools', '--dry']);
   assert.equal(noPrimary.status, 2, 'an Ollama-only selection has no orchestrator');
@@ -325,7 +325,7 @@ test('--list names the companion tool and its repo; --no-tools omits it; --tools
   const l = run(['--list']);
   assert.match(l.stdout, /codecalc/);
   assert.match(l.stdout, /github\.com\/The-40-Thieves\/codecalc/);
-  const none = run(['--yes', '--level', '1', '--ais', 'codex', '--no-tools', '--dry']);
+  const none = run(['--yes', '--level', '1', '--ais', 'codex', '--no-tools', '--dry', '--response-format', 'detailed']);
   assert.equal(none.status, 0, none.stderr);
   assert.doesNotMatch(none.stdout, /CODECALC\.md/);
   assert.match(none.stdout, /numbers-and-logic\.md/);

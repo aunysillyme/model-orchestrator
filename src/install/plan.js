@@ -1,5 +1,7 @@
 import { readFileSync, existsSync, readdirSync, statSync } from 'node:fs';
 import { join, relative, resolve, sep } from 'node:path';
+import { level1Agents } from '../level1-agents.js';
+import { level1Setup, tierAssignments, scopeAdvice, assignmentLabel } from '../level1.js';
 import { render } from '../render.js';
 import { assignRoles, manifestRoles } from '../roles.js';
 import { MODEL_POLICY } from '../catalog.js';
@@ -32,12 +34,23 @@ export function installable(sub, rel) {
 // Build the list of files this run would write. Pure: touches no disk except
 // reading templates, so tests and --dry can inspect it.
 export function planFiles(opts) {
+  opts = level1Setup(opts);
   const { level, selected, primary } = opts;
   if (opts.models) {
     validateSnapshot(opts.models);
     if (primary?.id !== 'claude-code') throw new Error('models snapshot requires Claude Code as the main agent');
   }
   const v = vars(opts);
+  const single = level === 1 && primary;
+  const assignments = single ? tierAssignments(opts) : {};
+  const workers = single ? level1Agents(primary.id, assignments) : [];
+  if (single) {
+    for (const [tier, choice] of Object.entries(assignments)) {
+      if (choice.model) v['PRIMARY_' + tier.toUpperCase()] = assignmentLabel(choice) + (workers.length ? ' (requested)' : ' (advisory)');
+    }
+    v.RULES_PATH_NOTE = [v.RULES_PATH_NOTE, scopeAdvice(primary)].filter(Boolean).join('\n\n');
+  }
+  v['LEVEL1_SCOPE'] = single ? scopeAdvice(primary) : '';
   const files = [];
   // root: 'dir' (the docs folder) or 'project' (where the agent actually looks for subagents)
   const add = (rel, content, mode, root = 'dir') => files.push({ rel, content, mode: mode || 0o644, root });
@@ -65,9 +78,10 @@ export function planFiles(opts) {
   addTemplates('common');
   addTemplates('beginner');
 
+  for (const worker of workers) add(join(...worker.path.split('/')), worker.content, 0o644, 'project');
   // The main agent's own loading surface.
   if (primary && primary.id === 'claude-code') {
-    for (const f of walk(join(TEMPLATES, 'agents', 'claude-code'))) {
+    if (!single) for (const f of walk(join(TEMPLATES, 'agents', 'claude-code'))) {
       if (!installable('agents', f.rel)) continue;
       add(join('.claude', 'agents', f.rel), renderAgent(readFileSync(f.abs, 'utf8')), 0o644, 'project');
     }
@@ -86,7 +100,7 @@ export function planFiles(opts) {
        0o755, 'project');
     add('settings.hooks.snippet.json', render(readFileSync(join(TEMPLATES, 'agents', 'snippets', 'settings.hooks.snippet.json'), 'utf8'), v));
   } else if (primary && primary.id === 'agy') {
-    for (const f of walk(join(TEMPLATES, 'agents', 'agy'))) {
+    if (!single) for (const f of walk(join(TEMPLATES, 'agents', 'agy'))) {
       if (!installable('agents', f.rel)) continue;
       add(join('.agents', 'agents', f.rel), renderAgent(readFileSync(f.abs, 'utf8')), 0o644, 'project');
     }
@@ -161,6 +175,11 @@ export function planFiles(opts) {
              a.localeCompare(b)).map(([id, p]) => [id, p.id])) } : {}),
           ...((opts.effortAuto || []).length ? { effortAuto: [...opts.effortAuto].sort() } : {}),
           ...(opts.models ? { models: opts.models } : {}),
+          ...(single ? { level1: {
+            ...opts.level1, harness: primary.id, assignments, rulesFile: primary.rulesFile,
+            guideHash: fileHashes['ORCHESTRATOR.md'],
+            workers: workers.map(({ id, tier, path, content }) => ({ id, tier, path, hash: sha256(content) }))
+          } } : {}),
           dir: resolve(opts.dir || 'ai-orchestrator'),
           project: resolve(opts.project || process.cwd()),
           files: fileHashes,

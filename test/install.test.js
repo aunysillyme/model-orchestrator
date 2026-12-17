@@ -1,3 +1,4 @@
+import { level1Setup } from '../src/level1.js';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { mkdtempSync, readFileSync, existsSync, rmSync, writeFileSync, statSync, readdirSync } from 'node:fs';
@@ -687,13 +688,13 @@ test('pins: images and npm installs are versioned, and the pin reaches the rende
   assert.match(p.find((f) => f.rel === 'CONTEXT7.md').content, /@upstash\/context7-mcp@\d+\.\d+\.\d+/);
 });
 
-test('agy as primary renders available model tiers and a builder that may run commands', () => {
+test('agy Level 1 renders available tiers without automatic shell execution', () => {
   const p = planFiles({ level: 1, selected: sel('agy'), primary: byId.agy, dir: '/x', project: '/x' });
   const orch = p.find((f) => f.rel === 'ORCHESTRATOR.md').content;
   assert.doesNotMatch(orch, /your strongest model/);
   assert.match(orch, /\| planning model \|[^\n]+\| the planning model available in your configuration \|/);
   const builder = p.find((f) => f.rel === join('.agents', 'agents', 'builder.md')).content;
-  assert.match(builder, /commandExecutionPolicy: auto/);
+  assert.match(builder, /commandExecutionPolicy: off/);
   assert.match(p.find((f) => f.rel === join('.agents', 'agents', 'code-reviewer.md')).content, /commandExecutionPolicy: off/);
 });
 
@@ -858,7 +859,7 @@ test('the generated README never names an activation file this run did not write
     const files = planFiles(opts);
     const written = new Set(files.map((f) => f.rel));
     const readme = files.find((f) => f.rel === 'README.md').content;
-    const snippet = snippetFor(primary);
+    const snippet = snippetFor(level1Setup(opts).primary);
     assert.ok(written.has(snippet), `${primary.id}: planned no ${snippet}`);
     for (const candidate of ['PASTE-INTO-YOUR-AGENT.md', 'CLAUDE.snippet.md', 'GEMINI.snippet.md', 'AGENTS.snippet.md', 'QWEN.snippet.md']) {
       if (candidate === snippet) continue;
@@ -885,11 +886,11 @@ test('a chat primary reports no project root; a subagent primary reports the rea
   assert.ok(cc.includes('Project root (where your agent reads rules and subagents): `' + project + '`'));
   assert.ok(cc.includes(join(project, '.claude', 'agents')));
 
-  // codex reads AGENTS.md from the project root but gets no files there: name the
-  // path, and say plainly that this run did not create it.
+  // Codex now receives native Level 1 workers even with manual activation.
   const codex = planFiles({ level: 1, selected: [byId.codex], primary: byId.codex, dir: '/tmp/mo-dir', project: '/tmp/mo-project-that-does-not-exist' })
     .find((f) => f.rel === 'README.md').content;
-  assert.ok(codex.includes('this run wrote nothing there'), 'codex install did not flag the missing project folder');
+  assert.ok(codex.includes(join(missingProject, '.codex', 'agents')));
+  assert.ok(!codex.includes('this run wrote nothing there'));
 });
 
 // #22: the possessive used to swallow the catalog's "(chat only, no CLI)" note.

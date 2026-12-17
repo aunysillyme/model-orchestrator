@@ -1,6 +1,76 @@
 # Part 1: route work inside one agent
 
-Start with the agent or chat app you already use. The installer gives it task classes, model tiers and checks it can apply before calling another tool.
+> Install model-orchestrator for yourself. Use the models available through my existing subscription and configure yourself to route work appropriately.
+
+Give that request to your coding agent or follow **one** guide from your project root. Use Node.js 18+ and npm. The first `npx` run may ask to download the package.
+
+[Claude Code](#claude-code) · [Codex](#codex) · [Antigravity CLI](#antigravity-cli) · [Hermes Agent](#hermes-agent) · [Grok and chat](#manual-setup)
+
+## Check coverage
+
+A model can appear in the picker and still cost extra. Check the active account, provider, plan limits, paid extras and fallback destinations in the client or provider dashboard. If a client cannot tell you what is covered, ask the account owner which choices are included. Never request keys or a full configuration dump.
+
+- **One covered model:** keep it for all tasks. Adjust effort only where supported. If no choice is confirmed, install guidance only and hold new model calls.
+- **Several covered choices:** pass their confirmed worker IDs or supported aliases with `--included`. Codex also needs the supported efforts in its roster. Use `--roster` for model details and `--metered` to identify paid choices. [See examples](install.md#level-1-model-choices) or [pipe a roster directly](install.md#send-a-model-list-directly). A subscription plan name alone cannot set model access.
+- **No extra calls:** inspect existing client metadata first. Commands starting with `/` belong in the client UI. If the agent cannot open the picker, ask for the visible choices. Never send a slash command as a model prompt to inspect settings.
+
+## Claude Code
+
+1. In your project session check `/status` and `/usage`. Open `/model` and inspect available models and effort settings. Close without selecting to keep your defaults. Confirm which choices draw only from your subscription. An API key or different account can change how a separate command is billed.
+2. Run `npx model-orchestrator --level 1 --ais claude-code`. Review `CLAUDE.md`, eight `.claude/agents/*.md` files and three scripts in `.claude/hooks/`. Activation merges hooks into `.claude/settings.json`. They supply routing reminders, pass context and record local metrics under `~/.ai-orchestrator/`. Check for existing plugin roles and hook conflicts.
+3. For a headless preview use `npx model-orchestrator --yes --level 1 --ais claude-code --apply-snippets --dry-run`. Without a pin, workers normally inherit model settings. Explicit invocation, policy or a forced override can change the model. A hook reminder alone cannot switch it.
+4. [Apply and check](#apply-and-check). In a fresh session inspect `/hooks`. During an approved handoff, use `/tasks` to check the reader and its model where supported. Check completion and any model changes separately. [Claude Code commands](https://code.claude.com/docs/en/commands) · [Subagent model choice](https://code.claude.com/docs/en/sub-agents#choose-a-model) · [Authentication](https://code.claude.com/docs/en/authentication#authentication-precedence)
+
+## Codex
+
+1. Check `/status` and open `/model` in the CLI, or use the local app's model picker. Inspect reasoning levels. An agent can check `codex debug models --help` and use `codex debug models` where available. Filter to visible models for the current provider. Keep raw JSON private, outside project files and logs. The bundled catalog cannot confirm access. Check plan limits separately.
+2. Run `npx model-orchestrator --level 1 --ais codex`. Expect a block in `AGENTS.md` or the existing nonempty `AGENTS.override.md` at the project root, plus eight `.codex/agents/*.toml` files. Check deeper instructions, the combined guidance size limit and project trust. Leave permissions and trust unchanged.
+3. For a headless preview use `npx model-orchestrator --yes --level 1 --ais codex --apply-snippets --dry-run`. Inspect each worker's model and reasoning effort. Unset choices can inherit parent settings. Custom instructions cannot grant new permissions. If subagents are disabled, keep work in the main session.
+4. [Apply and check](#apply-and-check). In a new project session confirm the active rule. For an authorized worker, switch to its thread with `/subagents` and check `/status` on supported clients. Confirm its result and note any rerouting. [Instructions](https://learn.chatgpt.com/docs/agent-configuration/agents-md) · [Subagents](https://learn.chatgpt.com/docs/agent-configuration/subagents) · [Model catalog](https://learn.chatgpt.com/docs/developer-commands?surface=cli) · [CLI commands](https://learn.chatgpt.com/docs/cli/slash-commands)
+
+## Antigravity CLI
+
+1. Run `agy models`. Keep each exact model ID and its label together, including any suffix. Check `/usage`, the model's `/effort` settings and plan coverage. Inspect existing instructions with `/context` and available roles with `agy agents`.
+2. Run `npx model-orchestrator --level 1 --ais agy`. Expect `GEMINI.md` and eight agents under `.agents/agents/`. Check duplicate guidance in `AGENTS.md` or `.agents/rules/`. New Level 1 workers use `commandExecutionPolicy: off`, including the builder. Inspect any retained definitions. Keep your current permissions.
+3. For a headless preview use `npx model-orchestrator --yes --level 1 --ais agy --apply-snippets --dry-run`. A session can request an exact ID with `agy --model`. Native workers use `inherit`, `flash` or `pro`. A tier alone cannot establish which exact model served a request.
+4. [Apply and check](#apply-and-check). Reload and inspect `/context` and `/agents`. An approved handoff uses `invoke_subagent`. Check the returned result and worker tier. Leave the child model unknown unless the client reports it. [CLI model IDs](https://antigravity.google/docs/cli/headless/) · [Workers](https://antigravity.google/docs/subagents/) · [CLI controls](https://antigravity.google/docs/cli/reference/)
+
+## Hermes Agent
+
+1. Check the active profile and actual project directory. Inspect `/context`, `/tools` and the `/model` picker where available. Leave defaults unchanged. Check `hermes fallback list` and the parent and worker providers, models and endpoint overrides. Confirm each destination's coverage. For example, the Hermes provider guide says Claude Max OAuth consumes extra usage credits.
+2. Run `npx model-orchestrator --level 1 --ais hermes`. The installer uses the first applicable root file among `.hermes.md`, `HERMES.md`, `AGENTS.override.md`, `AGENTS.md` and `CLAUDE.md`. A new project uses `HERMES.md`. If a parent rule or Cursor file would be hidden, keep activation manual and place only the generated routing block in the active instructions.
+3. For a headless preview use `npx model-orchestrator --yes --level 1 --ais hermes --apply-snippets --dry-run`. Expect project guidance. Profiles, plugins and fallback settings stay unchanged. Standard `delegate_task` uses one shared worker configuration with no per-task model argument. Keep coding and planning inline unless a suitable worker is confirmed. An existing advanced delegation plugin may offer named options.
+4. [Apply and check](#apply-and-check). Confirm the active file with `/context` after restarting in the same workspace. For an approved delegation check the completed result, reported provider, model and any fallback. Withhold delegation if a fallback could add charges. [Context precedence](https://hermesagent.com/docs/user-guide/features/context-files) · [Delegation](https://hermesagent.com/docs/user-guide/features/delegation) · [Billing](https://hermesagent.com/docs/integrations/providers) · [Fallbacks](https://hermesagent.com/docs/user-guide/features/fallback-providers)
+
+## Apply and check
+
+1. **Use one path.** At the interactive summary check that only your tool appears at Level 1. Answer `y` to apply or `n` to stop. For an agent, review the headless preview and repeat it without `--dry-run`. Keep `--apply-snippets` for automatic activation. With manual activation the installer may still write agent files and scripts.
+2. **Check the files.** Run `npx model-orchestrator --verify` or `npx model-orchestrator --verify --json`. Check the project rule points to `ai-orchestrator/ORCHESTRATOR.md` and review any missing client or retained edits. An installed CLI still needs access to the intended account.
+3. **Check what loaded.** In a fresh session in this project, ask “Which routing instructions did you already load? How would you route a simple sort, a coding task and a difficult architecture decision?” A suggested route establishes neither a completed handoff nor a model switch.
+4. **Check actual execution only with approval.** Observe a normal task or ask the reader to return the first heading of a public README. Confirm the worker finished. If the client shows the model, compare its exact ID with the requested choice using [the verification command](install.md#verify-level-1). Otherwise report it as unknown. Skip a separate test if quota use is unapproved.
+
+## Refresh or undo
+
+After a model, profile or plan change, repeat the preview with fresh coverage flags and `--update-docs`. Review retained edits, apply by removing `--dry-run` and verify again.
+
+Preview removal from the same project root. If you changed either path, use the original values. Remove only `--dry-run` to apply. Review retained edits and remove manually pasted instructions separately.
+
+```sh
+npx model-orchestrator --uninstall --project . --dir ./ai-orchestrator --dry-run
+```
+
+## Manual setup
+
+1. Run one of the commands below. Review the project and confirm. Open `ai-orchestrator/PASTE-INTO-YOUR-AGENT.md`.
+2. Copy the instruction block into the intended session or project. Only upload approved content. A chat app cannot read the local files simply because the installer wrote them.
+3. Use the picker to choose an included model. The block guides decisions. A different selection may require your intervention. Check the instructions in a new session and [remove them separately](#refresh-or-undo) when finished.
+
+| Client | Command | Where to check or paste |
+|---|---|---|
+| Grok Build CLI | `npx model-orchestrator --level 1 --ais grok` | Check `grok models` or `/model`, then paste into the terminal session. Review included usage and paid extras. |
+| Claude chat | `npx model-orchestrator --level 1 --ais claude-app` | [Project instructions](https://support.claude.com/en/articles/9519177-how-can-i-create-and-manage-projects) |
+| ChatGPT | `npx model-orchestrator --level 1 --ais chatgpt-app` | [Project settings](https://help.openai.com/en/articles/10169521-projects-in-chatgpt) |
+| Gemini chat | `npx model-orchestrator --level 1 --ais gemini-app` | [Skills](https://support.google.com/gemini/answer/17094296?hl=en) where available, or a session message |
 
 ## Choose a tier for the job
 
@@ -10,7 +80,7 @@ Start with the agent or chat app you already use. The installer gives it task cl
 | Working model | Build a scoped change, review code, synthesize research | Match effort to complexity and consequences |
 | Cheap model | Classify, extract, format and digest many files | Keep routine work bounded |
 
-Map tiers to the models your agent actually exposes. With a chat app, use the same categories to decide whether the next turn needs a plan, an execution step or a short structured answer.
+Use only the choices confirmed for this account. If a worker cannot access the needed tools, keep the task on a capable, covered route.
 
 The installer detects available tools, shows the proposed setup and asks for one confirmation. With no detected tool, choose your AIs first. Level 1 includes a **Your stack: who does what** table in its README and a summary in `ORCHESTRATOR.md`. The main agent carries eligible jobs; review and private work remain **none selected** unless the stack meets their separate requirements. [Assignment rules](how-it-routes.md#your-stack-who-does-what).
 

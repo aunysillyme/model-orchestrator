@@ -50,6 +50,8 @@ export function catalogMarkdown() {
       "\n");
     if (a.rulesFile) md += `- **Reads rules from:** \`${a.rulesFile}\`` + (a.facts.agentDefinitions ?
        ` · subagents in \`${a.facts.agentDefinitions}/\`` : '') + '\n';
+    if (a.level1?.facts.agentDefinitions) md += '- **Level 1 workers:** `' + a.level1.facts.agentDefinitions + '/`\n';
+    if (a.level1?.rulesFile) md += '- **Level 1 rules:** existing project context or `' + a.level1.rulesFile + '`\n';
     if (a.facts.cliRun) md += '- **cli-run lane:** yes\n';
     if (a.plans) {
       md += '- **Plans:**\n';

@@ -4,6 +4,8 @@
 
 Main agent: **{{PRIMARY_NAME}}**. When work arrives, match it to a capability tier and the tools available in this session. A **tier** describes a model's capability and cost. A **lane** is an AI tool or model you can hand work to.
 
+{{LEVEL1_SCOPE}}
+
 ## Choose the tier for the job
 
 | Tier | Use for | On {{PRIMARY_NAME}} |
@@ -12,7 +14,7 @@ Main agent: **{{PRIMARY_NAME}}**. When work arrives, match it to a capability ti
 | working model | code writing, review, execution and research synthesis | {{PRIMARY_STANDARD}} |
 | cheap model | classification, extraction, formatting and bulk summaries | {{PRIMARY_FAST}} |
 
-When routing, select capability, context size and effort together. Use a cheap model for bounded volume and a planning model when the decision requires it. For builds, check the live model roster and use high effort; raise to xhigh where supported for architecture, security or irreversible work.
+When routing, select capability, context size and effort together. Use a cheap model for bounded volume and a planning model when the decision requires it. Use the effort supported by the chosen worker. Check the live roster before raising effort for a consequential decision.
 
 ## Decision tree (first match wins)
 

@@ -171,7 +171,8 @@ export function agentIds(primary) {
   if (!primary?.facts.agentDefinitions) return [];
   const dir = join(TEMPLATES, 'agents', primary.id);
   if (!existsSync(dir)) return [];
-  const files = readdirSync(dir).filter((f) => f.endsWith('.md') && f !== 'README.md').map((f) => f.replace(/\.md$/, ''));
+  const ext = primary.id === 'codex' ? '.toml' : '.md';
+  const files = readdirSync(dir).filter(f => f.endsWith(ext) && f !== 'README.md').map(f => f.slice(0, -ext.length));
   const set = new Set(files);
   const ordered = AGENT_ORDER.filter((id) => set.has(id));
   const extra = files.filter((id) => !AGENT_ORDER.includes(id)).sort();

@@ -6,8 +6,10 @@ Loading surfaces for the main agent. The installer writes exactly one of these, 
 |---|---|---|
 | `claude-code` | `.claude/agents/*.md` + `CLAUDE.snippet.md` | Claude Code loads project-level subagents from that folder |
 | `agy` | `.agents/agents/*.md` + `GEMINI.snippet.md` | Antigravity custom agents live there |
-| `codex`, `qwen` | `AGENTS.snippet.md` / `QWEN.snippet.md` | those CLIs read a rules file but have no subagent folder |
-| `grok`, `hermes` | nothing agent-specific | rules travel with the prompt or the task brief |
+| `codex` | `AGENTS.snippet.md` or override snippet | Level 1 also installs eight `.codex/agents/*.toml` workers |
+| `qwen` | `QWEN.snippet.md` | project rules |
+| `hermes` | Level 1 project instruction snippet | keep the configured worker, provider and fallbacks |
+| `grok` | manual instructions | rules travel with the prompt or the task brief |
 | a chat app | `PASTE-INTO-YOUR-AGENT.md` | no files to load; paste into custom instructions |
 
 `snippets/` are rendered with the chosen agent's name and rules file. Nothing here is appended to a file the user already has. `snippets/route-gate.mjs`, `snippets/subagent-context.mjs`, `snippets/route-metrics.mjs`, and `snippets/settings.hooks.snippet.json` are claude-code only: three hooks and the settings block that wires them, installed to `.claude/hooks/` and next to `CLAUDE.snippet.md`.
