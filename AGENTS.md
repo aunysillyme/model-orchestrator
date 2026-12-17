@@ -2,13 +2,25 @@
 
 ## Use the model router in a project
 
-When configuring a project, run `npx model-orchestrator --list` to inspect supported IDs. Preview a scoped setup with:
+Check `npx model-orchestrator --help` for `--verify` before using this flow. If missing, use `node /path/to/model-orchestrator/bin/cli.js` from a current checkout in place of `npx model-orchestrator`. Keep the working directory at the target project root.
 
-```bash
-npx model-orchestrator --yes --level 2 --ais claude-code,codex --project <repo> --dir <repo>/ai-orchestrator --dry-run
-```
+When the user asks you to install the router for yourself, open the target project root. Use only your own harness unless the user requested several. See [the setup guide](docs/part-1-beginner.md) for the steps specific to your client. Run `npx model-orchestrator --list` for other supported IDs.
 
-When the selection and target paths are correct, remove `--dry-run`. Interactive installs apply the main agent's catalog-supported project rules and settings with backups under the single confirmation; use `--no-apply` or the edit screen to keep activation manual. Headless `--yes` applies activation only with `--apply-snippets`. Every non-dry install runs the local presence health check automatically; live `--run` canaries stay opt-in. Read the generated `README.md` and the final "What's left for you" list for any remaining sign-in or paste steps. When updating an existing install, use `--update-docs` to regenerate unchanged managed documents; edited files stay and are named.
+1. Check the active provider, model picker and supported effort settings. Verify subscription coverage separately. If unclear, keep a confirmed included default and ask only for the missing coverage information. Do not add providers, change account defaults, or run paid probes.
+2. Preview **one** command. Each uses the current project and `./ai-orchestrator`. If the user named different locations, pass both `--project` and `--dir`.
+
+| Client | Preview only |
+|---|---|
+| [Claude Code](docs/part-1-beginner.md#claude-code) | `npx model-orchestrator --yes --level 1 --ais claude-code --apply-snippets --dry-run` |
+| [Codex](docs/part-1-beginner.md#codex) | `npx model-orchestrator --yes --level 1 --ais codex --apply-snippets --dry-run` |
+| [Antigravity CLI](docs/part-1-beginner.md#antigravity-cli) | `npx model-orchestrator --yes --level 1 --ais agy --apply-snippets --dry-run` |
+| [Hermes](docs/part-1-beginner.md#hermes-agent) | `npx model-orchestrator --yes --level 1 --ais hermes --apply-snippets --dry-run` |
+
+3. Where supported, [pipe the roster directly](docs/install.md#send-a-model-list-directly) from `codex debug models` or `agy models` with `--roster -` and `--yes`. Keep raw output out of logs and chat. Include only [confirmed model choices](docs/install.md#level-1-model-choices) and review the resulting preview. Check the requested harness, project files, existing instructions, worker permissions and any hooks. Remove only `--dry-run` to apply the authorized plan. With `--yes`, omitting `--apply-snippets` leaves rule activation manual. Definitions and scripts can still be written.
+4. Run `npx model-orchestrator --verify --json`. Read the generated README and remaining steps. Check that a fresh session identifies `ai-orchestrator/ORCHESTRATOR.md`. Report files, client availability, loaded rules and observed worker model separately. Only use a live worker with approval and confirmed quota. Leave unknowns explicit.
+5. To refresh, preview again with current coverage and `--update-docs`. Check retained edits. To undo, preview `npx model-orchestrator --uninstall --project . --dir ./ai-orchestrator --dry-run` from the original root. Remove `--dry-run` to apply the reviewed removal.
+
+For [Grok and chat apps](docs/part-1-beginner.md#manual-setup), supply the manual block. For multiple tools see the [Level 2 guide](docs/part-2-intermediate.md). Interactive installs apply supported rules and settings with backups after confirmation. Use `--no-apply` to keep activation manual. The local presence check runs after installation. Live `--run` canaries remain opt-in.
 
 When choosing tools, select companions explicitly with `--tools`. Defaults select none, including with `--yes`. With activation enabled, supported project MCP configuration is merged with backups; global configuration remains a manual step. The installer runs no third-party installs or login flows. Uninstall removes unchanged recorded activation blocks and the hook or MCP entries it added, preserving surrounding content.
 
@@ -18,7 +30,7 @@ When `aunx` is installed, use:
 - **Shared facts:** `aunx context CONTEXT.md`.
 - **Task scope:** `aunx brief new TASK_BRIEF.md`.
 - **Verification:** `aunx checks ACCEPTANCE_CHECKS.json`, then fill and run trusted commands with `aunx checks run ACCEPTANCE_CHECKS.json`.
-- **Routing suggestion:** `aunx route "rename this file"`, then apply the installed `ROUTING.md` to the actual context.
+- **Routing suggestion:** `aunx route "rename this file"`, then apply `ORCHESTRATOR.md` at Level 1 or `ROUTING.md` at higher levels to the actual context.
 - **Class route:** `aunx route --class frontier|fast|swarm [--data public|private] [--write]`.
 - **Own measurements:** `aunx route-metrics --summary`; use [proof/README.md](proof/README.md) for package measurements and scripts.
 

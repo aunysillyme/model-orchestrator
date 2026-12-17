@@ -61,7 +61,7 @@ test('A7: review is never assigned to the main agent model family', async () => 
   }
 });
 
-test('only a stated plan with a tierModels mapping can render an agent model', () => {
+test('a plan mapping can only render an agent model above Level 1', () => {
   const primary = byId['claude-code'];
   const base = { level: 1, selected: [primary], primary };
   const unpinned = planFiles(base);
@@ -69,7 +69,11 @@ test('only a stated plan with a tierModels mapping can render an agent model', (
   const mapped = planFiles({ ...base, plans: { 'claude-code': {
     ...primary.plans[0], tierModels: { 'planning model': 'fixture-planning-model' }
   } } });
-  assert.match(content(mapped, '.claude/agents/deep-planner.md'), /^model: fixture-planning-model$/m);
+  assert.doesNotMatch(content(mapped, '.claude/agents/deep-planner.md'), /^model:/m);
+  const higher = planFiles({ ...base, level: 2, plans: { 'claude-code': {
+    ...primary.plans[0], tierModels: { 'planning model': 'fixture-planning-model' }
+  } } });
+  assert.match(content(higher, '.claude/agents/deep-planner.md'), /^model: fixture-planning-model$/m);
   assert.doesNotMatch(content(mapped, '.claude/agents/builder.md'), /^model:/m);
 });
 
@@ -84,7 +88,8 @@ test('all levels carry the role assignment and render only installed agent names
       for (const id of ['plan', 'build', 'review', 'verify', 'research', 'bulk', 'read', 'private']) assert.ok(id in manifest.roles);
       assert.match(content(files, 'README.md'), /## Your stack: who does what/);
       for (const entry of Object.values(manifest.roles)) {
-        if (entry.agent) assert.ok(files.some(file => file.root === 'project' && file.rel.replaceAll('\\', '/').endsWith('/' + entry.agent + '.md')));
+        const ext = primary === 'codex' && level === 1 ? '.toml' : '.md';
+        if (entry.agent) assert.ok(files.some(file => file.root === 'project' && file.rel.replaceAll('\\', '/').endsWith('/' + entry.agent + ext)));
         if (entry.command) assert.ok(ids.includes(entry.ai));
       }
       if (level >= 2) for (const file of ['ROUTING.md', 'DELEGATION_MATRIX.md']) assert.match(content(files, file), /## Your stack: who does what/);

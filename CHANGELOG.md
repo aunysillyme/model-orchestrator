@@ -4,7 +4,16 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
+### Added
+
+- Give Claude Code, Codex, Antigravity CLI and Hermes Agent separate Level 1 setup guides. Codex gets eight project workers. Hermes uses existing project instructions and the configured shared worker.
+- Import a model list with `--roster`. Only user-confirmed `--included` choices qualify for assignments. Exclude paid choices with `--metered`. Use `--verify --json` to check project files and compare optional worker evidence.
+
 ### Changed
+
+- Ask which harness to configure when several are detected. Level 1 accepts one selection and shows a shorter plan. Request `--response-format detailed` for all paths and roles.
+- Honor a nonempty Codex project override, disable unattended shell commands for new Level 1 Antigravity workers and point Level 1 route suggestions to `ORCHESTRATOR.md`.
+
 
 - Refresh the Level 2 walkthrough and the website’s offline release version from npm 1.3.0.
 

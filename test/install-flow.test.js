@@ -37,10 +37,10 @@ function fixture(binaries = []) {
   };
 }
 
-test('default flow asks one question and runs only the reliable read-only sign-in status', () => {
+test('multiple detections ask for scope before confirmation and reliable read-only sign-in status', () => {
   const f = fixture(['claude', 'codex']);
   try {
-    const r = f.run([], 'y\n');
+    const r = f.run([], 'claude-code,codex\ny\n');
     assert.equal(r.status, 0, r.stdout + r.stderr);
     assert.equal((r.stdout.match(/\[Y\/n\/e\]/g) || []).length, 1);
     assert.doesNotMatch(r.stdout, /\[y\/N\]|\[1\]|\[none\]|Which level\?|Which one is your main/);
@@ -118,10 +118,10 @@ test('dry and real installs refuse home-level configuration with one matching me
 test('level requirement grammar follows the number of selected AIs', () => {
   const f = fixture();
   try {
-    const one = f.run(['--yes', '--level', '1', '--ais', 'hermes']);
-    assert.match(one.stderr, /hermes needs level 2 or higher/);
-    const many = f.run(['--yes', '--level', '1', '--ais', 'hermes,ollama']);
-    assert.match(many.stderr, /hermes, ollama need level/);
+    const one = f.run(['--yes', '--level', '1', '--ais', 'qwen']);
+    assert.match(one.stderr, /qwen needs level 2 or higher/);
+    const many = f.run(['--yes', '--level', '1', '--ais', 'qwen,ollama']);
+    assert.match(many.stderr, /qwen, ollama need level/);
   } finally { f.close(); }
 });
 
@@ -151,7 +151,7 @@ test('interactive flags override inference and are marked in the summary', () =>
 test('edit screen changes one setting then returns to the summary', () => {
   const f = fixture(['claude', 'codex']);
   try {
-    const r = f.run([], 'e\n1\n3\ny\n');
+    const r = f.run([], 'claude-code,codex\ne\n1\n3\ny\n');
     assert.equal(r.status, 0, r.stdout + r.stderr);
     assert.match(r.stdout, /Change what\?/);
     assert.equal((r.stdout.match(/\[Y\/n\/e\]/g) || []).length, 2);
@@ -165,7 +165,7 @@ test('interactive rerun preserves prior plans and effort consent without new que
   try {
     const setup = f.run(['--yes', '--level', '2', '--ais', 'claude-code,codex', '--plans', 'codex=pro-20x', '--effort-auto']);
     assert.equal(setup.status, 0, setup.stdout + setup.stderr);
-    const r = f.run([], 'y\n');
+    const r = f.run([], 'claude-code,codex\ny\n');
     assert.equal(r.status, 0, r.stdout + r.stderr);
     assert.equal((r.stdout.match(/\[Y\/n\/e\]/g) || []).length, 1);
     assert.deepEqual(f.manifest().plans, { codex: 'pro-20x' });
@@ -186,7 +186,7 @@ test('edit screen exposes selection, main agent, companions, plans and API keys 
   ]) {
     const f = fixture(['claude', 'codex']);
     try {
-      const r = f.run(args, input);
+      const r = f.run(args, args.length ? input : 'claude-code,codex\n' + input);
       assert.equal(r.status, 0, r.stdout + r.stderr);
       check(f.manifest());
     } finally { f.close(); }
@@ -197,7 +197,7 @@ test('edit values are validated before anything is written', () => {
   for (const input of ['e\n1\n4\n', 'e\n2\n999\n', 'e\n3\n999\n', 'e\n4\n999\n', 'e\n6\n999\n', 'e\n7\n']) {
     const f = fixture(['claude', 'codex']);
     try {
-      assert.equal(f.run([], input).status, 2);
+      assert.equal(f.run([], 'claude-code,codex\n' + input).status, 2);
       assert.equal(existsSync(f.dir), false);
     } finally { f.close(); }
   }

@@ -4,6 +4,7 @@ import { basename, dirname, join, parse, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { MANIFEST_BYTE_CAP, readRegularFile } from './bounded-file.js';
 import { byId } from './catalog.js';
+import { verifyLevel1 } from './level1-verify.js';
 import { ROLE_SPECS } from './roles.js';
 import { routeClass, takeClassFlags } from './classes.js';
 
@@ -242,10 +243,12 @@ function embeddingAdvice(manifest, task) {
 
 // A single verify assignment covers two prompts. Older manifests also name
 // the finding agent for both. External verification stays on its chosen lane.
-function taskAssignment(route, roles) {
+function taskAssignment(route, roles, level) {
   const assignment = roles?.[route?.role];
   if (route?.agent === 'done-verifier' && assignment?.via === 'main-agent' && assignment.agent === 'finding-verifier'
-    && byId[assignment.ai]?.facts?.agentDefinitions) return { ...assignment, agent: route.agent };
+    && (byId[assignment.ai]?.facts?.agentDefinitions || level === 1 && byId[assignment.ai]?.level1?.facts?.agentDefinitions)) {
+    return { ...assignment, agent: route.agent };
+  }
   return assignment;
 }
 
@@ -403,7 +406,25 @@ export async function main(args) {
       return 0;
     }
     const roles = manifest?.roles;
-    const assignment = taskAssignment(route, roles);
+    const assignment = taskAssignment(route, roles, manifest?.level);
+    if (manifest?.level === 1) {
+      if (!route) { console.log('Suggestion: unknown task category. Read your ORCHESTRATOR.md and choose a route for the task.'); return 0; }
+      console.log(`Suggestion: ${route.role} | tier: ${route.tier}`);
+      console.log(stackSuggestion(assignment));
+      let worker;
+      try {
+        const report = verifyLevel1({ dir: resolve(parsed.dir || 'ai-orchestrator'), project: process.cwd() });
+        worker = report.workers.find(entry => entry.id === assignment?.agent);
+        if (!report.filesReady || report.client !== 'detected') console.log('Project route unverified. Run --verify and review kept files.');
+      } catch (error) {
+        console.log('Cannot verify the project route. ' + clean(error.message));
+      }
+      if (worker?.status === 'current' && worker.requested) {
+        console.log(`Requested model: ${worker.requested} | effort: ${worker.effort || 'inherit'} | observed: unknown`);
+      } else console.log('Keep the current session until worker settings and coverage are confirmed. Observed model unknown.');
+      console.log('Confirm against your ORCHESTRATOR.md.');
+      return 0;
+    }
     console.log(route ? ("Suggestion: " +
       `${route.role}` +
       " | tier: " +

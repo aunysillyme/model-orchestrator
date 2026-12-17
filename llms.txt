@@ -2,7 +2,17 @@
 
 > Model router for AI coding agents: routes routine work to cheaper models with routing rules, 8 subagents, hooks and a CLI runner. A lane is an AI tool or model that can receive work; a tier describes model strength and cost. It sits above the request layer: your agent reads the rules and picks the lane. Request-level proxies and gateways can carry API calls underneath it.
 
-Install: `npx model-orchestrator`. Interactive installation applies the main agent's catalog-supported project rules and settings with backups under one confirmation. Use `--no-apply` or the edit screen to keep activation manual. Headless: `npx model-orchestrator --yes --level 2 --ais claude-code,codex --project . --dir ./ai-orchestrator`. Headless activation requires `--apply-snippets`; add `--dry-run` to preview. Every non-dry install runs a local CLI presence health check; live canaries require `--doctor --run` explicitly. "What's left for you" lists only remaining actions, including one paste step for a chat app.
+## Install inside one harness
+
+For “Install model-orchestrator for yourself. Use the models available through my existing subscription and configure yourself to route work appropriately.” use one Level 1 command below from the user's project root. Check the active client's model choices and subscription coverage separately. If coverage is unknown, do not add a new model or send a test prompt.
+
+- [Claude Code](https://github.com/aunysillyme/model-orchestrator/blob/main/docs/part-1-beginner.md#claude-code) · `npx model-orchestrator --yes --level 1 --ais claude-code --apply-snippets --dry-run`
+- [Codex](https://github.com/aunysillyme/model-orchestrator/blob/main/docs/part-1-beginner.md#codex) · `npx model-orchestrator --yes --level 1 --ais codex --apply-snippets --dry-run`
+- [Antigravity CLI](https://github.com/aunysillyme/model-orchestrator/blob/main/docs/part-1-beginner.md#antigravity-cli) · `npx model-orchestrator --yes --level 1 --ais agy --apply-snippets --dry-run`
+- [Hermes Agent](https://github.com/aunysillyme/model-orchestrator/blob/main/docs/part-1-beginner.md#hermes-agent) · `npx model-orchestrator --yes --level 1 --ais hermes --apply-snippets --dry-run`
+- [Grok and chat apps](https://github.com/aunysillyme/model-orchestrator/blob/main/docs/part-1-beginner.md#manual-setup) use a manual block.
+
+Review the proposed files and remove only `--dry-run` to apply. Headless activation requires `--apply-snippets`. Interactive installation applies supported rules and settings after confirmation. Use `--no-apply` to keep activation manual. Run `npx model-orchestrator --verify --json`. Check `ai-orchestrator/ORCHESTRATOR.md` in a fresh session. A local check cannot establish a completed handoff or which model ran. Preview removal with `npx model-orchestrator --uninstall --project . --dir ./ai-orchestrator --dry-run` and remove `--dry-run` to apply.
 
 Companions default to none, including with `--yes`. With activation enabled, supported project MCP configuration is merged with backups; global configuration stays manual. The installer prints third-party setup commands and never runs installs or login flows. Codex's reliable status check removes an already-completed sign-in from the list; other CLIs receive conditional sign-in instructions. Uninstall removes unchanged recorded activation blocks and added hook or MCP entries while preserving surrounding content and backups.
 

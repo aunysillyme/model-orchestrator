@@ -141,6 +141,7 @@ export const AIS = [
   },
   {
     id: 'codex',
+    level1: { facts: { agentDefinitions: '.codex/agents', loadsProjectRules: true } },
     facts: { // Capability snapshot checked 2026-09-27; unknown facts stay null.
       modelFamily: 'OpenAI',
       kind: 'agent-cli',
@@ -276,7 +277,8 @@ export const AIS = [
     vendor: 'Nous Research',
     bin: 'hermes',
     summary: 'A terminal agent that chains providers. Check the inference rate for each provider and fallback before dispatch.',
-    minLevel: 2,
+    minLevel: 1,
+    level1: { rulesFile: 'HERMES.md', facts: { loadsProjectRules: true } },
     install: { url: 'https://github.com/NousResearch/hermes-agent' },
     builtAgainst: '0.20.0',
     auth: '`hermes auth add <provider>` per provider; its own fallback chain handles outages',

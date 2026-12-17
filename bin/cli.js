@@ -7,6 +7,10 @@
 import { stdin, stdout } from 'node:process';
 import { makeAsker } from '../src/prompt.js';
 import { resolve, join } from 'node:path';
+import { level1Setup, rulesTarget, discovery, assignmentLabel } from '../src/level1.js';
+import { readRosterPipe } from '../src/level1-roster.js';
+import { resolveLevel1Models } from '../src/level1-models.js';
+import { verifyLevel1, printVerification } from '../src/level1-verify.js';
 import { which } from '../src/detect.js';
 import { localModels, providerModels } from '../src/gateway-guide.js';
 import { AIS, LEVELS, TOOLS, PROVIDERS, GATEWAY_GUIDE, aisForLevel, agentCandidates, byId, npmSpec, summaryWithEvidence } from '../src/catalog.js';
@@ -22,6 +26,8 @@ import { readSnapshot, validateSnapshot } from '../src/models.js';
 // errors (exit 2) before anything is planned, so a typo like --dryy can never
 // turn a dry run into a real one.
 const SPEC = {
+  'response-format': 'value', roster: 'value', included: 'value', metered: 'value',
+  verify: 'bool', 'claude-event': 'value', json: 'bool', role: 'value', 'observed-model': 'value',
   level: 'value', ais: 'value', primary: 'value', dir: 'value', project: 'value', tools: 'value', apis: 'value', plans: 'value', models: 'value',
   'apply-snippets': 'bool', 'no-apply': 'bool', yes: 'bool', force: 'bool', dry: 'bool', 'dry-run': 'bool', uninstall: 'bool', 'no-install':
      'bool', 'no-tools': 'bool', 'no-apis': 'bool', 'effort-auto': 'bool', 'upgrade-runtime': 'bool', 'update-docs': 'bool', list: 'bool', help:
@@ -94,6 +100,7 @@ if (flag('help') || flag('h')) {
   console.log(("model-orchestrator: set up a model router for the AIs you actually have.\n\nUsage\n  npx " +
     "model-orchestrator                      interactive\n  npx model-orchestrator --list               " +
     "show the AI catalog and exit\n  npx model-orchestrator --uninstall --dir <dir> --project <project>\n  " +
+    "npx model-orchestrator --level 1 --ais codex\n  npx model-orchestrator --verify [--json] [--role reader --observed-model ID]\n  " +
     "npx model-orchestrator --yes --level 2 --ais claude-code,codex,grok [--primary claude-code] [--dir " +
     "./ai-orchestrator] [--project .]\n\nFlags\n  --level 1|2|3      1 beginner (one agent), 2 intermediate " +
     "(many CLIs), 3 advanced (plus a VM)\n  --ais a,b,c        catalog ids you have access to (see " +
@@ -121,7 +128,12 @@ if (flag('help') || flag('h')) {
     "selection reaches ROUTING.md and friends; edited documents are kept\n                     and " +
     "reported, and nothing happens without a manifest\n  --uninstall        remove unedited managed files " +
     "recorded in MANIFEST.json; keep and list edited files\n  --dry, --dry-run   print the plan, write " +
-    "nothing\n  --no-install       accepted for compatibility; the installer never runs third-party " +
+    "nothing\n  --roster path      Level 1 model list (use - with --yes for stdin)\n" +
+    "  --included a,b     worker choices confirmed covered by your subscription\n  --metered a,b      exclude paid choices\n" +
+    "  --response-format concise|detailed   Level 1 defaults to concise\n" +
+    "  --claude-event path    use one completed foreground Agent event with --verify\n" +
+    "  --verify           check Level 1 project files. --json for structured output. Observations are user reports.\n" +
+    "  --no-install       accepted for compatibility; the installer never runs third-party " +
     "installations\n  --no-tools         accepted for compatibility; companions default to none\n  --list   " +
     "          print the catalog\n  --version, -v      print the version and exit\n  --help, -h         " +
     "print this and exit\n"));
@@ -326,6 +338,7 @@ function validateSetup(state) {
     " level " +
     `${Math.max(...tooHigh.map((ai) => ai.minLevel))}` +
     " or higher"));
+  if (state.level === 1 && state.selected.length > 1) bad('Level 1 uses one AI. Pick one --ais ID or select level 2 for multiple tools.');
   const candidates = agentCandidates(state.selected);
   if (!candidates.length) bad(("pick at least one agent or chat app to be the orchestrator; a local model runtime on its own cannot " +
     "run the system"));
@@ -468,6 +481,23 @@ async function editSetup(state, sources) {
 async function main() {
   // A forced exit can truncate the expanded catalog on a slow pipe.
   if (flag('list')) return listCatalog();
+  if (flag('verify')) {
+    const allowed = ['verify', 'dir', 'project', 'json', 'role', 'observed-model', 'claude-event'];
+    if (Object.keys(parsed.out).some(key => !allowed.includes(key))) bad('--verify cannot be combined with install or uninstall actions');
+    const report = verifyLevel1({
+      dir: resolve(opt('dir') || './ai-orchestrator'), project: resolve(opt('project') || '.'),
+      event: opt('claude-event') || '', role: opt('role') || '', observed: opt('observed-model') || ''
+    });
+    if (flag('json')) console.log(JSON.stringify(report, null, 2));
+    else printVerification(report);
+    if (!report.filesReady || report.client !== 'detected' || ['different-id', 'changed-during-run'].includes(report.observation.comparison)) {
+      process.exitCode = 1;
+    }
+    return;
+  }
+  if (opt('claude-event')) bad('--claude-event requires --verify');
+  if (flag('json') || opt('role') || opt('observed-model')) bad('--json, --role and --observed-model require --verify');
+  if (opt('response-format') && !['concise', 'detailed'].includes(opt('response-format'))) bad('use --response-format concise or detailed');
   if (flag('uninstall')) {
     const allowed = new Set(['uninstall', 'dir', 'project', 'dry', 'dry-run', 'yes']);
     const incompatible = Object.keys(parsed.out).filter((name) => !allowed.has(name));
@@ -490,6 +520,7 @@ async function main() {
     "routing rules, 8 subagents, hooks and a CLI runner\n"));
   if (flag('no-install')) console.log('--no-install is no longer needed: the installer never runs a third-party install.');
 
+  if (opt('roster') === '-' && !yes) bad('--roster - requires --yes');
   if (!yes) rl = makeAsker({ input: stdin, output: stdout });
   if (yes && ![1, 2, 3].includes(Number(opt('level')))) bad('--level must be 1, 2 or 3 when --yes is set');
   if (yes && !opt('ais')) bad('--ais is required with --yes (comma-separated ids, see --list)');
@@ -500,6 +531,13 @@ async function main() {
   const setup = inferSetup({ selected: opt('ais') ? selectedFromIds(opt('ais')) : undefined });
   console.log('  found: ' + (AIS.filter((ai) => setup.detected.has(ai.id)).map((ai) => `${ai.bin} (${ai.name})`).join(', ') || 'none'));
   if (setup.detected.has('opencode') && !opt('ais')) console.log('  OpenCode requires an explicit selection. Pick it by ID or number to enable it.');
+  if (!opt('ais') && (!opt('level') || opt('level') === '1') && setup.selected.length > 1) {
+    if (opt('primary') && opt('level') === '1') setup.selected = selectedFromIds(opt('primary'));
+    else {
+      console.log('Several tools found. Pick one for Level 1, or choose multiple for Level 2.');
+      setup.selected = await askAis(opt('level') ? aisForLevel(1) : AIS, setup.detected);
+    }
+  }
   if (!setup.selected.length && !yes) {
     const available = opt('level') ? aisForLevel(Number(opt('level'))) : AIS;
     setup.selected = await askAis(available, setup.detected);
@@ -534,13 +572,15 @@ async function main() {
   setup.plans = opt('plans') !== null ? plansFromIds(opt('plans'), setup.selected) : plansFromManifest(prev, setup.selected);
   let plansKept = opt('plans') === null && Object.keys(setup.plans).length > 0;
   const sources = new Set(Object.keys(parsed.out));
-  let files;
+  let files, installation;
+  const customRoster = Boolean(opt('roster') || opt('included') || opt('metered'));
+  let concise;
   let registrations = [];
   while (true) {
     validateSetup(setup);
     // Re-evaluate inherited choices after every edit, before previewing the destination.
     const sameProject = !prev?.project || prev.project === setup.project;
-    const inheritModels = modelOption === null && sameProject && setup.primary.id === 'claude-code' && prev?.models;
+    const inheritModels = !customRoster && modelOption === null && sameProject && setup.primary.id === 'claude-code' && prev?.models;
     setup.models = inheritModels ? validateSnapshot(prev.models) : explicitModels;
     const eligible = eligibleEffort(setup.selected, setup.plans);
     const consent = setup.effortChosen ? setup.effortAuto : sameProject && Array.isArray(prev?.effortAuto) ? prev.effortAuto : [];
@@ -548,9 +588,23 @@ async function main() {
     if (!setup.activationChosen) setup.applySnippets = !yes && !setup.primary.explicitOnly;
     // A toggle intended for another agent cannot authorize OpenCode activation.
     if (setup.primary.explicitOnly && setup.activationPrimary && setup.activationPrimary !== setup.primary) setup.applySnippets = false;
-    const { level, selected, primary, dir, project, tools, apis, plans, effortAuto, detected, applySnippets } = setup;
+    if (customRoster && (setup.level !== 1 || modelOption !== null)) bad('Model lists require Level 1 and cannot be combined with --models.');
+    if (setup.level === 1) {
+      setup.rulesTarget = rulesTarget(setup.primary, setup.project);
+      if (setup.primary.bin && !setup.models || customRoster) {
+        try {
+          const roster = opt('roster') === '-' ? await readRosterPipe() : opt('roster');
+          setup.level1 = resolveLevel1Models(setup.primary.id, {
+            roster, included: opt('included'), metered: opt('metered')
+          });
+        } catch (e) { bad(e.message); }
+      } else setup.level1 = null;
+    }
+    installation = level1Setup(setup);
+    const { level, selected, primary, dir, project, tools, apis, plans, effortAuto, detected, applySnippets } = installation;
+    concise = level === 1 && opt('response-format') !== 'detailed' && !tools.length;
     if (applySnippets) assertSnippetPrimary(primary);
-    files = planFiles({ level, selected, primary, dir, project, tools, apis, plans, effortAuto, detected, applySnippets, models: setup.models });
+    files = planFiles(installation);
     if (applySnippets) files.push(...planSnippetApplication({ primary, project, files }));
     registrations = applySnippets ? planCompanionApplication({ primary, tools, project, files }) : [];
     files.push(...registrations);
@@ -567,39 +621,61 @@ async function main() {
       ? ` (chosen for you from ${candidates.map((ai) => ai.id).join(', ')}; pass --primary to decide it yourself)` : '';
     const detectedAccess = !sources.has('ais') && selected.every((ai) => detected.has(ai.id)) ? ' (detected on your PATH)' : '';
     const statedPlans = Object.entries(plans).map(([id, plan]) => `${id}=${plan.id}`).join(', ');
-    console.log(("\nPlan\n  level    " +
-      `${lvl.id}` +
-      " " +
-      `${lvl.name}` +
-      ": " +
-      `${lvl.tagline}` +
-      `${from('level')}` +
-      "\n  access   " +
-      `${selected.map((ai) => ai.id).join(', ')}` +
-      `${from('ais')}` +
-      `${detectedAccess}` +
-      "\n  primary  " +
-      `${primary.id}` +
-      `${from('primary')}` +
-      `${autoPrimary}` +
-      "\n  tools    " +
-      `${tools.map((tool) => tool.id).join(', ') || 'none (companions are opt-in)'}` +
-      `${from('tools')}` +
-      `${from('no-tools')}` +
-      "\n  plans    " +
-      `${statedPlans || 'not stated (your tools select the model)'}` +
-      `${from('plans')}`)
-      + (level >= 3 ? `\n  api keys ${apis.map((provider) => provider.id).join(', ') || 'none'}${from('apis')}${from('no-apis')}` : '')
-      + (effortAuto.length || sources.has('effort-auto') ? `\n  auto effort ${effortAuto.join(', ') || 'none eligible'}${from('effort-auto')}` : '')
-      + ("\n  folder   " +
-        `${dir}` +
-        `${from('dir')}` +
-        "\n  project  " +
-        `${project}` +
-        `${projectKinds ? ' (' + projectKinds + ' go here)' : ''}` +
-        `${from('project')}` +
-        "\n  files    " +
-        `${files.length}`));
+    if (level === 1) {
+      console.log(`  ${discovery[primary.id] || 'Confirm available models and usage in the app.'}`);
+      if (setup.level1) {
+        const { models, assignments, warnings } = setup.level1;
+        for (const row of models) console.log(`  ${row.id} (${row.access}) ${row.efforts?.join(', ') || ''}`);
+        for (const warning of warnings) console.log(`  ${warning}`);
+        if (models.length) console.log('  ' + Object.entries(assignments).map(([key, pick]) =>
+          key + ' ' + (assignmentLabel(pick) || 'inherit')).join(' | '));
+      }
+      if (primary.rulesFile !== byId[primary.id].rulesFile && primary.rulesFile) {
+        console.log(`  Project instruction target: ${primary.rulesFile}. Check precedence in a fresh session.`);
+      }
+    }
+    if (concise) {
+      console.log(`\nPlan\n  level    1 Beginner${from('level')}\n  primary  ${primary.id}${from('ais')}${from('primary')}${detectedAccess}`);
+      console.log(`  folder   ${dir}\n  project  ${project}${projectKinds ? ' (' + projectKinds + ')' : ''}`);
+      console.log('  tools    none (companions are opt-in)');
+      if (!primary.rulesFile) console.log('  manual   PASTE-INTO-YOUR-AGENT.md');
+      if (statedPlans) console.log('  plans    ' + statedPlans);
+      console.log(`  files    ${files.length} (use --response-format detailed for individual paths and roles)`);
+    } else {
+      console.log(("\nPlan\n  level    " +
+        `${lvl.id}` +
+        " " +
+        `${lvl.name}` +
+        ": " +
+        `${lvl.tagline}` +
+        `${from('level')}` +
+        "\n  access   " +
+        `${selected.map((ai) => ai.id).join(', ')}` +
+        `${from('ais')}` +
+        `${detectedAccess}` +
+        "\n  primary  " +
+        `${primary.id}` +
+        `${from('primary')}` +
+        `${autoPrimary}` +
+        "\n  tools    " +
+        `${tools.map((tool) => tool.id).join(', ') || 'none (companions are opt-in)'}` +
+        `${from('tools')}` +
+        `${from('no-tools')}` +
+        "\n  plans    " +
+        `${statedPlans || 'not stated (your tools select the model)'}` +
+        `${from('plans')}`)
+        + (level >= 3 ? `\n  api keys ${apis.map((provider) => provider.id).join(', ') || 'none'}${from('apis')}${from('no-apis')}` : '')
+        + (effortAuto.length || sources.has('effort-auto') ? `\n  auto effort ${effortAuto.join(', ') || 'none eligible'}${from('effort-auto')}` : '')
+        + ("\n  folder   " +
+          `${dir}` +
+          `${from('dir')}` +
+          "\n  project  " +
+          `${project}` +
+          `${projectKinds ? ' (' + projectKinds + ' go here)' : ''}` +
+          `${from('project')}` +
+          "\n  files    " +
+          `${files.length}`));
+    }
     for (const provider of apis) {
       if (provider.pricingNote) console.log(`  ${provider.pricingNote} ${provider.pricingSource}`);
       if (provider.modelsExpires < new Date().toISOString().slice(0, 10)) {
@@ -624,6 +700,7 @@ async function main() {
       `${from('apply-snippets')}` +
       `${from('no-apply')}`));
     for (const file of agentFiles) {
+      if (concise && !file.applySnippet) continue;
       const path = join(project, file.rel);
       // The detailed dry-run decisions below account for edited and unchanged files.
       if ((flag('dry') || flag('dry-run')) && (!file.applySnippet || file.original?.equals(Buffer.from(file.content)))) {
@@ -644,23 +721,24 @@ async function main() {
     }
     if (primary.facts.agentDefinitions) console.log(`  subagent location: ${join(project,
        primary.facts.agentDefinitions)}; launch ${primary.bin} from ${project}`);
-    if (agentFiles.length && !sources.has('project')) console.log(("\nNote: --project defaults to the current directory, so the " +
+    if (!concise && agentFiles.length && !sources.has('project')) console.log(("\nNote: --project defaults to the current directory, so the " +
       `${projectKinds}` +
       " go to the current directory (" +
       `${project}` +
       "). Pass --project to put them somewhere else."));
     const assignment = assignRoles({ selected, primary, detected, plans, level });
-    console.log('\n' + roleTable(assignment, stackContext(selected, primary, detected)));
+    if (!concise) console.log('\n' + roleTable(assignment, stackContext(selected, primary, detected)));
     if (level >= 2 && !selected.some((ai) =>
        ai.facts.cliRun)) console.log(("\nWarning: no executable lanes selected; delegation is inactive. Use level 1 for a single-agent " +
       "setup, or add a supported CLI. Doctor will exit 13 until a lane is enabled."));
     const earlyProblems = writePreflightProblems(files, { dir, project });
     if (earlyProblems.length) bad('refusing to write:\n  ' + earlyProblems.join('\n  '));
     if (flag('dry') || flag('dry-run')) {
-      for (const file of files) console.log('  - ' + (file.root === 'project' ? '[project] ' : '') + file.rel);
+      if (!concise) for (const file of files) console.log('  - ' + (file.root === 'project' ? '[project] ' : '') + file.rel);
       const preview = writeFiles(files, { dir, project, dry: true, force: flag('force'), upgradeRuntime: flag('upgrade-runtime'),
         updateDocs: flag('update-docs'), prevManifest: prev, backupExisting: applySnippets });
-      for (const path of preview.written) console.log('  would write ' + path);
+      if (concise) console.log(`  would write ${preview.written.length} files`);
+      else for (const path of preview.written) console.log('  would write ' + path);
       for (const path of preview.skipped) console.log('  would keep ' + path);
       for (const path of [...preview.conflicts, ...preview.docsConflict]) console.log(`  would keep ${path} (CONFLICT, edited)`);
       for (const path of [...preview.unverifiable, ...preview.docsUnverifiable]) console.log(`  would keep ${path} (UNVERIFIABLE)`);
@@ -696,7 +774,7 @@ async function main() {
     rl && rl.close();
     return;
   }
-  const { level, selected, primary, dir, project, tools, apis, plans, effortAuto, applySnippets } = setup;
+  const { level, selected, primary, dir, project, tools, apis, plans, effortAuto, applySnippets } = installation;
   // Q1 safety: a doomed write (global agent config, path escape) must never
   // first run a real vendor status command such as `claude auth status`.
   // Check the same path safety writeFiles() will check, before any subprocess.
@@ -707,7 +785,7 @@ async function main() {
   // Final remaining steps include the observed sign-in and MCP merge results.
   // Render before writing so README ownership and preservation stay unchanged.
   const applications = files.filter(file => file.applySnippet);
-  files = [...planFiles({ ...setup, authStatuses, registrations }), ...applications];
+  files = [...planFiles({ ...installation, authStatuses, registrations }), ...applications];
   const plannedManifest = JSON.parse(files.find(file => file.rel === 'MANIFEST.json').content);
 
   // Reconfiguration: compare what a previous run recorded with what was asked now.
@@ -717,6 +795,7 @@ async function main() {
         .concat(JSON.stringify(prev.plans || {}) !== JSON.stringify(Object.fromEntries(Object.entries(plans).map(([id, p]) => [id, p.id]))) ? ['plans'] : [])
         .concat(JSON.stringify((prev.effortAuto || []).slice().sort()) !== JSON.stringify(effortAuto.slice().sort()) ? ['effortAuto'] : [])
         .concat(JSON.stringify(prev.models ?? null) !== JSON.stringify(plannedManifest.models ?? null) ? ['models'] : [])
+        .concat(JSON.stringify(prev.level1?.assignments) !== JSON.stringify(plannedManifest.level1?.assignments) ? ['worker models'] : [])
         .concat(JSON.stringify(prev.roles || {}) !== JSON.stringify(plannedManifest.roles || {}) ? ['roles'] : [])
     : [];
 
@@ -820,10 +899,17 @@ async function main() {
   // 7. Run the presence check, then print only the remaining actions. The
   // generated README renders the same array for a fresh installation (#20).
   await installHealthCheck({ level, selected, primary, dir });
+  if (level === 1) {
+    try { printVerification(verifyLevel1({ dir, project })); }
+    catch (error) {
+      console.error('Files installed. Verification incomplete: ' + error.message);
+      process.exitCode = 1;
+    }
+  }
   const steps = activationSteps({ level, selected, primary, tools, dir, project, applySnippets, authStatuses, registrations });
   console.log("\nWhat's left for you:");
   steps.forEach((st, i) => console.log(`  ${i + 1}. ${st}`));
-  if (!steps.length) console.log('  Nothing left to do.');
+  if (!steps.length) console.log(level === 1 ? '  Check the active rule and model in a fresh session.' : '  Nothing left to do.');
   console.log(`\nStart here: ${join(dir, 'README.md')} (written for level ${level} and the AIs you picked).`);
   console.log('\nIf this saved you time, a star helps people find it: https://github.com/aunysillyme/model-orchestrator\n');
   rl && rl.close();

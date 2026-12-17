@@ -10,6 +10,8 @@ Use SKILL.md first-run setup to fill this table from the user's real tools.
 
 Main agent: **Fill at setup: the user's main agent**. When work arrives, match it to a capability tier and the tools available in this session. A **tier** describes a model's capability and cost. A **lane** is an AI tool or model you can hand work to.
 
+Confirm model access and usage limits in the active agent before delegating.
+
 ## Choose the tier for the job
 
 | Tier | Use for | On Fill at setup: the user's main agent |
@@ -18,7 +20,7 @@ Main agent: **Fill at setup: the user's main agent**. When work arrives, match i
 | working model | code writing, review, execution and research synthesis | Fill at setup: current working model and supported effort |
 | cheap model | classification, extraction, formatting and bulk summaries | Fill at setup: current cheap model and supported effort |
 
-When routing, select capability, context size and effort together. Use a cheap model for bounded volume and a planning model when the decision requires it. For builds, check the live model roster and use high effort; raise to xhigh where supported for architecture, security or irreversible work.
+When routing, select capability, context size and effort together. Use a cheap model for bounded volume and a planning model when the decision requires it. Use the effort supported by the chosen worker. Check the live roster before raising effort for a consequential decision.
 
 ## Decision tree (first match wins)
 

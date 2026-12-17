@@ -60,7 +60,7 @@ export function globalConfigProblem(path) {
     if (ai.facts?.agentDefinitions) globalFolders.add(ai.facts.agentDefinitions.split('/')[0]);
   }
   const rules = new Set(AIS.map((ai) => ai.rulesFile).filter(Boolean));
-  rules.add('.mcp.json');
+  for (const name of ['.mcp.json', 'AGENTS.override.md', 'HERMES.md', '.hermes.md']) rules.add(name);
   const relativePath = relative(home, path);
   const globalFolder = [...globalFolders].some((folder) => {
     const target = realRoot(join(home, folder)).root;

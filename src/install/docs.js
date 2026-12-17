@@ -1,3 +1,4 @@
+import { level1Setup } from '../level1.js';
 import { existsSync } from 'node:fs';
 import { join, relative, resolve, sep, posix } from 'node:path';
 import { assignRoles, roleTable, inferPrimary } from '../roles.js';
@@ -183,6 +184,7 @@ export function primaryActivationStep({ primary, dir, project }) {
 // run and the generated README renders the same array, so the page cannot
 // describe a different first step from the one the user just read (#20).
 export function activationSteps(opts) {
+  opts = level1Setup(opts);
   const { level, selected = [], primary } = opts;
   const tools = opts.tools || [];
   const dirAbs = resolve(opts.dir || 'ai-orchestrator');
@@ -268,6 +270,7 @@ function openCodeSetup(rulesPath, primary) {
 // activationSteps is: level 1 writes no bin/, so a step naming cli-run.mjs or
 // lanes.json there described an install that did not happen (#27).
 export function proofSteps(opts) {
+  opts = level1Setup(opts);
   const { level, primary, selected = primary ? [primary] : [] } = opts;
   const steps = [
     ("Start a fresh agent session and ask: \"Read the orchestrator instructions. Quote the routing rule you " +
@@ -538,6 +541,7 @@ export function vars(opts) {
     PRIMARY_ID: primary ? primary.id : 'none',
     PRIMARY_NAME: primary ? primary.name : 'your agent',
     PRIMARY_RULES_FILE: primary && primary.rulesFile ? primary.rulesFile : 'your agent\'s instructions file',
+    LEVEL1_SCOPE: '',
     PRIMARY_DEEP: 'the planning model available in your configuration',
     PRIMARY_STANDARD: 'the working model available in your configuration',
     PRIMARY_FAST: 'the cheap model available in your configuration',

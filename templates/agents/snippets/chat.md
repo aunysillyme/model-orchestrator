@@ -3,6 +3,7 @@
 When using {{PRIMARY_NAME}}, put this block in custom instructions, a Project, a Gem or the first message of a working session.
 
 ```
+{{LEVEL1_SCOPE}}
 Follow the model-orchestrator workflow. A tier describes the capability and effort needed; use the models and tools this chat actually provides.
 When work is mechanical, use the cheap model tier. When it needs live data or execution, use the working model tier with suitable tools. When architecture or an unknown cause needs judgment, use the planning model tier. State the route and verify the result.
 For builds: quote the ask, define acceptance checks, probe available tools, write one context file, choose resources by fit, build and verify. Arrange one independent review with a companion check of scope versus ask. Verify the authorized change in use.

@@ -44,6 +44,7 @@ export function unconfiguredVars(level) {
     STACK_GAPS: ("Fill at setup: name unavailable roles and access. Unknown capabilities remain UNVERIFIED; review and " +
       "private roles remain none selected until verified."),
     PRIMARY_NAME: role('the user\'s main agent'),
+    LEVEL1_SCOPE: 'Confirm model access and usage limits in the active agent before delegating.',
     PRIMARY_DEEP: role('current planning model and supported effort'),
     PRIMARY_STANDARD: role('current working model and supported effort'),
     PRIMARY_FAST: role('current cheap model and supported effort'),
