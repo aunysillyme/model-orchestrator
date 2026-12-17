@@ -139,7 +139,8 @@ test('Level 1 roster import uses bounded UTF-8 regular files', t => {
 test('noninteractive pipes use the same filtered and bounded parser', () => {
   const program = `
     import { resolveLevel1Models } from './src/level1-models.js';
-    console.log(JSON.stringify(resolveLevel1Models('codex', { roster: '-', included: 'current', metered: null })));
+    import { readRosterPipe } from './src/level1-roster.js';
+    console.log(JSON.stringify(resolveLevel1Models('codex', { roster: await readRosterPipe(), included: 'current', metered: null })));
   `;
   const pipe = input => spawnSync(process.execPath, ['--input-type=module', '-e', program], { input, encoding: 'utf8', timeout: 5000 });
   const result = pipe(JSON.stringify({ models: [{ slug: 'current', supported_reasoning_levels: [{ effort: 'low' }],

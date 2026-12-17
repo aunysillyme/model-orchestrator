@@ -1,4 +1,4 @@
-import { fstatSync, lstatSync, readSync } from 'node:fs';
+import { lstatSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { readRegularFile } from './bounded-file.js';
 
@@ -23,28 +23,23 @@ function choices(input, option) {
   return new Set(ids);
 }
 
-function readPipe() {
-  const stat = fstatSync(0);
-  if (process.stdin.isTTY || (!stat.isFIFO() && !stat.isSocket())) fail('pipe model data to --roster - or specify a regular file path');
-  const buffer = Buffer.alloc(MAX_BYTES + 1);
-  const deadline = Date.now() + 30000;
-  const wait = new Int32Array(new SharedArrayBuffer(4));
+// Windows named pipes may report neither isFIFO nor isSocket. Consume
+// redirected stdin through Node's stream interface on every platform.
+export async function readRosterPipe(input = process.stdin) {
+  if (input.isTTY) fail('pipe model data to --roster - or specify a regular file path');
+  const timeout = setTimeout(() => input.destroy(new Error('Level 1 roster: timed out reading the model list from stdin')), 30000);
+  const bytes = Buffer.alloc(MAX_BYTES);
   let length = 0;
-  while (length <= MAX_BYTES) {
-    let count;
-    try { count = readSync(0, buffer, length, buffer.length - length, null); }
-    catch (error) {
-      // The CLI already imports stdin. On a nonblocking pipe a slower
-      // producer can still be preparing the next chunk.
-      if (error.code !== 'EAGAIN' && error.code !== 'EINTR') throw error;
-      if (Date.now() >= deadline) fail('timed out reading the model list from stdin');
-      Atomics.wait(wait, 0, 0, 2);
-      continue;
+  try {
+    for await (const chunk of input) {
+      if (length + chunk.length > MAX_BYTES) fail('input exceeds the 4 MiB byte limit');
+      chunk.copy(bytes, length);
+      length += chunk.length;
     }
-    if (count === 0) return buffer.subarray(0, length);
-    length += count;
+    return bytes.subarray(0, length);
+  } finally {
+    clearTimeout(timeout);
   }
-  fail('input exceeds the 4 MiB byte limit');
 }
 
 function readFile(path) {
@@ -58,7 +53,8 @@ function readFile(path) {
 }
 
 function readRoster(path) {
-  const bytes = path === '-' ? readPipe() : readFile(path);
+  const bytes = Buffer.isBuffer(path) ? path : readFile(path);
+  if (bytes.length > MAX_BYTES) fail('input exceeds the 4 MiB byte limit');
   try { return new TextDecoder('utf-8', { fatal: true }).decode(bytes); }
   catch { fail('expected UTF-8 text'); }
 }

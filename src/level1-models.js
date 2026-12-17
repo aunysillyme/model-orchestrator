@@ -62,7 +62,7 @@ function nativeAliases(rows, aliases, assignments) {
  * Read a user-selected roster only. No client launch, network, credentials or
  * project writes. The two comma-separated flags are separate from discovery.
  * @param {string} harness
- * @param {{roster?: string, included?: string, metered?: string}} [options]
+ * @param {{roster?: string|Uint8Array, included?: string, metered?: string}} [options]
  */
 export function resolveLevel1Models(harness, { roster, included, metered } = {}) {
   if (!['claude-code', 'codex', 'agy', 'hermes', 'grok'].includes(harness)) throw new Error('Level 1: unsupported harness for model choices');

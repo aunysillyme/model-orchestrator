@@ -8,6 +8,7 @@ import { stdin, stdout } from 'node:process';
 import { makeAsker } from '../src/prompt.js';
 import { resolve, join } from 'node:path';
 import { level1Setup, rulesTarget, discovery, assignmentLabel } from '../src/level1.js';
+import { readRosterPipe } from '../src/level1-roster.js';
 import { resolveLevel1Models } from '../src/level1-models.js';
 import { verifyLevel1, printVerification } from '../src/level1-verify.js';
 import { which } from '../src/detect.js';
@@ -592,8 +593,9 @@ async function main() {
       setup.rulesTarget = rulesTarget(setup.primary, setup.project);
       if (setup.primary.bin && !setup.models || customRoster) {
         try {
+          const roster = opt('roster') === '-' ? await readRosterPipe() : opt('roster');
           setup.level1 = resolveLevel1Models(setup.primary.id, {
-            roster: opt('roster'), included: opt('included'), metered: opt('metered')
+            roster, included: opt('included'), metered: opt('metered')
           });
         } catch (e) { bad(e.message); }
       } else setup.level1 = null;
