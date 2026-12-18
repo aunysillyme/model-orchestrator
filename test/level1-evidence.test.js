@@ -126,6 +126,7 @@ test('fresh-session checks and authorized handoff checks are separate and client
     assert.ok(steps[0].includes(check) && steps[0].includes(rule));
     assert.match(steps[0], /Before opening files/);
     assert.ok(steps[1].includes(result));
+    if (client === 'agy') assert.ok(steps[1].includes('agy --add-dir "<absolute project path>" agents'));
     assert.match(steps[1], /approved/);
     assert.match(steps[1], /model/);
   }

@@ -89,6 +89,7 @@ const checks = {
   codex: ['Codex /status at the project root',
     'For approved work, use /subagents to select the worker. Check its result and /status there. Leave an unshown model unknown.'],
   agy: ['Antigravity CLI /context',
+    'List project roles with agy --add-dir "<absolute project path>" agents. ' +
     'For approved work, follow invoke_subagent in /agents. Confirm its result. A tier alone leaves the worker model unknown.'],
   hermes: ['Hermes /context',
     'For approved work, check the completed delegate_task result for route.model and fallback_activated. Leave a missing worker model unknown.']

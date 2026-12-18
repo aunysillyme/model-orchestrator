@@ -26,6 +26,26 @@ If the client had to read files or you supplied the answer in the question, repe
 | Antigravity CLI | Open [`/context`](https://antigravity.google/docs/cli/reference/) and check the routing answer against `GEMINI.md`. Context usage alone cannot confirm the pointer. | Follow [`invoke_subagent`](https://antigravity.google/docs/subagents/) in `/agents` and check the returned result. If only `inherit`, `flash` or `pro` is visible, leave the exact model unknown. |
 | Hermes Agent | Check `/context` for the applicable [project file](https://hermesagent.com/docs/user-guide/features/context-files). Use the active file, which can differ from `HERMES.md`. | Check the individual `delegate_task` result. Standard delegation shares a worker configuration. An existing [strategy plugin](https://hermesagent.com/docs/user-guide/features/delegation) can return `route.provider`, `route.model` and `route.fallback_activated`. Leave any missing model unknown. |
 
+### List project agents in Antigravity
+
+From the project root in a POSIX shell, pass the full path to the [CLI](https://antigravity.google/docs/cli/reference/).
+
+```sh
+agy --add-dir "$PWD" agents
+```
+
+In PowerShell use `agy --add-dir "$(Get-Location)" agents`. In a clean Linux test with CLI 1.6.0, `agy agents` and `agy --add-dir . agents` both printed an empty list. The absolute path showed all eight project workers, including `reader` and `deep-planner`. If any are missing, keep those tasks in the main session. Check the project root and the active workspace in `/agents`. Leave trust and permissions unchanged.
+
+### Check Codex input locally
+
+If `codex debug --help` lists `prompt-input`, you can check for the managed instructions without asking a model. The raw input can include private project text. Use a local pipe and keep the raw output out of logs, chat and files.
+
+```sh
+codex debug prompt-input | node -e 'const s = require("node:fs").readFileSync(0, "utf8"); console.log(s.includes("model-orchestrator:start") && s.includes("ai-orchestrator/ORCHESTRATOR.md"))'
+```
+
+Expect `true` for a default install. Adapt the guide path if you changed `--dir`. This checks the CLI input for this directory. A different open session can have different context.
+
 ## Compare a supplied report offline
 
 Reporting is optional. Use `--verify --json` alone to inspect the installation. To compare an observation, supply one small local JSON file outside the project. You or your client can prepare it from the checks above. The verifier reads only the file you name for evidence. It does not search sessions, contact a provider, start a worker or change settings.

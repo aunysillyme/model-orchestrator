@@ -36,10 +36,10 @@ Choose either the interactive install in step 2 or the agent preview in step 3 o
 
 ## Antigravity CLI
 
-1. Run `agy models`. Keep each exact model ID and its label together, including any suffix. Check `/usage`, the model's `/effort` settings and plan coverage. Inspect existing instructions with `/context` and available roles with `agy agents`.
+1. Run `agy models`. Keep each exact model ID and its label together, including any suffix. Check `/usage`, the model's `/effort` settings and plan coverage. Inspect existing instructions with `/context` and available roles with `agy --add-dir "$PWD" agents` in a POSIX shell at the project root. Use the absolute project path on other shells.
 2. Run `npx model-orchestrator --level 1 --ais agy`. At `c`, confirm `flash` for fast tasks or `pro` for deep work only if those worker aliases are covered. Normal coding inherits the parent model. Expect `GEMINI.md` and eight agents under `.agents/agents/`. Check duplicate guidance in `AGENTS.md` or `.agents/rules/`. New Level 1 workers use `commandExecutionPolicy: off`, including the builder. Inspect any retained definitions. Keep your current permissions.
 3. For a headless preview use `npx model-orchestrator --yes --level 1 --ais agy --apply-snippets --dry-run`. A session can request an exact ID with `agy --model`. Native workers use `inherit`, `flash` or `pro`. A tier alone cannot establish which exact model served a request.
-4. [Apply and check](#apply-and-check). Reload and inspect `/context` and `/agents`. Follow `invoke_subagent` in `/agents` through completion. Check the result for an exact model ID and worker tier. Leave the child model unknown unless the client reports it. [CLI model IDs](https://antigravity.google/docs/cli/headless/) · [Workers](https://antigravity.google/docs/subagents/) · [CLI controls](https://antigravity.google/docs/cli/reference/)
+4. [Apply and check](#apply-and-check). After installation, [list all eight project roles](level-1-verification.md#list-project-agents-in-antigravity). Reload and inspect `/context` and `/agents`. Follow `invoke_subagent` in `/agents` through completion. Check the result for an exact model ID and worker tier. Leave the child model unknown unless the client reports it. [CLI model IDs](https://antigravity.google/docs/cli/headless/) · [Workers](https://antigravity.google/docs/subagents/) · [CLI controls](https://antigravity.google/docs/cli/reference/)
 
 ## Hermes Agent
 
