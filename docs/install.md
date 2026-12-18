@@ -1,6 +1,6 @@
 # Installing
 
-To use one tool, choose its [Level 1 guide](part-1-beginner.md). Run **one** command from the target project root, check the proposed files, then answer `y` to apply or `n` to stop. Use Node.js 18 or later and npm.
+To use one tool, choose its [Level 1 guide](part-1-beginner.md). Run **one** command from the target project root. At the summary, use `c` to confirm covered model IDs if needed. Check the proposed files and choices, then answer `y` to apply or `n` to stop. Use Node.js 18 or later and npm.
 
 | Guide | Interactive install |
 |---|---|
@@ -17,16 +17,37 @@ npx model-orchestrator
 
 ## Level 1 model choices
 
+The coverage preview, Hermes map, evidence report and individual worker repair below target model-orchestrator 1.4.0. Check `npx model-orchestrator --help` for the flag you need. If it is missing, use a supporting release or replace `npx model-orchestrator` with `node /path/to/model-orchestrator/bin/cli.js` from a current checkout. Keep the working directory at the project root.
+
 To start with inherited settings, omit the model flags. Check that your current model, workers and fallback destinations are covered before delegating. An inherited model can still have a cost. Use the [client-specific discovery steps](part-1-beginner.md#check-coverage) and confirm included usage separately.
 
 | Flag | What to supply |
 |---|---|
-| `--roster` | Path to a local model list for the selected client, or `-` for standard input with `--yes` only. The installer reads the file without running a vendor model query. |
+| `--roster` | Path to a local model list for the selected client, or `-` for standard input. Piping into an install requires `--yes`. The standalone coverage check accepts a pipe without it. |
 | `--included` | Comma-separated IDs or worker aliases confirmed as included for this account. This is your confirmation. A list alone cannot authorize usage. |
 | `--metered` | Comma-separated choices that would cost extra. These are excluded from new assignments. Leave unknown choices out of both flags. |
+| `--hermes-map` | Path to a small JSON list of existing Hermes `model_map` options. Supply only [tier, alias and model details](hermes.md#use-existing-named-routes), never a profile or credentials. |
 | `--response-format detailed` | Show the detailed installer output when you need to inspect the full plan. |
 
 You can supply known choices with `--included` alone. Codex also requires supported effort settings for a pin. When a roster is supplied, use exact visible entries. The Antigravity worker aliases below can be confirmed separately. Do not put the same ID in both flags.
+
+### Preview coverage
+
+Run this read-only check with one tool ID. Without a model list, it shows what to check in that client. With choices supplied, review which roles can use each model and where work should stay in the main session.
+
+```sh
+npx model-orchestrator --coverage --ais codex
+```
+
+For example, if your Codex CLI supports model discovery, pipe its list into the check. The first command supplies the list. The coverage check itself launches no vendor client, queries no account and writes no project files.
+
+```sh
+codex debug models | npx model-orchestrator --coverage --ais codex --roster - --json
+```
+
+For a file, use `--roster` with the actual path. Add `--included` for models you have confirmed, `--metered` for extra-cost choices and `--hermes-map` only for existing Hermes routes. Omit `--json` for a readable summary. Review warnings and any unassigned tiers. The check saves nothing. Repeat the same model options on your install command.
+
+During an interactive Level 1 install, choose `c` at confirmation to enter covered IDs or worker aliases separated by commas. A blank answer clears the list. Check the revised summary before applying. For Codex, start the interactive install with `--roster` pointing to a file so the installer can use supported reasoning levels.
 
 ### Send a model list directly
 
@@ -47,7 +68,7 @@ Check coverage, then repeat the entire pipeline with `--included` and any `--met
 - **Claude Code.** Use only confirmed worker aliases. `haiku` maps to fast, `sonnet` to standard and `opus` to deep. For example, add `--included haiku,sonnet` only if both are covered. Leave the other tier unpinned. The separate [Claude snapshot workflow](#current-claude-model-snapshots) checks the public catalog.
 - **Codex.** Use the JSON output of `codex debug models` where supported, a complete App Server `model/list` result, or the compact format below. A visible ID needs advertised efforts and separate inclusion. If several models fit equally, specify a single choice per tier in the compact format.
 - **Antigravity CLI.** Use `agy models` output with a tab between the exact session ID and display name. Session IDs cannot pin project workers. If the client confirms both worker tiers, `--included flash,pro` assigns Flash to fast tasks and Pro to deep ones. Standard work inherits the parent.
-- **Hermes Agent.** Use at most one included ID for the existing shared worker. It is an advisory choice. Check the actual provider, model and all fallbacks in Hermes before delegating. The installer leaves profile settings alone.
+- **Hermes Agent.** Use at most one included ID for the existing shared worker. If the active profile already has named `model_map` options, [supply the Hermes map](hermes.md) and confirm the corresponding model IDs with `--included`. The guide then specifies the `delegate_task` option for each covered tier. Check each provider, model and fallback before delegating. Profiles and plugins stay unchanged.
 - **Grok.** Choices are advisory. Check the model in the client and apply instructions manually.
 
 ### Example with a private roster
@@ -90,9 +111,31 @@ npx model-orchestrator --verify --role reader --observed-model example-reader
 
 The observation is supplied by you. The command cannot watch the client or prove a handoff. Leave the model unknown if the client supplies only a tier or a requested model. See [refresh and removal](part-1-beginner.md#refresh-or-undo).
 
+To compare a report from a fresh session, use the [per-client checks and JSON format](level-1-verification.md). Supply the loaded rule and guide path, a completed worker observation, or both. Use the path to your own report. Omit any model you could not observe.
+
+```sh
+npx model-orchestrator --verify --evidence ../report.json --json
+```
+
+Omit `--json` for a readable result. Run `--evidence` separately from `--role`, `--observed-model` and `--claude-event`. The verifier compares your report offline. It cannot confirm session authenticity or subscription coverage.
+
 If you already have a [Claude Code foreground Agent result](https://code.claude.com/docs/en/hooks#posttooluse), `--verify --claude-event PATH --json` accepts one local JSON record up to 1 MiB. Use only a trusted record from the project root. It needs `cwd`, `hook_event_name` set to `PostToolUse`, `tool_name` set to `Agent`, `tool_input.subagent_type` and the completed `tool_response` fields `status`, `resolvedModel` and optional `modelsUsed`. Omit prompts and output. This reads supplied evidence without enabling new hooks, storing the record or running a model. It reports mid-run changes separately. A supplied record cannot prove billing.
 
 Verification exits 1 when files or the client still need attention, including manual activation, or an exact model differs or changes. A worker alias can resolve to a longer model ID. Check that mapping in the client. A zero exit leaves actual instruction loading and subscription coverage for you to confirm.
+
+## Repair one worker
+
+If `--verify` reports a changed worker in Claude Code, Codex or Antigravity CLI, review that file before using it. Keep any intentional changes. To restore the **entire recorded definition**, including its instructions, preview a repair using the original tool, model options, `--project` and `--dir`. This example assumes a Codex reader with inherited settings and default paths.
+
+```sh
+npx model-orchestrator --level 1 --ais codex --repair-worker reader --dry-run
+```
+
+1. Check the role, path, model and effort changes and backup destination. For a pinned worker, repeat the same roster and coverage options used at installation.
+2. After review, replace `--dry-run` with `--yes` to apply that repair. The installer backs up the changed file and restores the selected role. Leave out `--apply-snippets`, `--force`, `--update-docs` and `--upgrade-runtime`.
+3. Run `npx model-orchestrator --verify` with the original paths. Start a fresh project session before using the worker.
+
+Repair requires an existing, changed worker tracked by this installation. If the role is missing, untracked or cannot be regenerated from the recorded choices, review the files and [preview a normal refresh](part-1-beginner.md#refresh-or-undo) instead.
 
 ## Install walkthrough
 
@@ -105,7 +148,7 @@ To reproduce the recording, run `bash scripts/record-demo.sh 1.3.0`.
 ## What a run does
 
 
-The installer checks PATH. With several detections, choose the tool for this project or explicitly select several for Level 2. A scoped run goes straight to the plan. Use `--response-format detailed` for the full file and assignment list. The final confirmation is
+The installer checks PATH. With several detections, choose the tool for this project or explicitly select several for Level 2. A scoped run goes straight to the plan. Use `--response-format detailed` for the full file and assignment list. At Level 1, use `c` when offered to [review coverage](#preview-coverage). The standard confirmation is
 
 ```text
 Write these files?

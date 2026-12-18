@@ -170,6 +170,7 @@ test('the alarming-wording check can go red', () => {
 // so this is the mechanism. Each entry pins the file, the exact skip marker in it, how many tests
 // that marker guards, and a phrase the README has to carry so a reader can find out why.
 const SKIPS = [
+  { file: 'level1-workers.test.js', marker: "skip: process.platform === 'win32'", tests: 1, readme: 'worker repair symlink' },
   { file: 'cli.test.js', marker: 'skip: SKIP_LANE_SIGNAL_DEATH_ON_WIN32', tests: 1, readme: 'cannot die "by signal"' },
   { file: 'install.test.js', marker: 'skip: SKIP_WATCHDOG_KILL_ON_WIN32', tests: 2, readme: "weekly-audit.sh" },
   { file: 'hooks.test.js', marker: "skip: process.platform === 'win32' ? 'no mkfifo on Windows'", tests: 2, readme: 'mkfifo' },
