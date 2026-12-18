@@ -4,6 +4,10 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
+### Changed
+
+- Refresh the installer recording and the website’s offline release version from npm 1.4.0.
+
 ## [1.4.0] - 2026-12-18
 
 ### Added
