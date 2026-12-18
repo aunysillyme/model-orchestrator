@@ -4,7 +4,12 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
+## [1.4.0] - 2026-12-18
+
 ### Added
+
+- Review Level 1 coverage with `--coverage` or type `c` at the preview. Route through an existing Hermes `model_map` with `--hermes-map`.
+- Check fresh-session and completion reports with `--verify --evidence`. Show changed worker models and effort levels, withhold stale suggestions and restore one edited role with a backup using `--repair-worker`.
 
 - Give Claude Code, Codex, Antigravity CLI and Hermes Agent separate Level 1 setup guides. Codex gets eight project workers. Hermes uses existing project instructions and the configured shared worker.
 - Import a model list with `--roster`. Only user-confirmed `--included` choices qualify for assignments. Exclude paid choices with `--metered`. Use `--verify --json` to check project files and compare optional worker evidence.
@@ -856,7 +861,8 @@ First release.
 - Tests: a case per fix, judges proven to go red, mutation checks; `npm test` prints the current count.
 - Adversarial audit: two Codex rounds plus a two-engine review (Codex, Antigravity); findings and fixes in `docs/audit-brief.md`. After the review: subagents go to the project root (`--project`), snippet paths computed from `--dir`, lane sections rendered from the selection, a primary agent required, level 3 asks for API keys separately from CLIs, images and CLI installs pinned, an activation summary at the end of every install.
 
-[Unreleased]: https://github.com/aunysillyme/model-orchestrator/compare/v1.3.0...HEAD
+[Unreleased]: https://github.com/aunysillyme/model-orchestrator/compare/v1.4.0...HEAD
+[1.4.0]: https://github.com/aunysillyme/model-orchestrator/compare/v1.3.0...v1.4.0
 [1.3.0]: https://github.com/aunysillyme/model-orchestrator/compare/v1.2.0...v1.3.0
 [1.2.0]: https://github.com/aunysillyme/model-orchestrator/compare/v1.1.8...v1.2.0
 [1.1.8]: https://github.com/aunysillyme/model-orchestrator/compare/v1.1.7...v1.1.8

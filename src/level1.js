@@ -1,3 +1,4 @@
+import { hermesAdvice } from './level1-hermes.js';
 import { existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { readRegularFile, MANIFEST_BYTE_CAP } from './bounded-file.js';
@@ -52,15 +53,15 @@ export const discovery = {
   grok: 'Check the signed-in model picker and your usage limits.'
 };
 
-export function scopeAdvice(primary) {
+export function scopeAdvice(primary, level1 = null) {
   if (!primary.rulesFile) {
     return 'Stay in this client. Confirm coverage and limits in its picker and account. Ask before any extra call or paid fallback. ' +
       'Keep current settings when unsure. Report the requested model and what the client actually shows.';
   }
   const worker = primary.id === 'hermes'
-    ? 'Hermes delegate_task shares the configured worker. Keep its provider, model and fallbacks unchanged. Verify all before delegation.'
+    ? hermesAdvice(level1) || 'Hermes delegate_task shares the configured worker. Keep its provider, model and fallbacks unchanged. Check before use.'
     : primary.facts.agentDefinitions
-      ? 'Check the loaded worker definition against the requested route before delegating. Inherited models and aliases can change.'
+      ? 'Run --verify and check the loaded worker. Keep missing or changed roles idle. Inherited models and aliases can change.'
       : 'Select the model manually in this session if the picker and account allow it.';
   return [
     `Stay inside ${primary.name}. ${discovery[primary.id] || 'Check the model picker and account limits.'}`,

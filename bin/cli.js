@@ -11,6 +11,8 @@ import { level1Setup, rulesTarget, discovery, assignmentLabel } from '../src/lev
 import { readRosterPipe } from '../src/level1-roster.js';
 import { resolveLevel1Models } from '../src/level1-models.js';
 import { verifyLevel1, printVerification } from '../src/level1-verify.js';
+import { prepareWorkerRepair, workerChange } from '../src/level1-workers.js';
+import { coverageReport, printCoverage, previewWorkerChanges } from '../src/level1-coverage.js';
 import { which } from '../src/detect.js';
 import { localModels, providerModels } from '../src/gateway-guide.js';
 import { AIS, LEVELS, TOOLS, PROVIDERS, GATEWAY_GUIDE, aisForLevel, agentCandidates, byId, npmSpec, summaryWithEvidence } from '../src/catalog.js';
@@ -27,6 +29,7 @@ import { readSnapshot, validateSnapshot } from '../src/models.js';
 // turn a dry run into a real one.
 const SPEC = {
   'response-format': 'value', roster: 'value', included: 'value', metered: 'value',
+  coverage: 'bool', 'hermes-map': 'value', evidence: 'value', 'repair-worker': 'value',
   verify: 'bool', 'claude-event': 'value', json: 'bool', role: 'value', 'observed-model': 'value',
   level: 'value', ais: 'value', primary: 'value', dir: 'value', project: 'value', tools: 'value', apis: 'value', plans: 'value', models: 'value',
   'apply-snippets': 'bool', 'no-apply': 'bool', yes: 'bool', force: 'bool', dry: 'bool', 'dry-run': 'bool', uninstall: 'bool', 'no-install':
@@ -128,7 +131,11 @@ if (flag('help') || flag('h')) {
     "selection reaches ROUTING.md and friends; edited documents are kept\n                     and " +
     "reported, and nothing happens without a manifest\n  --uninstall        remove unedited managed files " +
     "recorded in MANIFEST.json; keep and list edited files\n  --dry, --dry-run   print the plan, write " +
-    "nothing\n  --roster path      Level 1 model list (use - with --yes for stdin)\n" +
+    "nothing\n  --roster path      Level 1 model list (use - for stdin with --coverage or --yes)\n" +
+    "  --coverage         show choices and one coverage question for --ais ID. Optional --json, no writes\n" +
+    "  --hermes-map path  advisory routes for an existing Hermes model_map backend\n" +
+    "  --repair-worker ID  restore one changed managed Level 1 role with a backup. Repeat the original model options\n" +
+    "  --evidence path    compare a session report with --verify. See docs/level-1-verification.md\n" +
     "  --included a,b     worker choices confirmed covered by your subscription\n  --metered a,b      exclude paid choices\n" +
     "  --response-format concise|detailed   Level 1 defaults to concise\n" +
     "  --claude-event path    use one completed foreground Agent event with --verify\n" +
@@ -478,13 +485,53 @@ async function editSetup(state, sources) {
   }
 }
 
+async function modelChoices(harness, included) {
+  try {
+    const roster = opt('roster') === '-' ? await readRosterPipe() : opt('roster');
+    return resolveLevel1Models(harness, { roster, included, metered: opt('metered'), hermesMap: opt('hermes-map') });
+  } catch (error) { bad(error.message); }
+}
+
+async function repair(files, options) {
+  const repairWorker = prepareWorkerRepair(files, options);
+  const settings = { ...options, repairWorker };
+  writeFiles(files, { ...settings, dry: true });
+  console.log(workerChange(repairWorker.item));
+  console.log('Restore the entire role, including its instructions. Backup: ' + repairWorker.backup);
+  if (flag('dry') || flag('dry-run')) console.log('--dry: nothing written.');
+  else if (yes || (await ask('Restore only this role? Type yes to approve: ', '')).toLowerCase() === 'yes') {
+    writeFiles(files, { ...settings, dry: false });
+    console.log('Restored ' + repairWorker.item.path + '. Run --verify before delegation.');
+  } else console.log('Nothing written.');
+  rl?.close();
+}
+
 async function main() {
   // A forced exit can truncate the expanded catalog on a slow pipe.
+  const choices = ['ais', 'level', 'included', 'metered', 'roster', 'hermes-map'];
+  if (flag('coverage')) {
+    const allowed = [...choices, 'coverage', 'json'];
+    if (!opt('ais') || opt('level') && opt('level') !== '1' || Object.keys(parsed.out).some(key => !allowed.includes(key))) {
+      bad('Use --coverage with one Level 1 --ais ID and optional model choices or --json.');
+    }
+    const plan = await modelChoices(opt('ais'), opt('included'));
+    if (flag('json')) console.log(JSON.stringify(coverageReport(plan), null, 2));
+    else printCoverage(plan);
+    return;
+  }
+  if (opt('repair-worker')) {
+    const allowed = [...choices, 'repair-worker', 'yes', 'dry', 'dry-run', 'dir', 'project', 'models'];
+    if (opt('level') !== '1' || !opt('ais') || Object.keys(parsed.out).some(key => !allowed.includes(key))) {
+      bad('Use --repair-worker alone with --level 1 --ais ID and the original worker options.');
+    }
+  }
   if (flag('list')) return listCatalog();
   if (flag('verify')) {
-    const allowed = ['verify', 'dir', 'project', 'json', 'role', 'observed-model', 'claude-event'];
+    const allowed = ['verify', 'dir', 'project', 'json', 'role', 'observed-model', 'claude-event', 'evidence'];
     if (Object.keys(parsed.out).some(key => !allowed.includes(key))) bad('--verify cannot be combined with install or uninstall actions');
+    if (opt('evidence') && (opt('role') || opt('observed-model') || opt('claude-event'))) bad('--evidence supplies its own role and observations.');
     const report = verifyLevel1({
+      evidence: opt('evidence') || '',
       dir: resolve(opt('dir') || './ai-orchestrator'), project: resolve(opt('project') || '.'),
       event: opt('claude-event') || '', role: opt('role') || '', observed: opt('observed-model') || ''
     });
@@ -495,6 +542,7 @@ async function main() {
     }
     return;
   }
+  if (opt('evidence')) bad('--evidence requires --verify');
   if (opt('claude-event')) bad('--claude-event requires --verify');
   if (flag('json') || opt('role') || opt('observed-model')) bad('--json, --role and --observed-model require --verify');
   if (opt('response-format') && !['concise', 'detailed'].includes(opt('response-format'))) bad('use --response-format concise or detailed');
@@ -573,31 +621,29 @@ async function main() {
   let plansKept = opt('plans') === null && Object.keys(setup.plans).length > 0;
   const sources = new Set(Object.keys(parsed.out));
   let files, installation;
-  const customRoster = Boolean(opt('roster') || opt('included') || opt('metered'));
+  let included = opt('included');
+  let coverageEdited = false;
+  const rosterFlags = Boolean(opt('roster') || opt('metered') || opt('hermes-map'));
   let concise;
   let registrations = [];
   while (true) {
     validateSetup(setup);
     // Re-evaluate inherited choices after every edit, before previewing the destination.
     const sameProject = !prev?.project || prev.project === setup.project;
+    const customRoster = Boolean(rosterFlags || included || coverageEdited);
     const inheritModels = !customRoster && modelOption === null && sameProject && setup.primary.id === 'claude-code' && prev?.models;
     setup.models = inheritModels ? validateSnapshot(prev.models) : explicitModels;
     const eligible = eligibleEffort(setup.selected, setup.plans);
     const consent = setup.effortChosen ? setup.effortAuto : sameProject && Array.isArray(prev?.effortAuto) ? prev.effortAuto : [];
     setup.effortAuto = sources.has('effort-auto') ? eligible : eligible.filter(id => consent.includes(id));
-    if (!setup.activationChosen) setup.applySnippets = !yes && !setup.primary.explicitOnly;
+    if (!setup.activationChosen) setup.applySnippets = !opt('repair-worker') && !yes && !setup.primary.explicitOnly;
     // A toggle intended for another agent cannot authorize OpenCode activation.
     if (setup.primary.explicitOnly && setup.activationPrimary && setup.activationPrimary !== setup.primary) setup.applySnippets = false;
     if (customRoster && (setup.level !== 1 || modelOption !== null)) bad('Model lists require Level 1 and cannot be combined with --models.');
     if (setup.level === 1) {
       setup.rulesTarget = rulesTarget(setup.primary, setup.project);
       if (setup.primary.bin && !setup.models || customRoster) {
-        try {
-          const roster = opt('roster') === '-' ? await readRosterPipe() : opt('roster');
-          setup.level1 = resolveLevel1Models(setup.primary.id, {
-            roster, included: opt('included'), metered: opt('metered')
-          });
-        } catch (e) { bad(e.message); }
+        setup.level1 = await modelChoices(setup.primary.id, included);
       } else setup.level1 = null;
     }
     installation = level1Setup(setup);
@@ -605,6 +651,8 @@ async function main() {
     concise = level === 1 && opt('response-format') !== 'detailed' && !tools.length;
     if (applySnippets) assertSnippetPrimary(primary);
     files = planFiles(installation);
+    if (opt('repair-worker')) return repair(files, { id: opt('repair-worker'), dir, project, prevManifest: prev });
+    if (level === 1) previewWorkerChanges(files, project);
     if (applySnippets) files.push(...planSnippetApplication({ primary, project, files }));
     registrations = applySnippets ? planCompanionApplication({ primary, tools, project, files }) : [];
     files.push(...registrations);
@@ -753,12 +801,36 @@ async function main() {
       return;
     }
     if (yes) break;
+    const canChoose = level === 1 && setup.level1 && !setup.models;
+    if (canChoose) console.log('Type c to review or change which models your subscription covers.');
     const go = (await ask('\nWrite these files?\n[Y/n/e]  (e to change anything above): ', 'y')).toLowerCase();
     if (go === 'y' || go === 'yes') break;
+    if (go === 'c' && canChoose) {
+      printCoverage(setup.level1);
+      while (true) {
+        const answer = await ask('Covered IDs separated by commas (blank clears all): ', null);
+        try {
+          resolveLevel1Models(primary.id, { roster: opt('roster'), included: answer, metered: opt('metered'), hermesMap: opt('hermes-map') });
+          included = answer;
+          coverageEdited = true;
+          break;
+        } catch (error) {
+          console.log(error.message);
+          if (!answer) bad('Check the supplied model options and restart.');
+        }
+      }
+      continue;
+    }
     if (go === 'e') {
+      const oldPrimary = setup.primary.id;
       const oldDir = setup.dir;
       const oldPlans = setup.plans;
       await editSetup(setup, sources);
+      if (setup.primary.id !== oldPrimary || level !== setup.level) {
+        if (rosterFlags || opt('included')) bad('Restart with model choices for the new harness.');
+        included = null;
+        coverageEdited = false;
+      }
       if (setup.plans !== oldPlans) plansKept = false;
       if (oldDir !== setup.dir) {
         prev = readManifest(setup.dir);
@@ -769,7 +841,7 @@ async function main() {
       }
       continue;
     }
-    if (go !== 'n' && go !== 'no') bad('answer y, n or e');
+    if (go !== 'n' && go !== 'no') bad(canChoose ? 'answer y, n, e or c' : 'answer y, n or e');
     console.log('Nothing written.');
     rl && rl.close();
     return;

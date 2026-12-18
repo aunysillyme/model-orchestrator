@@ -10,7 +10,7 @@ Paste this into your coding agent in the project you want to configure.
 
 > Install model-orchestrator for yourself. Use the models available through my existing subscription and configure yourself to route work appropriately.
 
-Check `npx model-orchestrator --help` for `--verify` first. The npm release 1.3.0 predates these Level 1 changes. If your version lacks the flag, use a current checkout and replace `npx model-orchestrator` below with `node /path/to/model-orchestrator/bin/cli.js` from your target project.
+If `npx model-orchestrator --help` lacks `--coverage`, run `npx model-orchestrator@latest` in place of `npx model-orchestrator`.
 
 **Prefer the terminal?** With Node.js 18+ and npm, run **one** command from your project root. Level 1 keeps work inside that tool, even if others are installed.
 
@@ -22,7 +22,16 @@ Check `npx model-orchestrator --help` for `--verify` first. The npm release 1.3.
 | [Hermes Agent](docs/part-1-beginner.md#hermes-agent) | `npx model-orchestrator --level 1 --ais hermes` | Project instructions for your existing profile |
 | [Grok or a chat app](docs/part-1-beginner.md#manual-setup) | Follow the paste-in guide | You load the instructions manually |
 
-Check the proposed files and answer `y` to install or `n` to stop. Run `npx model-orchestrator --verify`, then open a fresh session in the same project. Ask which routing file it loaded and how it would handle formatting versus a design decision.
+At the preview, type `c` to review covered models. Leave choices blank if unsure. Check the proposed files and answer `y` to install or `n` to stop. To preview without writing, append `--dry-run`.
+
+**Check the install.** Run `npx model-orchestrator --verify`. In a fresh session, before opening any file, ask which routing guide the project rule names. Expect `ai-orchestrator/ORCHESTRATOR.md`. On the next approved task, [check the completed worker and the model shown](docs/level-1-verification.md). If you only see the request, the result is still unknown.
+
+| Client | Where to check a completed task |
+|---|---|
+| Claude Code | Open `/tasks` and check the worker's result and model. |
+| Codex | Select the worker in `/subagents`. Check its result and the model in its own `/status`. |
+| Antigravity CLI | Open `/agents` and follow `invoke_subagent` to its result. Record the exact worker model only if shown. |
+| Hermes Agent | Inspect the completed `delegate_task` result for `route.model`, provider and fallback. Record missing fields as unknown. |
 
 **One model works.** Your agent can keep its current model for every job. To assign specific models, [check what your account includes](docs/part-1-beginner.md#check-coverage) before choosing them. Seeing an option in a picker does not guarantee included usage.
 
@@ -284,7 +293,7 @@ Run `npx model-orchestrator --uninstall --dir ./ai-orchestrator --project .` (ad
 
 Node 18 or newer, with zero runtime dependencies. Works on macOS and Linux; the level 3 box templates assume Ubuntu. Windows: CI runs the suite on `windows-latest` (Node 18, 20, 22, 24), including lane execution end to end through `cli-run` against a fake CLI installed the same way npm installs a real one (a `.cmd` shim). `cli-run` never runs a lane through `cmd.exe`: it resolves the shim to the Node script underneath and spawns Node directly, so a prompt reaching a real lane never passes through a Windows shell. A `.cmd` or `.bat` lane that cannot be resolved that way (an old or hand-edited shim) is refused with exit 13 and a message saying how to fix it, rather than run through `cmd.exe`: a batch file re-reads its arguments after `cmd.exe` has parsed them once, and no escaping fully contains a prompt through both passes. Install, detection, the hooks and `cli-run`'s `taskkill` tree kill are tested on Windows too, including SIGTERM/SIGINT to the wrapper (Windows has no OS-level signals: both terminate it unconditionally, verified there rather than treated the same as POSIX). The Windows skip list covers POSIX behavior, with each skip pinned by `test/prose.test.js`: `statSync().mode`'s executable bit (NTFS has none, so that one assertion is conditional inside a test that otherwise runs everywhere); a lane dying mid-run from a real POSIX signal (a real Windows lane cannot die "by signal"); running `weekly-audit.sh`'s watchdog functions for real under Git Bash's job control, both the end-to-end run and the `bounded()` timeout check (the script itself only ever runs on the Ubuntu box it targets); and a `mkfifo` FIFO at the rules path, the one case that proves `route-gate.mjs` cannot HANG on a non-regular file, since Windows has no `mkfifo` to build one (the guard behind it is covered on every OS by a directory at the same path); and an untracked `mkfifo` FIFO in the repository `cli-run --audit` sizes, the case that proves `--effort auto` never opens a non-regular file (the symlink half of that test runs on every OS). `test/prose.test.js` counts every `skip:` in the suite and requires this list to document each one.
 
-Additional security regressions skip Windows for the project-hook symlink and manifest FIFO fixtures and the symlinked-manifest refusal message (symlink privileges and POSIX special files), the fsmonitor helper and runner lanes FIFO fixtures (POSIX executables and special files), the POSIX shell descendant timeout fixture (the argv equivalent still runs on Windows), and five weekly credential, report lifecycle and timeout marker runtime checks (the Ubuntu watchdog requires POSIX process-tree semantics). The rules-file replacement race also needs `mkfifo`. Their configuration and generated syntax remain covered on every platform. The prompt size cap regressions run the oversized-brief refusal on Linux and Windows only (macOS has no single-argument cap, so that brief runs there) and the spawn `E2BIG` fixture on Linux only (it needs a finite `ARG_MAX` to exceed); the cap arithmetic is covered on every platform.
+Additional security regressions skip Windows for the worker repair symlink, project-hook symlink and manifest FIFO fixtures and the symlinked-manifest refusal message (symlink privileges and POSIX special files), the fsmonitor helper and runner lanes FIFO fixtures (POSIX executables and special files), the POSIX shell descendant timeout fixture (the argv equivalent still runs on Windows), and five weekly credential, report lifecycle and timeout marker runtime checks (the Ubuntu watchdog requires POSIX process-tree semantics). The rules-file replacement race also needs `mkfifo`. Their configuration and generated syntax remain covered on every platform. The prompt size cap regressions run the oversized-brief refusal on Linux and Windows only (macOS has no single-argument cap, so that brief runs there) and the spawn `E2BIG` fixture on Linux only (it needs a finite `ARG_MAX` to exceed); the cap arithmetic is covered on every platform.
 
 **Privacy.** The installer sends no telemetry and makes no network call of its own once it is running. Two things around that are worth being exact about:
 

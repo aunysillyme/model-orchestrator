@@ -4,6 +4,7 @@ import { basename, dirname, join, parse, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { MANIFEST_BYTE_CAP, readRegularFile } from './bounded-file.js';
 import { byId } from './catalog.js';
+import { hermesChoice } from './level1-hermes.js';
 import { verifyLevel1 } from './level1-verify.js';
 import { ROLE_SPECS } from './roles.js';
 import { routeClass, takeClassFlags } from './classes.js';
@@ -410,16 +411,22 @@ export async function main(args) {
     if (manifest?.level === 1) {
       if (!route) { console.log('Suggestion: unknown task category. Read your ORCHESTRATOR.md and choose a route for the task.'); return 0; }
       console.log(`Suggestion: ${route.role} | tier: ${route.tier}`);
-      console.log(stackSuggestion(assignment));
-      let worker;
+      let worker, mapped;
       try {
         const report = verifyLevel1({ dir: resolve(parsed.dir || 'ai-orchestrator'), project: process.cwd() });
-        worker = report.workers.find(entry => entry.id === assignment?.agent);
         if (!report.filesReady || report.client !== 'detected') console.log('Project route unverified. Run --verify and review kept files.');
+        else if (!route.risk) {
+          worker = report.workers.find(entry => entry.id === assignment?.agent && entry.id === route.agent);
+          const tier = { 'cheap model': 'fast', 'working model': 'standard', 'planning model': 'deep' }[route.tier];
+          if (report.harness === 'hermes') mapped = hermesChoice(manifest.level1, tier);
+        }
       } catch (error) {
         console.log('Cannot verify the project route. ' + clean(error.message));
       }
-      if (worker?.status === 'current' && worker.requested) {
+      if (mapped) {
+        console.log(`Hermes advisory: confirm tasks[].option "${mapped.alias}" selects ${mapped.model} and check fallback coverage. Observed model unknown.`);
+      } else if (worker?.status === 'current' && worker.requested) {
+        console.log(stackSuggestion(assignment));
         console.log(`Requested model: ${worker.requested} | effort: ${worker.effort || 'inherit'} | observed: unknown`);
       } else console.log('Keep the current session until worker settings and coverage are confirmed. Observed model unknown.');
       console.log('Confirm against your ORCHESTRATOR.md.');

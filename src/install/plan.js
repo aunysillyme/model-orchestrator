@@ -48,9 +48,9 @@ export function planFiles(opts) {
     for (const [tier, choice] of Object.entries(assignments)) {
       if (choice.model) v['PRIMARY_' + tier.toUpperCase()] = assignmentLabel(choice) + (workers.length ? ' (requested)' : ' (advisory)');
     }
-    v.RULES_PATH_NOTE = [v.RULES_PATH_NOTE, scopeAdvice(primary)].filter(Boolean).join('\n\n');
+    v.RULES_PATH_NOTE = [v.RULES_PATH_NOTE, scopeAdvice(primary, opts.level1)].filter(Boolean).join('\n\n');
   }
-  v['LEVEL1_SCOPE'] = single ? scopeAdvice(primary) : '';
+  v['LEVEL1_SCOPE'] = single ? scopeAdvice(primary, opts.level1) : '';
   const files = [];
   // root: 'dir' (the docs folder) or 'project' (where the agent actually looks for subagents)
   const add = (rel, content, mode, root = 'dir') => files.push({ rel, content, mode: mode || 0o644, root });

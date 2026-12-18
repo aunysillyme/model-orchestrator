@@ -10,15 +10,19 @@ const ID = /^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$/;
 const object = value => value !== null && typeof value === 'object' && !Array.isArray(value);
 const fail = message => { throw new Error('Level 1 roster: ' + message); };
 
-function checkedId(id) {
+function checkedId(id, harness) {
+  if (harness === 'hermes' && typeof id === 'string' && id.length <= 128 && !id.includes('..')) {
+    const parts = id.split('/');
+    if (parts.length <= 3 && parts.every(part => ID.test(part))) return id;
+  }
   if (typeof id !== 'string' || !ID.test(id) || id.includes('..')) fail('expected a plain model ID, without paths, whitespace or flags');
   return id;
 }
 
-function choices(input, option) {
+function choices(input, option, harness) {
   if (input == null) return new Set();
   if (typeof input !== 'string' || input.length > MAX_ROWS * 130) fail(option + ' needs a comma-separated list of model IDs');
-  const ids = input.split(',').map(value => checkedId(value.trim()));
+  const ids = input.split(',').map(value => checkedId(value.trim(), harness));
   if (ids.length > MAX_ROWS || new Set(ids).size !== ids.length) fail(option + ' needs at most 256 distinct IDs');
   return new Set(ids);
 }
@@ -116,8 +120,8 @@ function capabilities(row) {
 }
 
 export function readLevel1Roster(harness, { roster, included, metered }) {
-  const covered = choices(included, '--included');
-  const extra = choices(metered, '--metered');
+  const covered = choices(included, '--included', harness);
+  const extra = choices(metered, '--metered', harness);
   const claimed = [...covered, ...extra];
   if (claimed.some(id => covered.has(id) && extra.has(id))) fail('a model cannot be both included and metered');
   const rows = roster == null ? [] : readRows(harness, roster);
@@ -126,7 +130,7 @@ export function readLevel1Roster(harness, { roster, included, metered }) {
   const models = new Map();
   for (const row of rows) {
     if (!object(row)) fail('expected an object for each model');
-    const id = checkedId(row.id);
+    const id = checkedId(row.id, harness);
     if (seen.has(id)) fail('duplicate model ID. Supply one row for each model');
     seen.add(id);
     if (row.hidden !== undefined && row.hidden !== false) continue;

@@ -1,3 +1,4 @@
+import { resolveHermesMap } from './level1-hermes.js';
 import { MODEL_POLICY } from './catalog.js';
 import { EFFORTS, readLevel1Roster } from './level1-roster.js';
 
@@ -62,9 +63,9 @@ function nativeAliases(rows, aliases, assignments) {
  * Read a user-selected roster only. No client launch, network, credentials or
  * project writes. The two comma-separated flags are separate from discovery.
  * @param {string} harness
- * @param {{roster?: string|Uint8Array, included?: string, metered?: string}} [options]
+ * @param {{roster?: string|Uint8Array, included?: string, metered?: string, hermesMap?: string}} [options]
  */
-export function resolveLevel1Models(harness, { roster, included, metered } = {}) {
+export function resolveLevel1Models(harness, { roster, included, metered, hermesMap } = {}) {
   if (!['claude-code', 'codex', 'agy', 'hermes', 'grok'].includes(harness)) throw new Error('Level 1: unsupported harness for model choices');
   const models = readLevel1Roster(harness, { roster, included, metered });
   /** @type {Record<'fast'|'standard'|'deep', {model?: string, effort?: string}>} */
@@ -74,6 +75,7 @@ export function resolveLevel1Models(harness, { roster, included, metered } = {})
   if (!eligible.length) warnings.push('No confirmed included models. Check coverage in this session before delegating. No model pinned.');
   if (models.some(row => row.access === 'metered')) warnings.push('Metered choices excluded. Check the active provider and any fallback before use.');
 
+  if (hermesMap != null) return resolveHermesMap(hermesMap, { harness, models, assignments, warnings });
   if (harness === 'claude-code') {
     nativeAliases(eligible, CLAUDE, assignments);
   } else if (harness === 'agy') {

@@ -2,11 +2,11 @@
 
 ## Use the model router in a project
 
-Check `npx model-orchestrator --help` for `--verify` before using this flow. If missing, use `node /path/to/model-orchestrator/bin/cli.js` from a current checkout in place of `npx model-orchestrator`. Keep the working directory at the target project root.
+Use 1.4.0 or later. If `npx model-orchestrator --help` lacks `--coverage`, use `npx model-orchestrator@latest` instead. Keep the working directory at the target project root.
 
 When the user asks you to install the router for yourself, open the target project root. Use only your own harness unless the user requested several. See [the setup guide](docs/part-1-beginner.md) for the steps specific to your client. Run `npx model-orchestrator --list` for other supported IDs.
 
-1. Check the active provider, model picker and supported effort settings. Verify subscription coverage separately. If unclear, keep a confirmed included default and ask only for the missing coverage information. Do not add providers, change account defaults, or run paid probes.
+1. Check the active provider, model picker and supported effort settings. Verify subscription coverage separately. Use `npx model-orchestrator --coverage --ais codex --json` with your client ID. Supply a roster when available. Ask the returned question only when needed. A choice shown by the client can still be metered. If unclear, keep a confirmed included default and ask only for the missing coverage information. Do not add providers, change account defaults, or run paid probes.
 2. Preview **one** command. Each uses the current project and `./ai-orchestrator`. If the user named different locations, pass both `--project` and `--dir`.
 
 | Client | Preview only |
@@ -17,8 +17,8 @@ When the user asks you to install the router for yourself, open the target proje
 | [Hermes](docs/part-1-beginner.md#hermes-agent) | `npx model-orchestrator --yes --level 1 --ais hermes --apply-snippets --dry-run` |
 
 3. Where supported, [pipe the roster directly](docs/install.md#send-a-model-list-directly) from `codex debug models` or `agy models` with `--roster -` and `--yes`. Keep raw output out of logs and chat. Include only [confirmed model choices](docs/install.md#level-1-model-choices) and review the resulting preview. Check the requested harness, project files, existing instructions, worker permissions and any hooks. Remove only `--dry-run` to apply the authorized plan. With `--yes`, omitting `--apply-snippets` leaves rule activation manual. Definitions and scripts can still be written.
-4. Run `npx model-orchestrator --verify --json`. Read the generated README and remaining steps. Check that a fresh session identifies `ai-orchestrator/ORCHESTRATOR.md`. Report files, client availability, loaded rules and observed worker model separately. Only use a live worker with approval and confirmed quota. Leave unknowns explicit.
-5. To refresh, preview again with current coverage and `--update-docs`. Check retained edits. To undo, preview `npx model-orchestrator --uninstall --project . --dir ./ai-orchestrator --dry-run` from the original root. Remove `--dry-run` to apply the reviewed removal.
+4. Run `npx model-orchestrator --verify --json`. Read the generated README and remaining steps. Before reading files in a fresh session, ask which guide the active project rule names. Expect `ai-orchestrator/ORCHESTRATOR.md`. Check the completed worker result and the resolved model in Claude Code `/tasks`, Codex `/subagents` then `/status`, Antigravity `/agents` or Hermes `delegate_task`. If absent, report unknown. [Compare session evidence](docs/level-1-verification.md) with `--verify --evidence FILE --json`. Report files, client availability, loaded rules and observed worker model separately. Only use a live worker with approval and confirmed quota. Leave unknowns explicit.
+5. To refresh, preview again with current coverage and `--update-docs`. Keep changed workers idle. Preview restoring just one previously managed role with `npx model-orchestrator --level 1 --ais codex --repair-worker reader --dry-run` using the original harness, folders and model choices. Only replace an edited role after review. To undo, preview `npx model-orchestrator --uninstall --project . --dir ./ai-orchestrator --dry-run` from the original root. Remove `--dry-run` to apply the reviewed removal.
 
 For [Grok and chat apps](docs/part-1-beginner.md#manual-setup), supply the manual block. For multiple tools see the [Level 2 guide](docs/part-2-intermediate.md). Interactive installs apply supported rules and settings with backups after confirmation. Use `--no-apply` to keep activation manual. The local presence check runs after installation. Live `--run` canaries remain opt-in.
 

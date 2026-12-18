@@ -3,6 +3,7 @@ import { readFileSync, existsSync, mkdirSync, writeFileSync, chmodSync, statSync
 import { join, dirname, relative, resolve, sep } from 'node:path';
 import { laneConfig, validOpenCodeModel } from '../../bin/cli-run.mjs';
 import { validateActivationOwnership } from '../activation-ownership.js';
+import { workerRepairPlan } from '../level1-workers.js';
 import { sha256, LEGACY_BRIEF } from './shared.js';
 import { realRoot, preflight } from './paths.js';
 import { RUNTIME, toPosixRel, fileClass } from './ownership.js';
@@ -29,6 +30,8 @@ export function readLegacyBrief(path, dir) {
 // existing documents are kept unless --force, or --update-docs for the ones a previous run wrote and nobody edited.
 export function writeFiles(files, opts) {
   const { dir, force = false, dry = false, upgradeRuntime = false, updateDocs = false } = opts;
+  const repair = opts.repairWorker == null ? null : workerRepairPlan(files, opts);
+  if (repair) files = repair.files;
   const roots = { dir, project: opts.project || dir };
   const previous = opts.prevManifest;
   const sameRoot = (kind) => {
@@ -158,7 +161,7 @@ export function writeFiles(files, opts) {
           skipped.push(label);
           continue;
         }
-        if (exists && !force && !f.applySnippet) {
+        if (exists && !force && !f.applySnippet && !repair) {
           if (cls === 'document') {
             // Documents are the user's. Without --update-docs they are never touched.
             // With it, the same hash rule the runtime class uses applies: regenerate
@@ -243,7 +246,7 @@ export function writeFiles(files, opts) {
             lanesHash = sha256(content);
           }
         }
-        if (f.rel === 'MANIFEST.json') {
+        if (f.rel === 'MANIFEST.json' && !repair) {
           if (hasLegacy) {
             const previousHash = prevHashes?.[LEGACY_BRIEF];
             const original = readLegacyBrief(legacyPath, dir);
@@ -286,21 +289,22 @@ export function writeFiles(files, opts) {
           }
           content = JSON.stringify(m, null, 2) + '\n';
         }
-        if (exists && Buffer.from(content).equals(readFileSync(abs))) {
+        const reviewed = repair?.check(f);
+        if (exists && Buffer.from(content).equals(reviewed ?? readFileSync(abs))) {
           skipped.push(label);
           continue;
         }
         if (exists && cls !== 'owned' && (opts.backupExisting || k === 'project')) {
-          const backup = backupPath(dir, abs);
+          const backup = repair?.backup ?? backupPath(dir, abs);
           if (!dry) {
             ensureBackupDirectory(dir);
-            writeFileSync(backup, readFileSync(abs), { flag: 'wx', mode: statSync(abs).mode & 0o777 });
+            writeFileSync(backup, reviewed ?? readFileSync(abs), { flag: 'wx', mode: statSync(abs).mode & 0o777 });
           }
           backups.push(backup);
           if (!dry) opts.onBackup?.(backup);
         }
         if (!dry) {
-          if (exists) originals.set(abs, { content: readFileSync(abs), mode: statSync(abs).mode });
+          if (exists && !repair) originals.set(abs, { content: readFileSync(abs), mode: statSync(abs).mode });
           const missingDirectories = [];
           let parent = dirname(abs);
           while (parent === root || parent.startsWith(root + sep)) {
@@ -314,15 +318,16 @@ export function writeFiles(files, opts) {
           }
           mkdirSync(dirname(abs), { recursive: true });
           for (const path of missingDirectories) createdDirectories.add((k === 'project' ? '[project] ' : '') + (toPosixRel(relative(root, path)) || '.'));
-          if (f.rel === 'MANIFEST.json') {
+          if (f.rel === 'MANIFEST.json' && !repair) {
             const m = JSON.parse(content);
             m.directories = [...createdDirectories].sort();
             content = JSON.stringify(m, null, 2) + '\n';
           }
-          const mode = exists && f.applySnippet ? statSync(abs).mode & 0o777 : f.mode;
+          const mode = exists && (f.applySnippet || repair) ? statSync(abs).mode & 0o777 : f.mode;
+          if (repair) originals.set(abs, { content: repair.check(f), mode });
           atomicWriteFile(abs, content, mode, exists);
           if (!exists) created.push(abs);
-          if (!exists || !f.applySnippet) chmodSync(abs, f.mode);
+          if (!repair && (!exists || !f.applySnippet)) chmodSync(abs, f.mode);
         }
         written.push(label);
       }
