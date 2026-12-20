@@ -4,6 +4,12 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
+## [1.4.1] - 2026-12-20
+
+### Security
+
+- Update the Level 3 linux/amd64 image pins to LiteLLM v1.114.1 and Ollama 0.40.25 (#132). Advisories drop from 34 to 12 for LiteLLM and from 98 to 69 for Ollama. Replace the old image exceptions with 81 exact matches from the December 20 report (12 LiteLLM, 69 Ollama). They expire on 2027-02-03.
+
 ### Changed
 
 - Refresh the installer recording and the website’s offline release version from npm 1.4.0.
@@ -865,7 +871,8 @@ First release.
 - Tests: a case per fix, judges proven to go red, mutation checks; `npm test` prints the current count.
 - Adversarial audit: two Codex rounds plus a two-engine review (Codex, Antigravity); findings and fixes in `docs/audit-brief.md`. After the review: subagents go to the project root (`--project`), snippet paths computed from `--dir`, lane sections rendered from the selection, a primary agent required, level 3 asks for API keys separately from CLIs, images and CLI installs pinned, an activation summary at the end of every install.
 
-[Unreleased]: https://github.com/aunysillyme/model-orchestrator/compare/v1.4.0...HEAD
+[Unreleased]: https://github.com/aunysillyme/model-orchestrator/compare/v1.4.1...HEAD
+[1.4.1]: https://github.com/aunysillyme/model-orchestrator/compare/v1.4.0...v1.4.1
 [1.4.0]: https://github.com/aunysillyme/model-orchestrator/compare/v1.3.0...v1.4.0
 [1.3.0]: https://github.com/aunysillyme/model-orchestrator/compare/v1.2.0...v1.3.0
 [1.2.0]: https://github.com/aunysillyme/model-orchestrator/compare/v1.1.8...v1.2.0
