@@ -345,7 +345,7 @@ export const AIS = [
     summary: 'A local model runtime; work sent here stays on the machine',
     minLevel: 2,
     install: { url: 'https://ollama.com/download', brew: 'ollama' },
-    builtAgainst: '0.40.22',
+    builtAgainst: '0.40.25',
     auth: 'none',
     rulesFile: null,
   },
@@ -567,8 +567,8 @@ export const providerById = Object.fromEntries(PROVIDERS.map((p) => [p.id, p]));
 // reviewed box should not change underneath the user on a restart.
 // Digests select the linux/amd64 manifests, checked 2026-12-13.
 export const IMAGES = {
-  litellm: 'ghcr.io/berriai/litellm:v1.113.4@sha256:64004800a40e6079997e1bb89f46ff49d88467394c1edad67f1c8d00fead4307',
-  ollama: 'ollama/ollama:0.40.22@sha256:427a038b83452dcc780021326c41efad71d50a025602bb2afa61d7551948a3fd'
+  litellm: 'ghcr.io/berriai/litellm:v1.114.1@sha256:556d9b43f128a37d1a5e2b51b93cfb0caa8ba477b1d559efadb54b213b914a5d',
+  ollama: 'ollama/ollama:0.40.25@sha256:151985a4d3005beb98698707ed1b55f71b891cf339c8af3e8917e63e52694931'
 };
 
 export const byId = Object.fromEntries(AIS.map((a) => [a.id, a]));
