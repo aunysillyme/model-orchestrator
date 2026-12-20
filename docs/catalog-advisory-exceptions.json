@@ -1,1136 +1,731 @@
 [
   {
+    "ecosystem": "wolfi",
+    "package": "glibc-2.44",
+    "version": "2.44-r31",
+    "advisory": "CVE-2026-136270",
+    "target": "ghcr.io/berriai/litellm:v1.114.1@sha256:556d9b43f128a37d1a5e2b51b93cfb0caa8ba477b1d559efadb54b213b914a5d",
+    "rationale": "December 2026 advisory review. glibc-2.44 2.44-r31 is inside the vendor's own LiteLLM v1.114.1 image, the stable image with the fewest advisories. Reported package fix in 2.44-r34. No newer settled LiteLLM image is available yet. Level 3 only. Reviewed under the maintainer's standing ruling of 2026-09-28. Recheck the next stable LiteLLM image.",
+    "expires": "2027-02-03"
+  },
+  {
+    "ecosystem": "wolfi",
+    "package": "glibc-2.44",
+    "version": "2.44-r31",
+    "advisory": "CVE-2026-146838",
+    "target": "ghcr.io/berriai/litellm:v1.114.1@sha256:556d9b43f128a37d1a5e2b51b93cfb0caa8ba477b1d559efadb54b213b914a5d",
+    "rationale": "December 2026 advisory review. glibc-2.44 2.44-r31 is inside the vendor's own LiteLLM v1.114.1 image, the stable image with the fewest advisories. Reported package fix in 2.44-r34. No newer settled LiteLLM image is available yet. Level 3 only. Reviewed under the maintainer's standing ruling of 2026-09-28. Recheck the next stable LiteLLM image.",
+    "expires": "2027-02-03"
+  },
+  {
+    "ecosystem": "wolfi",
+    "package": "glibc-2.44-locale-posix",
+    "version": "2.44-r31",
+    "advisory": "CVE-2026-136270",
+    "target": "ghcr.io/berriai/litellm:v1.114.1@sha256:556d9b43f128a37d1a5e2b51b93cfb0caa8ba477b1d559efadb54b213b914a5d",
+    "rationale": "December 2026 advisory review. glibc-2.44-locale-posix 2.44-r31 is inside the vendor's own LiteLLM v1.114.1 image, the stable image with the fewest advisories. Reported package fix in 2.44-r34. No newer settled LiteLLM image is available yet. Level 3 only. Reviewed under the maintainer's standing ruling of 2026-09-28. Recheck the next stable LiteLLM image.",
+    "expires": "2027-02-03"
+  },
+  {
+    "ecosystem": "wolfi",
+    "package": "glibc-2.44-locale-posix",
+    "version": "2.44-r31",
+    "advisory": "CVE-2026-146838",
+    "target": "ghcr.io/berriai/litellm:v1.114.1@sha256:556d9b43f128a37d1a5e2b51b93cfb0caa8ba477b1d559efadb54b213b914a5d",
+    "rationale": "December 2026 advisory review. glibc-2.44-locale-posix 2.44-r31 is inside the vendor's own LiteLLM v1.114.1 image, the stable image with the fewest advisories. Reported package fix in 2.44-r34. No newer settled LiteLLM image is available yet. Level 3 only. Reviewed under the maintainer's standing ruling of 2026-09-28. Recheck the next stable LiteLLM image.",
+    "expires": "2027-02-03"
+  },
+  {
+    "ecosystem": "wolfi",
+    "package": "ld-linux-2.44",
+    "version": "2.44-r31",
+    "advisory": "CVE-2026-136270",
+    "target": "ghcr.io/berriai/litellm:v1.114.1@sha256:556d9b43f128a37d1a5e2b51b93cfb0caa8ba477b1d559efadb54b213b914a5d",
+    "rationale": "December 2026 advisory review. ld-linux-2.44 2.44-r31 is inside the vendor's own LiteLLM v1.114.1 image, the stable image with the fewest advisories. Reported package fix in 2.44-r34. No newer settled LiteLLM image is available yet. Level 3 only. Reviewed under the maintainer's standing ruling of 2026-09-28. Recheck the next stable LiteLLM image.",
+    "expires": "2027-02-03"
+  },
+  {
+    "ecosystem": "wolfi",
+    "package": "ld-linux-2.44",
+    "version": "2.44-r31",
+    "advisory": "CVE-2026-146838",
+    "target": "ghcr.io/berriai/litellm:v1.114.1@sha256:556d9b43f128a37d1a5e2b51b93cfb0caa8ba477b1d559efadb54b213b914a5d",
+    "rationale": "December 2026 advisory review. ld-linux-2.44 2.44-r31 is inside the vendor's own LiteLLM v1.114.1 image, the stable image with the fewest advisories. Reported package fix in 2.44-r34. No newer settled LiteLLM image is available yet. Level 3 only. Reviewed under the maintainer's standing ruling of 2026-09-28. Recheck the next stable LiteLLM image.",
+    "expires": "2027-02-03"
+  },
+  {
+    "ecosystem": "wolfi",
+    "package": "libcrypt1-2.44",
+    "version": "2.44-r31",
+    "advisory": "CVE-2026-136270",
+    "target": "ghcr.io/berriai/litellm:v1.114.1@sha256:556d9b43f128a37d1a5e2b51b93cfb0caa8ba477b1d559efadb54b213b914a5d",
+    "rationale": "December 2026 advisory review. libcrypt1-2.44 2.44-r31 is inside the vendor's own LiteLLM v1.114.1 image, the stable image with the fewest advisories. Reported package fix in 2.44-r34. No newer settled LiteLLM image is available yet. Level 3 only. Reviewed under the maintainer's standing ruling of 2026-09-28. Recheck the next stable LiteLLM image.",
+    "expires": "2027-02-03"
+  },
+  {
+    "ecosystem": "wolfi",
+    "package": "libcrypt1-2.44",
+    "version": "2.44-r31",
+    "advisory": "CVE-2026-146838",
+    "target": "ghcr.io/berriai/litellm:v1.114.1@sha256:556d9b43f128a37d1a5e2b51b93cfb0caa8ba477b1d559efadb54b213b914a5d",
+    "rationale": "December 2026 advisory review. libcrypt1-2.44 2.44-r31 is inside the vendor's own LiteLLM v1.114.1 image, the stable image with the fewest advisories. Reported package fix in 2.44-r34. No newer settled LiteLLM image is available yet. Level 3 only. Reviewed under the maintainer's standing ruling of 2026-09-28. Recheck the next stable LiteLLM image.",
+    "expires": "2027-02-03"
+  },
+  {
     "ecosystem": "python-pkg",
     "package": "PyJWT",
     "version": "2.14.0",
     "advisory": "CVE-2026-101918",
-    "target": "ghcr.io/berriai/litellm:v1.113.4@sha256:64004800a40e6079997e1bb89f46ff49d88467394c1edad67f1c8d00fead4307",
-    "rationale": "#118 review (2026-12-13). LiteLLM v1.113.4 is the latest stable vendor image and bundles PyJWT 2.14.0. Reported fix in 2.15.0. Compose publishes the gateway on loopback. Local requests and provider responses can still reach its Python runtime. Recheck the next stable LiteLLM build for the dependency update.",
-    "expires": "2027-01-04"
+    "target": "ghcr.io/berriai/litellm:v1.114.1@sha256:556d9b43f128a37d1a5e2b51b93cfb0caa8ba477b1d559efadb54b213b914a5d",
+    "rationale": "December 2026 advisory review. PyJWT 2.14.0 is inside the vendor's own LiteLLM v1.114.1 image, the stable image with the fewest advisories. Reported package fix in 2.15.0. No newer settled LiteLLM image is available yet. Level 3 only. Reviewed under the maintainer's standing ruling of 2026-09-28. Recheck the next stable LiteLLM image.",
+    "expires": "2027-02-03"
   },
   {
     "ecosystem": "python-pkg",
     "package": "PyJWT",
     "version": "2.14.0",
     "advisory": "CVE-2026-102275",
-    "target": "ghcr.io/berriai/litellm:v1.113.4@sha256:64004800a40e6079997e1bb89f46ff49d88467394c1edad67f1c8d00fead4307",
-    "rationale": "#118 review (2026-12-13). LiteLLM v1.113.4 is the latest stable vendor image and bundles PyJWT 2.14.0. Reported fix in 2.15.0. Compose publishes the gateway on loopback. Local requests and provider responses can still reach its Python runtime. Recheck the next stable LiteLLM build for the dependency update.",
-    "expires": "2027-01-04"
-  },
-  {
-    "ecosystem": "python-pkg",
-    "package": "filelock",
-    "version": "4.2.4",
-    "advisory": "CVE-2026-144334",
-    "target": "ghcr.io/berriai/litellm:v1.113.4@sha256:64004800a40e6079997e1bb89f46ff49d88467394c1edad67f1c8d00fead4307",
-    "rationale": "#118 review (2026-12-13). LiteLLM v1.113.4 is the latest stable vendor image and bundles filelock 4.2.4. Reported fix in 4.3.0. Compose publishes the gateway on loopback. Local requests and provider responses can still reach its Python runtime. Recheck the next stable LiteLLM build for the dependency update.",
-    "expires": "2027-01-04"
-  },
-  {
-    "ecosystem": "python-pkg",
-    "package": "filelock",
-    "version": "4.2.4",
-    "advisory": "CVE-2026-144335",
-    "target": "ghcr.io/berriai/litellm:v1.113.4@sha256:64004800a40e6079997e1bb89f46ff49d88467394c1edad67f1c8d00fead4307",
-    "rationale": "#118 review (2026-12-13). LiteLLM v1.113.4 is the latest stable vendor image and bundles filelock 4.2.4. Reported fix in 4.3.0. Compose publishes the gateway on loopback. Local requests and provider responses can still reach its Python runtime. Recheck the next stable LiteLLM build for the dependency update.",
-    "expires": "2027-01-04"
-  },
-  {
-    "ecosystem": "python-pkg",
-    "package": "filelock",
-    "version": "4.2.4",
-    "advisory": "CVE-2026-144340",
-    "target": "ghcr.io/berriai/litellm:v1.113.4@sha256:64004800a40e6079997e1bb89f46ff49d88467394c1edad67f1c8d00fead4307",
-    "rationale": "#118 review (2026-12-13). LiteLLM v1.113.4 is the latest stable vendor image and bundles filelock 4.2.4. Reported fix in 4.3.0. Compose publishes the gateway on loopback. Local requests and provider responses can still reach its Python runtime. Recheck the next stable LiteLLM build for the dependency update.",
-    "expires": "2027-01-04"
-  },
-  {
-    "ecosystem": "python-pkg",
-    "package": "filelock",
-    "version": "4.2.4",
-    "advisory": "CVE-2026-144349",
-    "target": "ghcr.io/berriai/litellm:v1.113.4@sha256:64004800a40e6079997e1bb89f46ff49d88467394c1edad67f1c8d00fead4307",
-    "rationale": "#118 review (2026-12-13). LiteLLM v1.113.4 is the latest stable vendor image and bundles filelock 4.2.4. Reported fix in 4.3.0. Compose publishes the gateway on loopback. Local requests and provider responses can still reach its Python runtime. Recheck the next stable LiteLLM build for the dependency update.",
-    "expires": "2027-01-04"
-  },
-  {
-    "ecosystem": "python-pkg",
-    "package": "filelock",
-    "version": "4.2.4",
-    "advisory": "CVE-2026-144395",
-    "target": "ghcr.io/berriai/litellm:v1.113.4@sha256:64004800a40e6079997e1bb89f46ff49d88467394c1edad67f1c8d00fead4307",
-    "rationale": "#118 review (2026-12-13). LiteLLM v1.113.4 is the latest stable vendor image and bundles filelock 4.2.4. Reported fix in 4.3.0. Compose publishes the gateway on loopback. Local requests and provider responses can still reach its Python runtime. Recheck the next stable LiteLLM build for the dependency update.",
-    "expires": "2027-01-04"
-  },
-  {
-    "ecosystem": "python-pkg",
-    "package": "filelock",
-    "version": "4.2.4",
-    "advisory": "CVE-2026-144333",
-    "target": "ghcr.io/berriai/litellm:v1.113.4@sha256:64004800a40e6079997e1bb89f46ff49d88467394c1edad67f1c8d00fead4307",
-    "rationale": "#118 review (2026-12-13). LiteLLM v1.113.4 is the latest stable vendor image and bundles filelock 4.2.4. Reported fix in 4.3.0. Compose publishes the gateway on loopback. Local requests and provider responses can still reach its Python runtime. Recheck the next stable LiteLLM build for the dependency update.",
-    "expires": "2027-01-04"
-  },
-  {
-    "ecosystem": "python-pkg",
-    "package": "filelock",
-    "version": "4.2.4",
-    "advisory": "CVE-2026-144336",
-    "target": "ghcr.io/berriai/litellm:v1.113.4@sha256:64004800a40e6079997e1bb89f46ff49d88467394c1edad67f1c8d00fead4307",
-    "rationale": "#118 review (2026-12-13). LiteLLM v1.113.4 is the latest stable vendor image and bundles filelock 4.2.4. Reported fix in 4.3.0. Compose publishes the gateway on loopback. Local requests and provider responses can still reach its Python runtime. Recheck the next stable LiteLLM build for the dependency update.",
-    "expires": "2027-01-04"
-  },
-  {
-    "ecosystem": "python-pkg",
-    "package": "filelock",
-    "version": "4.2.4",
-    "advisory": "CVE-2026-144338",
-    "target": "ghcr.io/berriai/litellm:v1.113.4@sha256:64004800a40e6079997e1bb89f46ff49d88467394c1edad67f1c8d00fead4307",
-    "rationale": "#118 review (2026-12-13). LiteLLM v1.113.4 is the latest stable vendor image and bundles filelock 4.2.4. Reported fix in 4.3.0. Compose publishes the gateway on loopback. Local requests and provider responses can still reach its Python runtime. Recheck the next stable LiteLLM build for the dependency update.",
-    "expires": "2027-01-04"
-  },
-  {
-    "ecosystem": "python-pkg",
-    "package": "filelock",
-    "version": "4.2.4",
-    "advisory": "CVE-2026-144339",
-    "target": "ghcr.io/berriai/litellm:v1.113.4@sha256:64004800a40e6079997e1bb89f46ff49d88467394c1edad67f1c8d00fead4307",
-    "rationale": "#118 review (2026-12-13). LiteLLM v1.113.4 is the latest stable vendor image and bundles filelock 4.2.4. Reported fix in 4.3.0. Compose publishes the gateway on loopback. Local requests and provider responses can still reach its Python runtime. Recheck the next stable LiteLLM build for the dependency update.",
-    "expires": "2027-01-04"
-  },
-  {
-    "ecosystem": "python-pkg",
-    "package": "filelock",
-    "version": "4.2.4",
-    "advisory": "CVE-2026-144342",
-    "target": "ghcr.io/berriai/litellm:v1.113.4@sha256:64004800a40e6079997e1bb89f46ff49d88467394c1edad67f1c8d00fead4307",
-    "rationale": "#118 review (2026-12-13). LiteLLM v1.113.4 is the latest stable vendor image and bundles filelock 4.2.4. Reported fix in 4.3.0. Compose publishes the gateway on loopback. Local requests and provider responses can still reach its Python runtime. Recheck the next stable LiteLLM build for the dependency update.",
-    "expires": "2027-01-04"
-  },
-  {
-    "ecosystem": "python-pkg",
-    "package": "filelock",
-    "version": "4.2.4",
-    "advisory": "CVE-2026-144350",
-    "target": "ghcr.io/berriai/litellm:v1.113.4@sha256:64004800a40e6079997e1bb89f46ff49d88467394c1edad67f1c8d00fead4307",
-    "rationale": "#118 review (2026-12-13). LiteLLM v1.113.4 is the latest stable vendor image and bundles filelock 4.2.4. Reported fix in 4.3.0. Compose publishes the gateway on loopback. Local requests and provider responses can still reach its Python runtime. Recheck the next stable LiteLLM build for the dependency update.",
-    "expires": "2027-01-04"
-  },
-  {
-    "ecosystem": "python-pkg",
-    "package": "filelock",
-    "version": "4.2.4",
-    "advisory": "CVE-2026-144351",
-    "target": "ghcr.io/berriai/litellm:v1.113.4@sha256:64004800a40e6079997e1bb89f46ff49d88467394c1edad67f1c8d00fead4307",
-    "rationale": "#118 review (2026-12-13). LiteLLM v1.113.4 is the latest stable vendor image and bundles filelock 4.2.4. Reported fix in 4.3.0. Compose publishes the gateway on loopback. Local requests and provider responses can still reach its Python runtime. Recheck the next stable LiteLLM build for the dependency update.",
-    "expires": "2027-01-04"
-  },
-  {
-    "ecosystem": "python-pkg",
-    "package": "filelock",
-    "version": "4.2.4",
-    "advisory": "CVE-2026-144352",
-    "target": "ghcr.io/berriai/litellm:v1.113.4@sha256:64004800a40e6079997e1bb89f46ff49d88467394c1edad67f1c8d00fead4307",
-    "rationale": "#118 review (2026-12-13). LiteLLM v1.113.4 is the latest stable vendor image and bundles filelock 4.2.4. Reported fix in 4.3.0. Compose publishes the gateway on loopback. Local requests and provider responses can still reach its Python runtime. Recheck the next stable LiteLLM build for the dependency update.",
-    "expires": "2027-01-04"
-  },
-  {
-    "ecosystem": "python-pkg",
-    "package": "filelock",
-    "version": "4.2.4",
-    "advisory": "CVE-2026-144353",
-    "target": "ghcr.io/berriai/litellm:v1.113.4@sha256:64004800a40e6079997e1bb89f46ff49d88467394c1edad67f1c8d00fead4307",
-    "rationale": "#118 review (2026-12-13). LiteLLM v1.113.4 is the latest stable vendor image and bundles filelock 4.2.4. Reported fix in 4.3.0. Compose publishes the gateway on loopback. Local requests and provider responses can still reach its Python runtime. Recheck the next stable LiteLLM build for the dependency update.",
-    "expires": "2027-01-04"
-  },
-  {
-    "ecosystem": "python-pkg",
-    "package": "filelock",
-    "version": "4.2.4",
-    "advisory": "CVE-2026-144381",
-    "target": "ghcr.io/berriai/litellm:v1.113.4@sha256:64004800a40e6079997e1bb89f46ff49d88467394c1edad67f1c8d00fead4307",
-    "rationale": "#118 review (2026-12-13). LiteLLM v1.113.4 is the latest stable vendor image and bundles filelock 4.2.4. Reported fix in 4.3.0. Compose publishes the gateway on loopback. Local requests and provider responses can still reach its Python runtime. Recheck the next stable LiteLLM build for the dependency update.",
-    "expires": "2027-01-04"
-  },
-  {
-    "ecosystem": "python-pkg",
-    "package": "filelock",
-    "version": "4.2.4",
-    "advisory": "CVE-2026-144382",
-    "target": "ghcr.io/berriai/litellm:v1.113.4@sha256:64004800a40e6079997e1bb89f46ff49d88467394c1edad67f1c8d00fead4307",
-    "rationale": "#118 review (2026-12-13). LiteLLM v1.113.4 is the latest stable vendor image and bundles filelock 4.2.4. Reported fix in 4.3.0. Compose publishes the gateway on loopback. Local requests and provider responses can still reach its Python runtime. Recheck the next stable LiteLLM build for the dependency update.",
-    "expires": "2027-01-04"
-  },
-  {
-    "ecosystem": "python-pkg",
-    "package": "filelock",
-    "version": "4.2.4",
-    "advisory": "CVE-2026-144383",
-    "target": "ghcr.io/berriai/litellm:v1.113.4@sha256:64004800a40e6079997e1bb89f46ff49d88467394c1edad67f1c8d00fead4307",
-    "rationale": "#118 review (2026-12-13). LiteLLM v1.113.4 is the latest stable vendor image and bundles filelock 4.2.4. Reported fix in 4.3.0. Compose publishes the gateway on loopback. Local requests and provider responses can still reach its Python runtime. Recheck the next stable LiteLLM build for the dependency update.",
-    "expires": "2027-01-04"
-  },
-  {
-    "ecosystem": "python-pkg",
-    "package": "filelock",
-    "version": "4.2.4",
-    "advisory": "CVE-2026-144384",
-    "target": "ghcr.io/berriai/litellm:v1.113.4@sha256:64004800a40e6079997e1bb89f46ff49d88467394c1edad67f1c8d00fead4307",
-    "rationale": "#118 review (2026-12-13). LiteLLM v1.113.4 is the latest stable vendor image and bundles filelock 4.2.4. Reported fix in 4.3.0. Compose publishes the gateway on loopback. Local requests and provider responses can still reach its Python runtime. Recheck the next stable LiteLLM build for the dependency update.",
-    "expires": "2027-01-04"
-  },
-  {
-    "ecosystem": "python-pkg",
-    "package": "filelock",
-    "version": "4.2.4",
-    "advisory": "CVE-2026-144385",
-    "target": "ghcr.io/berriai/litellm:v1.113.4@sha256:64004800a40e6079997e1bb89f46ff49d88467394c1edad67f1c8d00fead4307",
-    "rationale": "#118 review (2026-12-13). LiteLLM v1.113.4 is the latest stable vendor image and bundles filelock 4.2.4. Reported fix in 4.3.0. Compose publishes the gateway on loopback. Local requests and provider responses can still reach its Python runtime. Recheck the next stable LiteLLM build for the dependency update.",
-    "expires": "2027-01-04"
-  },
-  {
-    "ecosystem": "python-pkg",
-    "package": "filelock",
-    "version": "4.2.4",
-    "advisory": "CVE-2026-144386",
-    "target": "ghcr.io/berriai/litellm:v1.113.4@sha256:64004800a40e6079997e1bb89f46ff49d88467394c1edad67f1c8d00fead4307",
-    "rationale": "#118 review (2026-12-13). LiteLLM v1.113.4 is the latest stable vendor image and bundles filelock 4.2.4. Reported fix in 4.3.0. Compose publishes the gateway on loopback. Local requests and provider responses can still reach its Python runtime. Recheck the next stable LiteLLM build for the dependency update.",
-    "expires": "2027-01-04"
-  },
-  {
-    "ecosystem": "python-pkg",
-    "package": "filelock",
-    "version": "4.2.4",
-    "advisory": "CVE-2026-144387",
-    "target": "ghcr.io/berriai/litellm:v1.113.4@sha256:64004800a40e6079997e1bb89f46ff49d88467394c1edad67f1c8d00fead4307",
-    "rationale": "#118 review (2026-12-13). LiteLLM v1.113.4 is the latest stable vendor image and bundles filelock 4.2.4. Reported fix in 4.3.0. Compose publishes the gateway on loopback. Local requests and provider responses can still reach its Python runtime. Recheck the next stable LiteLLM build for the dependency update.",
-    "expires": "2027-01-04"
-  },
-  {
-    "ecosystem": "python-pkg",
-    "package": "filelock",
-    "version": "4.2.4",
-    "advisory": "CVE-2026-144388",
-    "target": "ghcr.io/berriai/litellm:v1.113.4@sha256:64004800a40e6079997e1bb89f46ff49d88467394c1edad67f1c8d00fead4307",
-    "rationale": "#118 review (2026-12-13). LiteLLM v1.113.4 is the latest stable vendor image and bundles filelock 4.2.4. Reported fix in 4.3.0. Compose publishes the gateway on loopback. Local requests and provider responses can still reach its Python runtime. Recheck the next stable LiteLLM build for the dependency update.",
-    "expires": "2027-01-04"
-  },
-  {
-    "ecosystem": "python-pkg",
-    "package": "filelock",
-    "version": "4.2.4",
-    "advisory": "CVE-2026-144389",
-    "target": "ghcr.io/berriai/litellm:v1.113.4@sha256:64004800a40e6079997e1bb89f46ff49d88467394c1edad67f1c8d00fead4307",
-    "rationale": "#118 review (2026-12-13). LiteLLM v1.113.4 is the latest stable vendor image and bundles filelock 4.2.4. Reported fix in 4.3.0. Compose publishes the gateway on loopback. Local requests and provider responses can still reach its Python runtime. Recheck the next stable LiteLLM build for the dependency update.",
-    "expires": "2027-01-04"
-  },
-  {
-    "ecosystem": "python-pkg",
-    "package": "filelock",
-    "version": "4.2.4",
-    "advisory": "CVE-2026-144391",
-    "target": "ghcr.io/berriai/litellm:v1.113.4@sha256:64004800a40e6079997e1bb89f46ff49d88467394c1edad67f1c8d00fead4307",
-    "rationale": "#118 review (2026-12-13). LiteLLM v1.113.4 is the latest stable vendor image and bundles filelock 4.2.4. Reported fix in 4.3.0. Compose publishes the gateway on loopback. Local requests and provider responses can still reach its Python runtime. Recheck the next stable LiteLLM build for the dependency update.",
-    "expires": "2027-01-04"
-  },
-  {
-    "ecosystem": "python-pkg",
-    "package": "filelock",
-    "version": "4.2.4",
-    "advisory": "CVE-2026-144392",
-    "target": "ghcr.io/berriai/litellm:v1.113.4@sha256:64004800a40e6079997e1bb89f46ff49d88467394c1edad67f1c8d00fead4307",
-    "rationale": "#118 review (2026-12-13). LiteLLM v1.113.4 is the latest stable vendor image and bundles filelock 4.2.4. Reported fix in 4.3.0. Compose publishes the gateway on loopback. Local requests and provider responses can still reach its Python runtime. Recheck the next stable LiteLLM build for the dependency update.",
-    "expires": "2027-01-04"
-  },
-  {
-    "ecosystem": "python-pkg",
-    "package": "filelock",
-    "version": "4.2.4",
-    "advisory": "CVE-2026-144393",
-    "target": "ghcr.io/berriai/litellm:v1.113.4@sha256:64004800a40e6079997e1bb89f46ff49d88467394c1edad67f1c8d00fead4307",
-    "rationale": "#118 review (2026-12-13). LiteLLM v1.113.4 is the latest stable vendor image and bundles filelock 4.2.4. Reported fix in 4.3.0. Compose publishes the gateway on loopback. Local requests and provider responses can still reach its Python runtime. Recheck the next stable LiteLLM build for the dependency update.",
-    "expires": "2027-01-04"
-  },
-  {
-    "ecosystem": "python-pkg",
-    "package": "filelock",
-    "version": "4.2.4",
-    "advisory": "CVE-2026-144394",
-    "target": "ghcr.io/berriai/litellm:v1.113.4@sha256:64004800a40e6079997e1bb89f46ff49d88467394c1edad67f1c8d00fead4307",
-    "rationale": "#118 review (2026-12-13). LiteLLM v1.113.4 is the latest stable vendor image and bundles filelock 4.2.4. Reported fix in 4.3.0. Compose publishes the gateway on loopback. Local requests and provider responses can still reach its Python runtime. Recheck the next stable LiteLLM build for the dependency update.",
-    "expires": "2027-01-04"
-  },
-  {
-    "ecosystem": "python-pkg",
-    "package": "filelock",
-    "version": "4.2.4",
-    "advisory": "CVE-2026-144403",
-    "target": "ghcr.io/berriai/litellm:v1.113.4@sha256:64004800a40e6079997e1bb89f46ff49d88467394c1edad67f1c8d00fead4307",
-    "rationale": "#118 review (2026-12-13). LiteLLM v1.113.4 is the latest stable vendor image and bundles filelock 4.2.4. Reported fix in 4.3.0. Compose publishes the gateway on loopback. Local requests and provider responses can still reach its Python runtime. Recheck the next stable LiteLLM build for the dependency update.",
-    "expires": "2027-01-04"
-  },
-  {
-    "ecosystem": "python-pkg",
-    "package": "filelock",
-    "version": "4.2.4",
-    "advisory": "CVE-2026-144404",
-    "target": "ghcr.io/berriai/litellm:v1.113.4@sha256:64004800a40e6079997e1bb89f46ff49d88467394c1edad67f1c8d00fead4307",
-    "rationale": "#118 review (2026-12-13). LiteLLM v1.113.4 is the latest stable vendor image and bundles filelock 4.2.4. Reported fix in 4.3.0. Compose publishes the gateway on loopback. Local requests and provider responses can still reach its Python runtime. Recheck the next stable LiteLLM build for the dependency update.",
-    "expires": "2027-01-04"
-  },
-  {
-    "ecosystem": "python-pkg",
-    "package": "filelock",
-    "version": "4.2.4",
-    "advisory": "CVE-2026-144405",
-    "target": "ghcr.io/berriai/litellm:v1.113.4@sha256:64004800a40e6079997e1bb89f46ff49d88467394c1edad67f1c8d00fead4307",
-    "rationale": "#118 review (2026-12-13). LiteLLM v1.113.4 is the latest stable vendor image and bundles filelock 4.2.4. Reported fix in 4.2.12. Compose publishes the gateway on loopback. Local requests and provider responses can still reach its Python runtime. Recheck the next stable LiteLLM build for the dependency update.",
-    "expires": "2027-01-04"
+    "target": "ghcr.io/berriai/litellm:v1.114.1@sha256:556d9b43f128a37d1a5e2b51b93cfb0caa8ba477b1d559efadb54b213b914a5d",
+    "rationale": "December 2026 advisory review. PyJWT 2.14.0 is inside the vendor's own LiteLLM v1.114.1 image, the stable image with the fewest advisories. Reported package fix in 2.15.0. No newer settled LiteLLM image is available yet. Level 3 only. Reviewed under the maintainer's standing ruling of 2026-09-28. Recheck the next stable LiteLLM image.",
+    "expires": "2027-02-03"
   },
   {
     "ecosystem": "python-pkg",
     "package": "opentelemetry-api",
     "version": "1.44.0",
     "advisory": "CVE-2026-114603",
-    "target": "ghcr.io/berriai/litellm:v1.113.4@sha256:64004800a40e6079997e1bb89f46ff49d88467394c1edad67f1c8d00fead4307",
-    "rationale": "#118 review (2026-12-13). LiteLLM v1.113.4 is the latest stable vendor image and bundles opentelemetry-api 1.44.0. Reported fix in 1.45.1. Compose publishes the gateway on loopback. Local requests and provider responses can still reach its Python runtime. Recheck the next stable LiteLLM build for the dependency update.",
-    "expires": "2027-01-04"
+    "target": "ghcr.io/berriai/litellm:v1.114.1@sha256:556d9b43f128a37d1a5e2b51b93cfb0caa8ba477b1d559efadb54b213b914a5d",
+    "rationale": "December 2026 advisory review. opentelemetry-api 1.44.0 is inside the vendor's own LiteLLM v1.114.1 image, the stable image with the fewest advisories. Reported package fix in 1.45.1. No newer settled LiteLLM image is available yet. Level 3 only. Reviewed under the maintainer's standing ruling of 2026-09-28. Recheck the next stable LiteLLM image.",
+    "expires": "2027-02-03"
   },
   {
     "ecosystem": "python-pkg",
     "package": "opentelemetry-api",
     "version": "1.44.0",
     "advisory": "CVE-2026-126360",
-    "target": "ghcr.io/berriai/litellm:v1.113.4@sha256:64004800a40e6079997e1bb89f46ff49d88467394c1edad67f1c8d00fead4307",
-    "rationale": "#118 review (2026-12-13). LiteLLM v1.113.4 is the latest stable vendor image and bundles opentelemetry-api 1.44.0. Reported fix in 1.45.2. Compose publishes the gateway on loopback. Local requests and provider responses can still reach its Python runtime. Recheck the next stable LiteLLM build for the dependency update.",
-    "expires": "2027-01-04"
-  },
-  {
-    "ecosystem": "ubuntu",
-    "package": "bsdutils",
-    "version": "1:2.39.3-9ubuntu6.6",
-    "advisory": "CVE-2026-76642",
-    "target": "ollama/ollama:0.40.22@sha256:427a038b83452dcc780021326c41efad71d50a025602bb2afa61d7551948a3fd",
-    "rationale": "#118 review (2026-12-13). Ollama 0.40.22 is the latest stable vendor image and bundles bsdutils 1:2.39.3-9ubuntu6.6. Reported fix in 2.39.3-9ubuntu6.7. Compose publishes Ollama on loopback. Local model input and outbound downloads still use the vendor environment. Recheck the Ubuntu package in the next stable Ollama build.",
-    "expires": "2027-01-04"
+    "target": "ghcr.io/berriai/litellm:v1.114.1@sha256:556d9b43f128a37d1a5e2b51b93cfb0caa8ba477b1d559efadb54b213b914a5d",
+    "rationale": "December 2026 advisory review. opentelemetry-api 1.44.0 is inside the vendor's own LiteLLM v1.114.1 image, the stable image with the fewest advisories. Reported package fix in 1.45.2. No newer settled LiteLLM image is available yet. Level 3 only. Reviewed under the maintainer's standing ruling of 2026-09-28. Recheck the next stable LiteLLM image.",
+    "expires": "2027-02-03"
   },
   {
     "ecosystem": "ubuntu",
     "package": "dash",
     "version": "0.5.12-6ubuntu5",
     "advisory": "CVE-2026-102473",
-    "target": "ollama/ollama:0.40.22@sha256:427a038b83452dcc780021326c41efad71d50a025602bb2afa61d7551948a3fd",
-    "rationale": "#118 review (2026-12-13). Ollama 0.40.22 is the latest stable vendor image and bundles dash 0.5.12-6ubuntu5. The report lists no fixed version. Compose publishes Ollama on loopback. Local model input and outbound downloads still use the vendor environment. Recheck the Ubuntu package in the next stable Ollama build.",
-    "expires": "2027-01-04"
+    "target": "ollama/ollama:0.40.25@sha256:151985a4d3005beb98698707ed1b55f71b891cf339c8af3e8917e63e52694931",
+    "rationale": "December 2026 advisory review. dash 0.5.12-6ubuntu5 is inside the vendor's own Ollama 0.40.25 image, the stable image with the fewest advisories. The report lists no fixed version. No newer settled Ollama image is available yet. Level 3 only. Reviewed under the maintainer's standing ruling of 2026-09-28. Recheck the next stable Ollama image.",
+    "expires": "2027-02-03"
   },
   {
     "ecosystem": "ubuntu",
     "package": "dash",
     "version": "0.5.12-6ubuntu5",
     "advisory": "CVE-2026-102474",
-    "target": "ollama/ollama:0.40.22@sha256:427a038b83452dcc780021326c41efad71d50a025602bb2afa61d7551948a3fd",
-    "rationale": "#118 review (2026-12-13). Ollama 0.40.22 is the latest stable vendor image and bundles dash 0.5.12-6ubuntu5. The report lists no fixed version. Compose publishes Ollama on loopback. Local model input and outbound downloads still use the vendor environment. Recheck the Ubuntu package in the next stable Ollama build.",
-    "expires": "2027-01-04"
+    "target": "ollama/ollama:0.40.25@sha256:151985a4d3005beb98698707ed1b55f71b891cf339c8af3e8917e63e52694931",
+    "rationale": "December 2026 advisory review. dash 0.5.12-6ubuntu5 is inside the vendor's own Ollama 0.40.25 image, the stable image with the fewest advisories. The report lists no fixed version. No newer settled Ollama image is available yet. Level 3 only. Reviewed under the maintainer's standing ruling of 2026-09-28. Recheck the next stable Ollama image.",
+    "expires": "2027-02-03"
   },
   {
     "ecosystem": "ubuntu",
     "package": "dpkg",
     "version": "1.22.6ubuntu6.6",
     "advisory": "CVE-2026-91094",
-    "target": "ollama/ollama:0.40.22@sha256:427a038b83452dcc780021326c41efad71d50a025602bb2afa61d7551948a3fd",
-    "rationale": "#118 review (2026-12-13). Ollama 0.40.22 is the latest stable vendor image and bundles dpkg 1.22.6ubuntu6.6. The report lists no fixed version. Compose publishes Ollama on loopback. Local model input and outbound downloads still use the vendor environment. Recheck the Ubuntu package in the next stable Ollama build.",
-    "expires": "2027-01-04"
+    "target": "ollama/ollama:0.40.25@sha256:151985a4d3005beb98698707ed1b55f71b891cf339c8af3e8917e63e52694931",
+    "rationale": "December 2026 advisory review. dpkg 1.22.6ubuntu6.6 is inside the vendor's own Ollama 0.40.25 image, the stable image with the fewest advisories. Reported package fix in 1.22.6ubuntu6.7. No newer settled Ollama image is available yet. Level 3 only. Reviewed under the maintainer's standing ruling of 2026-09-28. Recheck the next stable Ollama image.",
+    "expires": "2027-02-03"
   },
   {
     "ecosystem": "ubuntu",
     "package": "gcc-14-base",
-    "version": "14.2.0-4ubuntu2~24.04.1",
-    "advisory": "CVE-2026-102010",
-    "target": "ollama/ollama:0.40.22@sha256:427a038b83452dcc780021326c41efad71d50a025602bb2afa61d7551948a3fd",
-    "rationale": "#118 review (2026-12-13). Ollama 0.40.22 is the latest stable vendor image and bundles gcc-14-base 14.2.0-4ubuntu2~24.04.1. Reported fix in 14.2.0-4ubuntu2~24.04.2. Compose publishes Ollama on loopback. Local model input and outbound downloads still use the vendor environment. Recheck the Ubuntu package in the next stable Ollama build.",
-    "expires": "2027-01-04"
-  },
-  {
-    "ecosystem": "ubuntu",
-    "package": "gcc-14-base",
-    "version": "14.2.0-4ubuntu2~24.04.1",
+    "version": "14.2.0-4ubuntu2~24.04.2",
     "advisory": "CVE-2026-114690",
-    "target": "ollama/ollama:0.40.22@sha256:427a038b83452dcc780021326c41efad71d50a025602bb2afa61d7551948a3fd",
-    "rationale": "#118 review (2026-12-13). Ollama 0.40.22 is the latest stable vendor image and bundles gcc-14-base 14.2.0-4ubuntu2~24.04.1. The report lists no fixed version. Compose publishes Ollama on loopback. Local model input and outbound downloads still use the vendor environment. Recheck the Ubuntu package in the next stable Ollama build.",
-    "expires": "2027-01-04"
+    "target": "ollama/ollama:0.40.25@sha256:151985a4d3005beb98698707ed1b55f71b891cf339c8af3e8917e63e52694931",
+    "rationale": "December 2026 advisory review. gcc-14-base 14.2.0-4ubuntu2~24.04.2 is inside the vendor's own Ollama 0.40.25 image, the stable image with the fewest advisories. The report lists no fixed version. No newer settled Ollama image is available yet. Level 3 only. Reviewed under the maintainer's standing ruling of 2026-09-28. Recheck the next stable Ollama image.",
+    "expires": "2027-02-03"
   },
   {
     "ecosystem": "ubuntu",
     "package": "gcc-14-base",
-    "version": "14.2.0-4ubuntu2~24.04.1",
+    "version": "14.2.0-4ubuntu2~24.04.2",
     "advisory": "CVE-2026-114691",
-    "target": "ollama/ollama:0.40.22@sha256:427a038b83452dcc780021326c41efad71d50a025602bb2afa61d7551948a3fd",
-    "rationale": "#118 review (2026-12-13). Ollama 0.40.22 is the latest stable vendor image and bundles gcc-14-base 14.2.0-4ubuntu2~24.04.1. The report lists no fixed version. Compose publishes Ollama on loopback. Local model input and outbound downloads still use the vendor environment. Recheck the Ubuntu package in the next stable Ollama build.",
-    "expires": "2027-01-04"
+    "target": "ollama/ollama:0.40.25@sha256:151985a4d3005beb98698707ed1b55f71b891cf339c8af3e8917e63e52694931",
+    "rationale": "December 2026 advisory review. gcc-14-base 14.2.0-4ubuntu2~24.04.2 is inside the vendor's own Ollama 0.40.25 image, the stable image with the fewest advisories. The report lists no fixed version. No newer settled Ollama image is available yet. Level 3 only. Reviewed under the maintainer's standing ruling of 2026-09-28. Recheck the next stable Ollama image.",
+    "expires": "2027-02-03"
   },
   {
     "ecosystem": "ubuntu",
     "package": "gcc-14-base",
-    "version": "14.2.0-4ubuntu2~24.04.1",
+    "version": "14.2.0-4ubuntu2~24.04.2",
     "advisory": "CVE-2026-115455",
-    "target": "ollama/ollama:0.40.22@sha256:427a038b83452dcc780021326c41efad71d50a025602bb2afa61d7551948a3fd",
-    "rationale": "#118 review (2026-12-13). Ollama 0.40.22 is the latest stable vendor image and bundles gcc-14-base 14.2.0-4ubuntu2~24.04.1. The report lists no fixed version. Compose publishes Ollama on loopback. Local model input and outbound downloads still use the vendor environment. Recheck the Ubuntu package in the next stable Ollama build.",
-    "expires": "2027-01-04"
+    "target": "ollama/ollama:0.40.25@sha256:151985a4d3005beb98698707ed1b55f71b891cf339c8af3e8917e63e52694931",
+    "rationale": "December 2026 advisory review. gcc-14-base 14.2.0-4ubuntu2~24.04.2 is inside the vendor's own Ollama 0.40.25 image, the stable image with the fewest advisories. The report lists no fixed version. No newer settled Ollama image is available yet. Level 3 only. Reviewed under the maintainer's standing ruling of 2026-09-28. Recheck the next stable Ollama image.",
+    "expires": "2027-02-03"
   },
   {
     "ecosystem": "ubuntu",
     "package": "gcc-14-base",
-    "version": "14.2.0-4ubuntu2~24.04.1",
+    "version": "14.2.0-4ubuntu2~24.04.2",
     "advisory": "CVE-2026-115456",
-    "target": "ollama/ollama:0.40.22@sha256:427a038b83452dcc780021326c41efad71d50a025602bb2afa61d7551948a3fd",
-    "rationale": "#118 review (2026-12-13). Ollama 0.40.22 is the latest stable vendor image and bundles gcc-14-base 14.2.0-4ubuntu2~24.04.1. The report lists no fixed version. Compose publishes Ollama on loopback. Local model input and outbound downloads still use the vendor environment. Recheck the Ubuntu package in the next stable Ollama build.",
-    "expires": "2027-01-04"
+    "target": "ollama/ollama:0.40.25@sha256:151985a4d3005beb98698707ed1b55f71b891cf339c8af3e8917e63e52694931",
+    "rationale": "December 2026 advisory review. gcc-14-base 14.2.0-4ubuntu2~24.04.2 is inside the vendor's own Ollama 0.40.25 image, the stable image with the fewest advisories. The report lists no fixed version. No newer settled Ollama image is available yet. Level 3 only. Reviewed under the maintainer's standing ruling of 2026-09-28. Recheck the next stable Ollama image.",
+    "expires": "2027-02-03"
   },
   {
     "ecosystem": "ubuntu",
     "package": "gcc-14-base",
-    "version": "14.2.0-4ubuntu2~24.04.1",
+    "version": "14.2.0-4ubuntu2~24.04.2",
     "advisory": "CVE-2026-125709",
-    "target": "ollama/ollama:0.40.22@sha256:427a038b83452dcc780021326c41efad71d50a025602bb2afa61d7551948a3fd",
-    "rationale": "#118 review (2026-12-13). Ollama 0.40.22 is the latest stable vendor image and bundles gcc-14-base 14.2.0-4ubuntu2~24.04.1. The report lists no fixed version. Compose publishes Ollama on loopback. Local model input and outbound downloads still use the vendor environment. Recheck the Ubuntu package in the next stable Ollama build.",
-    "expires": "2027-01-04"
+    "target": "ollama/ollama:0.40.25@sha256:151985a4d3005beb98698707ed1b55f71b891cf339c8af3e8917e63e52694931",
+    "rationale": "December 2026 advisory review. gcc-14-base 14.2.0-4ubuntu2~24.04.2 is inside the vendor's own Ollama 0.40.25 image, the stable image with the fewest advisories. The report lists no fixed version. No newer settled Ollama image is available yet. Level 3 only. Reviewed under the maintainer's standing ruling of 2026-09-28. Recheck the next stable Ollama image.",
+    "expires": "2027-02-03"
   },
   {
     "ecosystem": "ubuntu",
     "package": "gpgv",
-    "version": "2.4.4-2ubuntu17.6",
+    "version": "2.4.4-2ubuntu17.7",
     "advisory": "CVE-2026-105712",
-    "target": "ollama/ollama:0.40.22@sha256:427a038b83452dcc780021326c41efad71d50a025602bb2afa61d7551948a3fd",
-    "rationale": "#118 review (2026-12-13). Ollama 0.40.22 is the latest stable vendor image and bundles gpgv 2.4.4-2ubuntu17.6. The report lists no fixed version. Compose publishes Ollama on loopback. Local model input and outbound downloads still use the vendor environment. Recheck the Ubuntu package in the next stable Ollama build.",
-    "expires": "2027-01-04"
-  },
-  {
-    "ecosystem": "ubuntu",
-    "package": "libblkid1",
-    "version": "2.39.3-9ubuntu6.6",
-    "advisory": "CVE-2026-76642",
-    "target": "ollama/ollama:0.40.22@sha256:427a038b83452dcc780021326c41efad71d50a025602bb2afa61d7551948a3fd",
-    "rationale": "#118 review (2026-12-13). Ollama 0.40.22 is the latest stable vendor image and bundles libblkid1 2.39.3-9ubuntu6.6. Reported fix in 2.39.3-9ubuntu6.7. Compose publishes Ollama on loopback. Local model input and outbound downloads still use the vendor environment. Recheck the Ubuntu package in the next stable Ollama build.",
-    "expires": "2027-01-04"
+    "target": "ollama/ollama:0.40.25@sha256:151985a4d3005beb98698707ed1b55f71b891cf339c8af3e8917e63e52694931",
+    "rationale": "December 2026 advisory review. gpgv 2.4.4-2ubuntu17.7 is inside the vendor's own Ollama 0.40.25 image, the stable image with the fewest advisories. The report lists no fixed version. No newer settled Ollama image is available yet. Level 3 only. Reviewed under the maintainer's standing ruling of 2026-09-28. Recheck the next stable Ollama image.",
+    "expires": "2027-02-03"
   },
   {
     "ecosystem": "ubuntu",
     "package": "libc-bin",
-    "version": "2.39-0ubuntu8.12",
-    "advisory": "CVE-2026-136270",
-    "target": "ollama/ollama:0.40.22@sha256:427a038b83452dcc780021326c41efad71d50a025602bb2afa61d7551948a3fd",
-    "rationale": "#118 review (2026-12-13). Ollama 0.40.22 is the latest stable vendor image and bundles libc-bin 2.39-0ubuntu8.12. Reported fix in 2.39-0ubuntu8.13. Compose publishes Ollama on loopback. Local model input and outbound downloads still use the vendor environment. Recheck the Ubuntu package in the next stable Ollama build.",
-    "expires": "2027-01-04"
-  },
-  {
-    "ecosystem": "ubuntu",
-    "package": "libc-bin",
-    "version": "2.39-0ubuntu8.12",
-    "advisory": "CVE-2026-100290",
-    "target": "ollama/ollama:0.40.22@sha256:427a038b83452dcc780021326c41efad71d50a025602bb2afa61d7551948a3fd",
-    "rationale": "#118 review (2026-12-13). Ollama 0.40.22 is the latest stable vendor image and bundles libc-bin 2.39-0ubuntu8.12. Reported fix in 2.39-0ubuntu8.13. Compose publishes Ollama on loopback. Local model input and outbound downloads still use the vendor environment. Recheck the Ubuntu package in the next stable Ollama build.",
-    "expires": "2027-01-04"
-  },
-  {
-    "ecosystem": "ubuntu",
-    "package": "libc-bin",
-    "version": "2.39-0ubuntu8.12",
-    "advisory": "CVE-2026-115819",
-    "target": "ollama/ollama:0.40.22@sha256:427a038b83452dcc780021326c41efad71d50a025602bb2afa61d7551948a3fd",
-    "rationale": "#118 review (2026-12-13). Ollama 0.40.22 is the latest stable vendor image and bundles libc-bin 2.39-0ubuntu8.12. Reported fix in 2.39-0ubuntu8.13. Compose publishes Ollama on loopback. Local model input and outbound downloads still use the vendor environment. Recheck the Ubuntu package in the next stable Ollama build.",
-    "expires": "2027-01-04"
-  },
-  {
-    "ecosystem": "ubuntu",
-    "package": "libc-bin",
-    "version": "2.39-0ubuntu8.12",
+    "version": "2.39-0ubuntu8.13",
     "advisory": "CVE-2026-121757",
-    "target": "ollama/ollama:0.40.22@sha256:427a038b83452dcc780021326c41efad71d50a025602bb2afa61d7551948a3fd",
-    "rationale": "#118 review (2026-12-13). Ollama 0.40.22 is the latest stable vendor image and bundles libc-bin 2.39-0ubuntu8.12. The report lists no fixed version. Compose publishes Ollama on loopback. Local model input and outbound downloads still use the vendor environment. Recheck the Ubuntu package in the next stable Ollama build.",
-    "expires": "2027-01-04"
+    "target": "ollama/ollama:0.40.25@sha256:151985a4d3005beb98698707ed1b55f71b891cf339c8af3e8917e63e52694931",
+    "rationale": "December 2026 advisory review. libc-bin 2.39-0ubuntu8.13 is inside the vendor's own Ollama 0.40.25 image, the stable image with the fewest advisories. The report lists no fixed version. No newer settled Ollama image is available yet. Level 3 only. Reviewed under the maintainer's standing ruling of 2026-09-28. Recheck the next stable Ollama image.",
+    "expires": "2027-02-03"
   },
   {
     "ecosystem": "ubuntu",
     "package": "libc-bin",
-    "version": "2.39-0ubuntu8.12",
-    "advisory": "CVE-2026-121758",
-    "target": "ollama/ollama:0.40.22@sha256:427a038b83452dcc780021326c41efad71d50a025602bb2afa61d7551948a3fd",
-    "rationale": "#118 review (2026-12-13). Ollama 0.40.22 is the latest stable vendor image and bundles libc-bin 2.39-0ubuntu8.12. Reported fix in 2.39-0ubuntu8.13. Compose publishes Ollama on loopback. Local model input and outbound downloads still use the vendor environment. Recheck the Ubuntu package in the next stable Ollama build.",
-    "expires": "2027-01-04"
-  },
-  {
-    "ecosystem": "ubuntu",
-    "package": "libc-bin",
-    "version": "2.39-0ubuntu8.12",
-    "advisory": "CVE-2026-124024",
-    "target": "ollama/ollama:0.40.22@sha256:427a038b83452dcc780021326c41efad71d50a025602bb2afa61d7551948a3fd",
-    "rationale": "#118 review (2026-12-13). Ollama 0.40.22 is the latest stable vendor image and bundles libc-bin 2.39-0ubuntu8.12. Reported fix in 2.39-0ubuntu8.13. Compose publishes Ollama on loopback. Local model input and outbound downloads still use the vendor environment. Recheck the Ubuntu package in the next stable Ollama build.",
-    "expires": "2027-01-04"
-  },
-  {
-    "ecosystem": "ubuntu",
-    "package": "libc-bin",
-    "version": "2.39-0ubuntu8.12",
-    "advisory": "CVE-2026-126765",
-    "target": "ollama/ollama:0.40.22@sha256:427a038b83452dcc780021326c41efad71d50a025602bb2afa61d7551948a3fd",
-    "rationale": "#118 review (2026-12-13). Ollama 0.40.22 is the latest stable vendor image and bundles libc-bin 2.39-0ubuntu8.12. Reported fix in 2.39-0ubuntu8.13. Compose publishes Ollama on loopback. Local model input and outbound downloads still use the vendor environment. Recheck the Ubuntu package in the next stable Ollama build.",
-    "expires": "2027-01-04"
-  },
-  {
-    "ecosystem": "ubuntu",
-    "package": "libc-bin",
-    "version": "2.39-0ubuntu8.12",
+    "version": "2.39-0ubuntu8.13",
     "advisory": "CVE-2026-145112",
-    "target": "ollama/ollama:0.40.22@sha256:427a038b83452dcc780021326c41efad71d50a025602bb2afa61d7551948a3fd",
-    "rationale": "#118 review (2026-12-13). Ollama 0.40.22 is the latest stable vendor image and bundles libc-bin 2.39-0ubuntu8.12. The report lists no fixed version. Compose publishes Ollama on loopback. Local model input and outbound downloads still use the vendor environment. Recheck the Ubuntu package in the next stable Ollama build.",
-    "expires": "2027-01-04"
+    "target": "ollama/ollama:0.40.25@sha256:151985a4d3005beb98698707ed1b55f71b891cf339c8af3e8917e63e52694931",
+    "rationale": "December 2026 advisory review. libc-bin 2.39-0ubuntu8.13 is inside the vendor's own Ollama 0.40.25 image, the stable image with the fewest advisories. The report lists no fixed version. No newer settled Ollama image is available yet. Level 3 only. Reviewed under the maintainer's standing ruling of 2026-09-28. Recheck the next stable Ollama image.",
+    "expires": "2027-02-03"
+  },
+  {
+    "ecosystem": "ubuntu",
+    "package": "libc-bin",
+    "version": "2.39-0ubuntu8.13",
+    "advisory": "CVE-2026-146837",
+    "target": "ollama/ollama:0.40.25@sha256:151985a4d3005beb98698707ed1b55f71b891cf339c8af3e8917e63e52694931",
+    "rationale": "December 2026 advisory review. libc-bin 2.39-0ubuntu8.13 is inside the vendor's own Ollama 0.40.25 image, the stable image with the fewest advisories. The report lists no fixed version. No newer settled Ollama image is available yet. Level 3 only. Reviewed under the maintainer's standing ruling of 2026-09-28. Recheck the next stable Ollama image.",
+    "expires": "2027-02-03"
+  },
+  {
+    "ecosystem": "ubuntu",
+    "package": "libc-bin",
+    "version": "2.39-0ubuntu8.13",
+    "advisory": "CVE-2026-146838",
+    "target": "ollama/ollama:0.40.25@sha256:151985a4d3005beb98698707ed1b55f71b891cf339c8af3e8917e63e52694931",
+    "rationale": "December 2026 advisory review. libc-bin 2.39-0ubuntu8.13 is inside the vendor's own Ollama 0.40.25 image, the stable image with the fewest advisories. The report lists no fixed version. No newer settled Ollama image is available yet. Level 3 only. Reviewed under the maintainer's standing ruling of 2026-09-28. Recheck the next stable Ollama image.",
+    "expires": "2027-02-03"
   },
   {
     "ecosystem": "ubuntu",
     "package": "libc6",
-    "version": "2.39-0ubuntu8.12",
-    "advisory": "CVE-2026-136270",
-    "target": "ollama/ollama:0.40.22@sha256:427a038b83452dcc780021326c41efad71d50a025602bb2afa61d7551948a3fd",
-    "rationale": "#118 review (2026-12-13). Ollama 0.40.22 is the latest stable vendor image and bundles libc6 2.39-0ubuntu8.12. Reported fix in 2.39-0ubuntu8.13. Compose publishes Ollama on loopback. Local model input and outbound downloads still use the vendor environment. Recheck the Ubuntu package in the next stable Ollama build.",
-    "expires": "2027-01-04"
-  },
-  {
-    "ecosystem": "ubuntu",
-    "package": "libc6",
-    "version": "2.39-0ubuntu8.12",
-    "advisory": "CVE-2026-100290",
-    "target": "ollama/ollama:0.40.22@sha256:427a038b83452dcc780021326c41efad71d50a025602bb2afa61d7551948a3fd",
-    "rationale": "#118 review (2026-12-13). Ollama 0.40.22 is the latest stable vendor image and bundles libc6 2.39-0ubuntu8.12. Reported fix in 2.39-0ubuntu8.13. Compose publishes Ollama on loopback. Local model input and outbound downloads still use the vendor environment. Recheck the Ubuntu package in the next stable Ollama build.",
-    "expires": "2027-01-04"
-  },
-  {
-    "ecosystem": "ubuntu",
-    "package": "libc6",
-    "version": "2.39-0ubuntu8.12",
-    "advisory": "CVE-2026-115819",
-    "target": "ollama/ollama:0.40.22@sha256:427a038b83452dcc780021326c41efad71d50a025602bb2afa61d7551948a3fd",
-    "rationale": "#118 review (2026-12-13). Ollama 0.40.22 is the latest stable vendor image and bundles libc6 2.39-0ubuntu8.12. Reported fix in 2.39-0ubuntu8.13. Compose publishes Ollama on loopback. Local model input and outbound downloads still use the vendor environment. Recheck the Ubuntu package in the next stable Ollama build.",
-    "expires": "2027-01-04"
-  },
-  {
-    "ecosystem": "ubuntu",
-    "package": "libc6",
-    "version": "2.39-0ubuntu8.12",
+    "version": "2.39-0ubuntu8.13",
     "advisory": "CVE-2026-121757",
-    "target": "ollama/ollama:0.40.22@sha256:427a038b83452dcc780021326c41efad71d50a025602bb2afa61d7551948a3fd",
-    "rationale": "#118 review (2026-12-13). Ollama 0.40.22 is the latest stable vendor image and bundles libc6 2.39-0ubuntu8.12. The report lists no fixed version. Compose publishes Ollama on loopback. Local model input and outbound downloads still use the vendor environment. Recheck the Ubuntu package in the next stable Ollama build.",
-    "expires": "2027-01-04"
+    "target": "ollama/ollama:0.40.25@sha256:151985a4d3005beb98698707ed1b55f71b891cf339c8af3e8917e63e52694931",
+    "rationale": "December 2026 advisory review. libc6 2.39-0ubuntu8.13 is inside the vendor's own Ollama 0.40.25 image, the stable image with the fewest advisories. The report lists no fixed version. No newer settled Ollama image is available yet. Level 3 only. Reviewed under the maintainer's standing ruling of 2026-09-28. Recheck the next stable Ollama image.",
+    "expires": "2027-02-03"
   },
   {
     "ecosystem": "ubuntu",
     "package": "libc6",
-    "version": "2.39-0ubuntu8.12",
-    "advisory": "CVE-2026-121758",
-    "target": "ollama/ollama:0.40.22@sha256:427a038b83452dcc780021326c41efad71d50a025602bb2afa61d7551948a3fd",
-    "rationale": "#118 review (2026-12-13). Ollama 0.40.22 is the latest stable vendor image and bundles libc6 2.39-0ubuntu8.12. Reported fix in 2.39-0ubuntu8.13. Compose publishes Ollama on loopback. Local model input and outbound downloads still use the vendor environment. Recheck the Ubuntu package in the next stable Ollama build.",
-    "expires": "2027-01-04"
-  },
-  {
-    "ecosystem": "ubuntu",
-    "package": "libc6",
-    "version": "2.39-0ubuntu8.12",
-    "advisory": "CVE-2026-124024",
-    "target": "ollama/ollama:0.40.22@sha256:427a038b83452dcc780021326c41efad71d50a025602bb2afa61d7551948a3fd",
-    "rationale": "#118 review (2026-12-13). Ollama 0.40.22 is the latest stable vendor image and bundles libc6 2.39-0ubuntu8.12. Reported fix in 2.39-0ubuntu8.13. Compose publishes Ollama on loopback. Local model input and outbound downloads still use the vendor environment. Recheck the Ubuntu package in the next stable Ollama build.",
-    "expires": "2027-01-04"
-  },
-  {
-    "ecosystem": "ubuntu",
-    "package": "libc6",
-    "version": "2.39-0ubuntu8.12",
-    "advisory": "CVE-2026-126765",
-    "target": "ollama/ollama:0.40.22@sha256:427a038b83452dcc780021326c41efad71d50a025602bb2afa61d7551948a3fd",
-    "rationale": "#118 review (2026-12-13). Ollama 0.40.22 is the latest stable vendor image and bundles libc6 2.39-0ubuntu8.12. Reported fix in 2.39-0ubuntu8.13. Compose publishes Ollama on loopback. Local model input and outbound downloads still use the vendor environment. Recheck the Ubuntu package in the next stable Ollama build.",
-    "expires": "2027-01-04"
-  },
-  {
-    "ecosystem": "ubuntu",
-    "package": "libc6",
-    "version": "2.39-0ubuntu8.12",
+    "version": "2.39-0ubuntu8.13",
     "advisory": "CVE-2026-145112",
-    "target": "ollama/ollama:0.40.22@sha256:427a038b83452dcc780021326c41efad71d50a025602bb2afa61d7551948a3fd",
-    "rationale": "#118 review (2026-12-13). Ollama 0.40.22 is the latest stable vendor image and bundles libc6 2.39-0ubuntu8.12. The report lists no fixed version. Compose publishes Ollama on loopback. Local model input and outbound downloads still use the vendor environment. Recheck the Ubuntu package in the next stable Ollama build.",
-    "expires": "2027-01-04"
+    "target": "ollama/ollama:0.40.25@sha256:151985a4d3005beb98698707ed1b55f71b891cf339c8af3e8917e63e52694931",
+    "rationale": "December 2026 advisory review. libc6 2.39-0ubuntu8.13 is inside the vendor's own Ollama 0.40.25 image, the stable image with the fewest advisories. The report lists no fixed version. No newer settled Ollama image is available yet. Level 3 only. Reviewed under the maintainer's standing ruling of 2026-09-28. Recheck the next stable Ollama image.",
+    "expires": "2027-02-03"
+  },
+  {
+    "ecosystem": "ubuntu",
+    "package": "libc6",
+    "version": "2.39-0ubuntu8.13",
+    "advisory": "CVE-2026-146837",
+    "target": "ollama/ollama:0.40.25@sha256:151985a4d3005beb98698707ed1b55f71b891cf339c8af3e8917e63e52694931",
+    "rationale": "December 2026 advisory review. libc6 2.39-0ubuntu8.13 is inside the vendor's own Ollama 0.40.25 image, the stable image with the fewest advisories. The report lists no fixed version. No newer settled Ollama image is available yet. Level 3 only. Reviewed under the maintainer's standing ruling of 2026-09-28. Recheck the next stable Ollama image.",
+    "expires": "2027-02-03"
+  },
+  {
+    "ecosystem": "ubuntu",
+    "package": "libc6",
+    "version": "2.39-0ubuntu8.13",
+    "advisory": "CVE-2026-146838",
+    "target": "ollama/ollama:0.40.25@sha256:151985a4d3005beb98698707ed1b55f71b891cf339c8af3e8917e63e52694931",
+    "rationale": "December 2026 advisory review. libc6 2.39-0ubuntu8.13 is inside the vendor's own Ollama 0.40.25 image, the stable image with the fewest advisories. The report lists no fixed version. No newer settled Ollama image is available yet. Level 3 only. Reviewed under the maintainer's standing ruling of 2026-09-28. Recheck the next stable Ollama image.",
+    "expires": "2027-02-03"
   },
   {
     "ecosystem": "ubuntu",
     "package": "libexpat1",
     "version": "2.6.1-2ubuntu0.9",
     "advisory": "CVE-2025-66382",
-    "target": "ollama/ollama:0.40.22@sha256:427a038b83452dcc780021326c41efad71d50a025602bb2afa61d7551948a3fd",
-    "rationale": "#118 review (2026-12-13). Ollama 0.40.22 is the latest stable vendor image and bundles libexpat1 2.6.1-2ubuntu0.9. The report lists no fixed version. Compose publishes Ollama on loopback. Local model input and outbound downloads still use the vendor environment. Recheck the Ubuntu package in the next stable Ollama build.",
-    "expires": "2027-01-04"
+    "target": "ollama/ollama:0.40.25@sha256:151985a4d3005beb98698707ed1b55f71b891cf339c8af3e8917e63e52694931",
+    "rationale": "December 2026 advisory review. libexpat1 2.6.1-2ubuntu0.9 is inside the vendor's own Ollama 0.40.25 image, the stable image with the fewest advisories. The report lists no fixed version. No newer settled Ollama image is available yet. Level 3 only. Reviewed under the maintainer's standing ruling of 2026-09-28. Recheck the next stable Ollama image.",
+    "expires": "2027-02-03"
   },
   {
     "ecosystem": "ubuntu",
     "package": "libgcc-s1",
-    "version": "14.2.0-4ubuntu2~24.04.1",
-    "advisory": "CVE-2026-102010",
-    "target": "ollama/ollama:0.40.22@sha256:427a038b83452dcc780021326c41efad71d50a025602bb2afa61d7551948a3fd",
-    "rationale": "#118 review (2026-12-13). Ollama 0.40.22 is the latest stable vendor image and bundles libgcc-s1 14.2.0-4ubuntu2~24.04.1. Reported fix in 14.2.0-4ubuntu2~24.04.2. Compose publishes Ollama on loopback. Local model input and outbound downloads still use the vendor environment. Recheck the Ubuntu package in the next stable Ollama build.",
-    "expires": "2027-01-04"
-  },
-  {
-    "ecosystem": "ubuntu",
-    "package": "libgcc-s1",
-    "version": "14.2.0-4ubuntu2~24.04.1",
+    "version": "14.2.0-4ubuntu2~24.04.2",
     "advisory": "CVE-2026-114690",
-    "target": "ollama/ollama:0.40.22@sha256:427a038b83452dcc780021326c41efad71d50a025602bb2afa61d7551948a3fd",
-    "rationale": "#118 review (2026-12-13). Ollama 0.40.22 is the latest stable vendor image and bundles libgcc-s1 14.2.0-4ubuntu2~24.04.1. The report lists no fixed version. Compose publishes Ollama on loopback. Local model input and outbound downloads still use the vendor environment. Recheck the Ubuntu package in the next stable Ollama build.",
-    "expires": "2027-01-04"
+    "target": "ollama/ollama:0.40.25@sha256:151985a4d3005beb98698707ed1b55f71b891cf339c8af3e8917e63e52694931",
+    "rationale": "December 2026 advisory review. libgcc-s1 14.2.0-4ubuntu2~24.04.2 is inside the vendor's own Ollama 0.40.25 image, the stable image with the fewest advisories. The report lists no fixed version. No newer settled Ollama image is available yet. Level 3 only. Reviewed under the maintainer's standing ruling of 2026-09-28. Recheck the next stable Ollama image.",
+    "expires": "2027-02-03"
   },
   {
     "ecosystem": "ubuntu",
     "package": "libgcc-s1",
-    "version": "14.2.0-4ubuntu2~24.04.1",
+    "version": "14.2.0-4ubuntu2~24.04.2",
     "advisory": "CVE-2026-114691",
-    "target": "ollama/ollama:0.40.22@sha256:427a038b83452dcc780021326c41efad71d50a025602bb2afa61d7551948a3fd",
-    "rationale": "#118 review (2026-12-13). Ollama 0.40.22 is the latest stable vendor image and bundles libgcc-s1 14.2.0-4ubuntu2~24.04.1. The report lists no fixed version. Compose publishes Ollama on loopback. Local model input and outbound downloads still use the vendor environment. Recheck the Ubuntu package in the next stable Ollama build.",
-    "expires": "2027-01-04"
+    "target": "ollama/ollama:0.40.25@sha256:151985a4d3005beb98698707ed1b55f71b891cf339c8af3e8917e63e52694931",
+    "rationale": "December 2026 advisory review. libgcc-s1 14.2.0-4ubuntu2~24.04.2 is inside the vendor's own Ollama 0.40.25 image, the stable image with the fewest advisories. The report lists no fixed version. No newer settled Ollama image is available yet. Level 3 only. Reviewed under the maintainer's standing ruling of 2026-09-28. Recheck the next stable Ollama image.",
+    "expires": "2027-02-03"
   },
   {
     "ecosystem": "ubuntu",
     "package": "libgcc-s1",
-    "version": "14.2.0-4ubuntu2~24.04.1",
+    "version": "14.2.0-4ubuntu2~24.04.2",
     "advisory": "CVE-2026-115455",
-    "target": "ollama/ollama:0.40.22@sha256:427a038b83452dcc780021326c41efad71d50a025602bb2afa61d7551948a3fd",
-    "rationale": "#118 review (2026-12-13). Ollama 0.40.22 is the latest stable vendor image and bundles libgcc-s1 14.2.0-4ubuntu2~24.04.1. The report lists no fixed version. Compose publishes Ollama on loopback. Local model input and outbound downloads still use the vendor environment. Recheck the Ubuntu package in the next stable Ollama build.",
-    "expires": "2027-01-04"
+    "target": "ollama/ollama:0.40.25@sha256:151985a4d3005beb98698707ed1b55f71b891cf339c8af3e8917e63e52694931",
+    "rationale": "December 2026 advisory review. libgcc-s1 14.2.0-4ubuntu2~24.04.2 is inside the vendor's own Ollama 0.40.25 image, the stable image with the fewest advisories. The report lists no fixed version. No newer settled Ollama image is available yet. Level 3 only. Reviewed under the maintainer's standing ruling of 2026-09-28. Recheck the next stable Ollama image.",
+    "expires": "2027-02-03"
   },
   {
     "ecosystem": "ubuntu",
     "package": "libgcc-s1",
-    "version": "14.2.0-4ubuntu2~24.04.1",
+    "version": "14.2.0-4ubuntu2~24.04.2",
     "advisory": "CVE-2026-115456",
-    "target": "ollama/ollama:0.40.22@sha256:427a038b83452dcc780021326c41efad71d50a025602bb2afa61d7551948a3fd",
-    "rationale": "#118 review (2026-12-13). Ollama 0.40.22 is the latest stable vendor image and bundles libgcc-s1 14.2.0-4ubuntu2~24.04.1. The report lists no fixed version. Compose publishes Ollama on loopback. Local model input and outbound downloads still use the vendor environment. Recheck the Ubuntu package in the next stable Ollama build.",
-    "expires": "2027-01-04"
+    "target": "ollama/ollama:0.40.25@sha256:151985a4d3005beb98698707ed1b55f71b891cf339c8af3e8917e63e52694931",
+    "rationale": "December 2026 advisory review. libgcc-s1 14.2.0-4ubuntu2~24.04.2 is inside the vendor's own Ollama 0.40.25 image, the stable image with the fewest advisories. The report lists no fixed version. No newer settled Ollama image is available yet. Level 3 only. Reviewed under the maintainer's standing ruling of 2026-09-28. Recheck the next stable Ollama image.",
+    "expires": "2027-02-03"
   },
   {
     "ecosystem": "ubuntu",
     "package": "libgcc-s1",
-    "version": "14.2.0-4ubuntu2~24.04.1",
+    "version": "14.2.0-4ubuntu2~24.04.2",
     "advisory": "CVE-2026-125709",
-    "target": "ollama/ollama:0.40.22@sha256:427a038b83452dcc780021326c41efad71d50a025602bb2afa61d7551948a3fd",
-    "rationale": "#118 review (2026-12-13). Ollama 0.40.22 is the latest stable vendor image and bundles libgcc-s1 14.2.0-4ubuntu2~24.04.1. The report lists no fixed version. Compose publishes Ollama on loopback. Local model input and outbound downloads still use the vendor environment. Recheck the Ubuntu package in the next stable Ollama build.",
-    "expires": "2027-01-04"
+    "target": "ollama/ollama:0.40.25@sha256:151985a4d3005beb98698707ed1b55f71b891cf339c8af3e8917e63e52694931",
+    "rationale": "December 2026 advisory review. libgcc-s1 14.2.0-4ubuntu2~24.04.2 is inside the vendor's own Ollama 0.40.25 image, the stable image with the fewest advisories. The report lists no fixed version. No newer settled Ollama image is available yet. Level 3 only. Reviewed under the maintainer's standing ruling of 2026-09-28. Recheck the next stable Ollama image.",
+    "expires": "2027-02-03"
   },
   {
     "ecosystem": "ubuntu",
     "package": "libgfortran5",
-    "version": "14.2.0-4ubuntu2~24.04.1",
-    "advisory": "CVE-2026-102010",
-    "target": "ollama/ollama:0.40.22@sha256:427a038b83452dcc780021326c41efad71d50a025602bb2afa61d7551948a3fd",
-    "rationale": "#118 review (2026-12-13). Ollama 0.40.22 is the latest stable vendor image and bundles libgfortran5 14.2.0-4ubuntu2~24.04.1. Reported fix in 14.2.0-4ubuntu2~24.04.2. Compose publishes Ollama on loopback. Local model input and outbound downloads still use the vendor environment. Recheck the Ubuntu package in the next stable Ollama build.",
-    "expires": "2027-01-04"
-  },
-  {
-    "ecosystem": "ubuntu",
-    "package": "libgfortran5",
-    "version": "14.2.0-4ubuntu2~24.04.1",
+    "version": "14.2.0-4ubuntu2~24.04.2",
     "advisory": "CVE-2026-114690",
-    "target": "ollama/ollama:0.40.22@sha256:427a038b83452dcc780021326c41efad71d50a025602bb2afa61d7551948a3fd",
-    "rationale": "#118 review (2026-12-13). Ollama 0.40.22 is the latest stable vendor image and bundles libgfortran5 14.2.0-4ubuntu2~24.04.1. The report lists no fixed version. Compose publishes Ollama on loopback. Local model input and outbound downloads still use the vendor environment. Recheck the Ubuntu package in the next stable Ollama build.",
-    "expires": "2027-01-04"
+    "target": "ollama/ollama:0.40.25@sha256:151985a4d3005beb98698707ed1b55f71b891cf339c8af3e8917e63e52694931",
+    "rationale": "December 2026 advisory review. libgfortran5 14.2.0-4ubuntu2~24.04.2 is inside the vendor's own Ollama 0.40.25 image, the stable image with the fewest advisories. The report lists no fixed version. No newer settled Ollama image is available yet. Level 3 only. Reviewed under the maintainer's standing ruling of 2026-09-28. Recheck the next stable Ollama image.",
+    "expires": "2027-02-03"
   },
   {
     "ecosystem": "ubuntu",
     "package": "libgfortran5",
-    "version": "14.2.0-4ubuntu2~24.04.1",
+    "version": "14.2.0-4ubuntu2~24.04.2",
     "advisory": "CVE-2026-114691",
-    "target": "ollama/ollama:0.40.22@sha256:427a038b83452dcc780021326c41efad71d50a025602bb2afa61d7551948a3fd",
-    "rationale": "#118 review (2026-12-13). Ollama 0.40.22 is the latest stable vendor image and bundles libgfortran5 14.2.0-4ubuntu2~24.04.1. The report lists no fixed version. Compose publishes Ollama on loopback. Local model input and outbound downloads still use the vendor environment. Recheck the Ubuntu package in the next stable Ollama build.",
-    "expires": "2027-01-04"
+    "target": "ollama/ollama:0.40.25@sha256:151985a4d3005beb98698707ed1b55f71b891cf339c8af3e8917e63e52694931",
+    "rationale": "December 2026 advisory review. libgfortran5 14.2.0-4ubuntu2~24.04.2 is inside the vendor's own Ollama 0.40.25 image, the stable image with the fewest advisories. The report lists no fixed version. No newer settled Ollama image is available yet. Level 3 only. Reviewed under the maintainer's standing ruling of 2026-09-28. Recheck the next stable Ollama image.",
+    "expires": "2027-02-03"
   },
   {
     "ecosystem": "ubuntu",
     "package": "libgfortran5",
-    "version": "14.2.0-4ubuntu2~24.04.1",
+    "version": "14.2.0-4ubuntu2~24.04.2",
     "advisory": "CVE-2026-115455",
-    "target": "ollama/ollama:0.40.22@sha256:427a038b83452dcc780021326c41efad71d50a025602bb2afa61d7551948a3fd",
-    "rationale": "#118 review (2026-12-13). Ollama 0.40.22 is the latest stable vendor image and bundles libgfortran5 14.2.0-4ubuntu2~24.04.1. The report lists no fixed version. Compose publishes Ollama on loopback. Local model input and outbound downloads still use the vendor environment. Recheck the Ubuntu package in the next stable Ollama build.",
-    "expires": "2027-01-04"
+    "target": "ollama/ollama:0.40.25@sha256:151985a4d3005beb98698707ed1b55f71b891cf339c8af3e8917e63e52694931",
+    "rationale": "December 2026 advisory review. libgfortran5 14.2.0-4ubuntu2~24.04.2 is inside the vendor's own Ollama 0.40.25 image, the stable image with the fewest advisories. The report lists no fixed version. No newer settled Ollama image is available yet. Level 3 only. Reviewed under the maintainer's standing ruling of 2026-09-28. Recheck the next stable Ollama image.",
+    "expires": "2027-02-03"
   },
   {
     "ecosystem": "ubuntu",
     "package": "libgfortran5",
-    "version": "14.2.0-4ubuntu2~24.04.1",
+    "version": "14.2.0-4ubuntu2~24.04.2",
     "advisory": "CVE-2026-115456",
-    "target": "ollama/ollama:0.40.22@sha256:427a038b83452dcc780021326c41efad71d50a025602bb2afa61d7551948a3fd",
-    "rationale": "#118 review (2026-12-13). Ollama 0.40.22 is the latest stable vendor image and bundles libgfortran5 14.2.0-4ubuntu2~24.04.1. The report lists no fixed version. Compose publishes Ollama on loopback. Local model input and outbound downloads still use the vendor environment. Recheck the Ubuntu package in the next stable Ollama build.",
-    "expires": "2027-01-04"
+    "target": "ollama/ollama:0.40.25@sha256:151985a4d3005beb98698707ed1b55f71b891cf339c8af3e8917e63e52694931",
+    "rationale": "December 2026 advisory review. libgfortran5 14.2.0-4ubuntu2~24.04.2 is inside the vendor's own Ollama 0.40.25 image, the stable image with the fewest advisories. The report lists no fixed version. No newer settled Ollama image is available yet. Level 3 only. Reviewed under the maintainer's standing ruling of 2026-09-28. Recheck the next stable Ollama image.",
+    "expires": "2027-02-03"
   },
   {
     "ecosystem": "ubuntu",
     "package": "libgfortran5",
-    "version": "14.2.0-4ubuntu2~24.04.1",
+    "version": "14.2.0-4ubuntu2~24.04.2",
     "advisory": "CVE-2026-125709",
-    "target": "ollama/ollama:0.40.22@sha256:427a038b83452dcc780021326c41efad71d50a025602bb2afa61d7551948a3fd",
-    "rationale": "#118 review (2026-12-13). Ollama 0.40.22 is the latest stable vendor image and bundles libgfortran5 14.2.0-4ubuntu2~24.04.1. The report lists no fixed version. Compose publishes Ollama on loopback. Local model input and outbound downloads still use the vendor environment. Recheck the Ubuntu package in the next stable Ollama build.",
-    "expires": "2027-01-04"
+    "target": "ollama/ollama:0.40.25@sha256:151985a4d3005beb98698707ed1b55f71b891cf339c8af3e8917e63e52694931",
+    "rationale": "December 2026 advisory review. libgfortran5 14.2.0-4ubuntu2~24.04.2 is inside the vendor's own Ollama 0.40.25 image, the stable image with the fewest advisories. The report lists no fixed version. No newer settled Ollama image is available yet. Level 3 only. Reviewed under the maintainer's standing ruling of 2026-09-28. Recheck the next stable Ollama image.",
+    "expires": "2027-02-03"
   },
   {
     "ecosystem": "ubuntu",
     "package": "libgnutls30t64",
     "version": "3.8.3-1.1ubuntu3.6",
     "advisory": "CVE-2026-127039",
-    "target": "ollama/ollama:0.40.22@sha256:427a038b83452dcc780021326c41efad71d50a025602bb2afa61d7551948a3fd",
-    "rationale": "#118 review (2026-12-13). Ollama 0.40.22 is the latest stable vendor image and bundles libgnutls30t64 3.8.3-1.1ubuntu3.6. The report lists no fixed version. Compose publishes Ollama on loopback. Local model input and outbound downloads still use the vendor environment. Recheck the Ubuntu package in the next stable Ollama build.",
-    "expires": "2027-01-04"
+    "target": "ollama/ollama:0.40.25@sha256:151985a4d3005beb98698707ed1b55f71b891cf339c8af3e8917e63e52694931",
+    "rationale": "December 2026 advisory review. libgnutls30t64 3.8.3-1.1ubuntu3.6 is inside the vendor's own Ollama 0.40.25 image, the stable image with the fewest advisories. The report lists no fixed version. No newer settled Ollama image is available yet. Level 3 only. Reviewed under the maintainer's standing ruling of 2026-09-28. Recheck the next stable Ollama image.",
+    "expires": "2027-02-03"
   },
   {
     "ecosystem": "ubuntu",
     "package": "libgnutls30t64",
     "version": "3.8.3-1.1ubuntu3.6",
     "advisory": "CVE-2026-127040",
-    "target": "ollama/ollama:0.40.22@sha256:427a038b83452dcc780021326c41efad71d50a025602bb2afa61d7551948a3fd",
-    "rationale": "#118 review (2026-12-13). Ollama 0.40.22 is the latest stable vendor image and bundles libgnutls30t64 3.8.3-1.1ubuntu3.6. The report lists no fixed version. Compose publishes Ollama on loopback. Local model input and outbound downloads still use the vendor environment. Recheck the Ubuntu package in the next stable Ollama build.",
-    "expires": "2027-01-04"
+    "target": "ollama/ollama:0.40.25@sha256:151985a4d3005beb98698707ed1b55f71b891cf339c8af3e8917e63e52694931",
+    "rationale": "December 2026 advisory review. libgnutls30t64 3.8.3-1.1ubuntu3.6 is inside the vendor's own Ollama 0.40.25 image, the stable image with the fewest advisories. The report lists no fixed version. No newer settled Ollama image is available yet. Level 3 only. Reviewed under the maintainer's standing ruling of 2026-09-28. Recheck the next stable Ollama image.",
+    "expires": "2027-02-03"
   },
   {
     "ecosystem": "ubuntu",
     "package": "libgnutls30t64",
     "version": "3.8.3-1.1ubuntu3.6",
     "advisory": "CVE-2026-67693",
-    "target": "ollama/ollama:0.40.22@sha256:427a038b83452dcc780021326c41efad71d50a025602bb2afa61d7551948a3fd",
-    "rationale": "#118 review (2026-12-13). Ollama 0.40.22 is the latest stable vendor image and bundles libgnutls30t64 3.8.3-1.1ubuntu3.6. The report lists no fixed version. Compose publishes Ollama on loopback. Local model input and outbound downloads still use the vendor environment. Recheck the Ubuntu package in the next stable Ollama build.",
-    "expires": "2027-01-04"
+    "target": "ollama/ollama:0.40.25@sha256:151985a4d3005beb98698707ed1b55f71b891cf339c8af3e8917e63e52694931",
+    "rationale": "December 2026 advisory review. libgnutls30t64 3.8.3-1.1ubuntu3.6 is inside the vendor's own Ollama 0.40.25 image, the stable image with the fewest advisories. The report lists no fixed version. No newer settled Ollama image is available yet. Level 3 only. Reviewed under the maintainer's standing ruling of 2026-09-28. Recheck the next stable Ollama image.",
+    "expires": "2027-02-03"
   },
   {
     "ecosystem": "ubuntu",
     "package": "libgnutls30t64",
     "version": "3.8.3-1.1ubuntu3.6",
     "advisory": "CVE-2026-88647",
-    "target": "ollama/ollama:0.40.22@sha256:427a038b83452dcc780021326c41efad71d50a025602bb2afa61d7551948a3fd",
-    "rationale": "#118 review (2026-12-13). Ollama 0.40.22 is the latest stable vendor image and bundles libgnutls30t64 3.8.3-1.1ubuntu3.6. The report lists no fixed version. Compose publishes Ollama on loopback. Local model input and outbound downloads still use the vendor environment. Recheck the Ubuntu package in the next stable Ollama build.",
-    "expires": "2027-01-04"
+    "target": "ollama/ollama:0.40.25@sha256:151985a4d3005beb98698707ed1b55f71b891cf339c8af3e8917e63e52694931",
+    "rationale": "December 2026 advisory review. libgnutls30t64 3.8.3-1.1ubuntu3.6 is inside the vendor's own Ollama 0.40.25 image, the stable image with the fewest advisories. The report lists no fixed version. No newer settled Ollama image is available yet. Level 3 only. Reviewed under the maintainer's standing ruling of 2026-09-28. Recheck the next stable Ollama image.",
+    "expires": "2027-02-03"
   },
   {
     "ecosystem": "ubuntu",
     "package": "libgnutls30t64",
     "version": "3.8.3-1.1ubuntu3.6",
     "advisory": "CVE-2026-88648",
-    "target": "ollama/ollama:0.40.22@sha256:427a038b83452dcc780021326c41efad71d50a025602bb2afa61d7551948a3fd",
-    "rationale": "#118 review (2026-12-13). Ollama 0.40.22 is the latest stable vendor image and bundles libgnutls30t64 3.8.3-1.1ubuntu3.6. The report lists no fixed version. Compose publishes Ollama on loopback. Local model input and outbound downloads still use the vendor environment. Recheck the Ubuntu package in the next stable Ollama build.",
-    "expires": "2027-01-04"
+    "target": "ollama/ollama:0.40.25@sha256:151985a4d3005beb98698707ed1b55f71b891cf339c8af3e8917e63e52694931",
+    "rationale": "December 2026 advisory review. libgnutls30t64 3.8.3-1.1ubuntu3.6 is inside the vendor's own Ollama 0.40.25 image, the stable image with the fewest advisories. The report lists no fixed version. No newer settled Ollama image is available yet. Level 3 only. Reviewed under the maintainer's standing ruling of 2026-09-28. Recheck the next stable Ollama image.",
+    "expires": "2027-02-03"
   },
   {
     "ecosystem": "ubuntu",
     "package": "libgnutls30t64",
     "version": "3.8.3-1.1ubuntu3.6",
     "advisory": "CVE-2026-95184",
-    "target": "ollama/ollama:0.40.22@sha256:427a038b83452dcc780021326c41efad71d50a025602bb2afa61d7551948a3fd",
-    "rationale": "#118 review (2026-12-13). Ollama 0.40.22 is the latest stable vendor image and bundles libgnutls30t64 3.8.3-1.1ubuntu3.6. The report lists no fixed version. Compose publishes Ollama on loopback. Local model input and outbound downloads still use the vendor environment. Recheck the Ubuntu package in the next stable Ollama build.",
-    "expires": "2027-01-04"
+    "target": "ollama/ollama:0.40.25@sha256:151985a4d3005beb98698707ed1b55f71b891cf339c8af3e8917e63e52694931",
+    "rationale": "December 2026 advisory review. libgnutls30t64 3.8.3-1.1ubuntu3.6 is inside the vendor's own Ollama 0.40.25 image, the stable image with the fewest advisories. The report lists no fixed version. No newer settled Ollama image is available yet. Level 3 only. Reviewed under the maintainer's standing ruling of 2026-09-28. Recheck the next stable Ollama image.",
+    "expires": "2027-02-03"
   },
   {
     "ecosystem": "ubuntu",
     "package": "libgnutls30t64",
     "version": "3.8.3-1.1ubuntu3.6",
     "advisory": "CVE-2026-95210",
-    "target": "ollama/ollama:0.40.22@sha256:427a038b83452dcc780021326c41efad71d50a025602bb2afa61d7551948a3fd",
-    "rationale": "#118 review (2026-12-13). Ollama 0.40.22 is the latest stable vendor image and bundles libgnutls30t64 3.8.3-1.1ubuntu3.6. The report lists no fixed version. Compose publishes Ollama on loopback. Local model input and outbound downloads still use the vendor environment. Recheck the Ubuntu package in the next stable Ollama build.",
-    "expires": "2027-01-04"
+    "target": "ollama/ollama:0.40.25@sha256:151985a4d3005beb98698707ed1b55f71b891cf339c8af3e8917e63e52694931",
+    "rationale": "December 2026 advisory review. libgnutls30t64 3.8.3-1.1ubuntu3.6 is inside the vendor's own Ollama 0.40.25 image, the stable image with the fewest advisories. The report lists no fixed version. No newer settled Ollama image is available yet. Level 3 only. Reviewed under the maintainer's standing ruling of 2026-09-28. Recheck the next stable Ollama image.",
+    "expires": "2027-02-03"
   },
   {
     "ecosystem": "ubuntu",
     "package": "libicu74",
     "version": "74.2-1ubuntu3.3",
     "advisory": "CVE-2026-137326",
-    "target": "ollama/ollama:0.40.22@sha256:427a038b83452dcc780021326c41efad71d50a025602bb2afa61d7551948a3fd",
-    "rationale": "#118 review (2026-12-13). Ollama 0.40.22 is the latest stable vendor image and bundles libicu74 74.2-1ubuntu3.3. The report lists no fixed version. Compose publishes Ollama on loopback. Local model input and outbound downloads still use the vendor environment. Recheck the Ubuntu package in the next stable Ollama build.",
-    "expires": "2027-01-04"
-  },
-  {
-    "ecosystem": "ubuntu",
-    "package": "libmount1",
-    "version": "2.39.3-9ubuntu6.6",
-    "advisory": "CVE-2026-76642",
-    "target": "ollama/ollama:0.40.22@sha256:427a038b83452dcc780021326c41efad71d50a025602bb2afa61d7551948a3fd",
-    "rationale": "#118 review (2026-12-13). Ollama 0.40.22 is the latest stable vendor image and bundles libmount1 2.39.3-9ubuntu6.6. Reported fix in 2.39.3-9ubuntu6.7. Compose publishes Ollama on loopback. Local model input and outbound downloads still use the vendor environment. Recheck the Ubuntu package in the next stable Ollama build.",
-    "expires": "2027-01-04"
-  },
-  {
-    "ecosystem": "ubuntu",
-    "package": "libsmartcols1",
-    "version": "2.39.3-9ubuntu6.6",
-    "advisory": "CVE-2026-76642",
-    "target": "ollama/ollama:0.40.22@sha256:427a038b83452dcc780021326c41efad71d50a025602bb2afa61d7551948a3fd",
-    "rationale": "#118 review (2026-12-13). Ollama 0.40.22 is the latest stable vendor image and bundles libsmartcols1 2.39.3-9ubuntu6.6. Reported fix in 2.39.3-9ubuntu6.7. Compose publishes Ollama on loopback. Local model input and outbound downloads still use the vendor environment. Recheck the Ubuntu package in the next stable Ollama build.",
-    "expires": "2027-01-04"
+    "target": "ollama/ollama:0.40.25@sha256:151985a4d3005beb98698707ed1b55f71b891cf339c8af3e8917e63e52694931",
+    "rationale": "December 2026 advisory review. libicu74 74.2-1ubuntu3.3 is inside the vendor's own Ollama 0.40.25 image, the stable image with the fewest advisories. The report lists no fixed version. No newer settled Ollama image is available yet. Level 3 only. Reviewed under the maintainer's standing ruling of 2026-09-28. Recheck the next stable Ollama image.",
+    "expires": "2027-02-03"
   },
   {
     "ecosystem": "ubuntu",
     "package": "libssl3t64",
     "version": "3.0.13-0ubuntu3.18",
     "advisory": "CVE-2026-120666",
-    "target": "ollama/ollama:0.40.22@sha256:427a038b83452dcc780021326c41efad71d50a025602bb2afa61d7551948a3fd",
-    "rationale": "#118 review (2026-12-13). Ollama 0.40.22 is the latest stable vendor image and bundles libssl3t64 3.0.13-0ubuntu3.18. The report lists no fixed version. Compose publishes Ollama on loopback. Local model input and outbound downloads still use the vendor environment. Recheck the Ubuntu package in the next stable Ollama build.",
-    "expires": "2027-01-04"
+    "target": "ollama/ollama:0.40.25@sha256:151985a4d3005beb98698707ed1b55f71b891cf339c8af3e8917e63e52694931",
+    "rationale": "December 2026 advisory review. libssl3t64 3.0.13-0ubuntu3.18 is inside the vendor's own Ollama 0.40.25 image, the stable image with the fewest advisories. The report lists no fixed version. No newer settled Ollama image is available yet. Level 3 only. Reviewed under the maintainer's standing ruling of 2026-09-28. Recheck the next stable Ollama image.",
+    "expires": "2027-02-03"
   },
   {
     "ecosystem": "ubuntu",
     "package": "libssl3t64",
     "version": "3.0.13-0ubuntu3.18",
     "advisory": "CVE-2026-121481",
-    "target": "ollama/ollama:0.40.22@sha256:427a038b83452dcc780021326c41efad71d50a025602bb2afa61d7551948a3fd",
-    "rationale": "#118 review (2026-12-13). Ollama 0.40.22 is the latest stable vendor image and bundles libssl3t64 3.0.13-0ubuntu3.18. The report lists no fixed version. Compose publishes Ollama on loopback. Local model input and outbound downloads still use the vendor environment. Recheck the Ubuntu package in the next stable Ollama build.",
-    "expires": "2027-01-04"
+    "target": "ollama/ollama:0.40.25@sha256:151985a4d3005beb98698707ed1b55f71b891cf339c8af3e8917e63e52694931",
+    "rationale": "December 2026 advisory review. libssl3t64 3.0.13-0ubuntu3.18 is inside the vendor's own Ollama 0.40.25 image, the stable image with the fewest advisories. The report lists no fixed version. No newer settled Ollama image is available yet. Level 3 only. Reviewed under the maintainer's standing ruling of 2026-09-28. Recheck the next stable Ollama image.",
+    "expires": "2027-02-03"
   },
   {
     "ecosystem": "ubuntu",
     "package": "libssl3t64",
     "version": "3.0.13-0ubuntu3.18",
     "advisory": "CVE-2026-95690",
-    "target": "ollama/ollama:0.40.22@sha256:427a038b83452dcc780021326c41efad71d50a025602bb2afa61d7551948a3fd",
-    "rationale": "#118 review (2026-12-13). Ollama 0.40.22 is the latest stable vendor image and bundles libssl3t64 3.0.13-0ubuntu3.18. The report lists no fixed version. Compose publishes Ollama on loopback. Local model input and outbound downloads still use the vendor environment. Recheck the Ubuntu package in the next stable Ollama build.",
-    "expires": "2027-01-04"
+    "target": "ollama/ollama:0.40.25@sha256:151985a4d3005beb98698707ed1b55f71b891cf339c8af3e8917e63e52694931",
+    "rationale": "December 2026 advisory review. libssl3t64 3.0.13-0ubuntu3.18 is inside the vendor's own Ollama 0.40.25 image, the stable image with the fewest advisories. The report lists no fixed version. No newer settled Ollama image is available yet. Level 3 only. Reviewed under the maintainer's standing ruling of 2026-09-28. Recheck the next stable Ollama image.",
+    "expires": "2027-02-03"
   },
   {
     "ecosystem": "ubuntu",
     "package": "libstdc++6",
-    "version": "14.2.0-4ubuntu2~24.04.1",
-    "advisory": "CVE-2026-102010",
-    "target": "ollama/ollama:0.40.22@sha256:427a038b83452dcc780021326c41efad71d50a025602bb2afa61d7551948a3fd",
-    "rationale": "#118 review (2026-12-13). Ollama 0.40.22 is the latest stable vendor image and bundles libstdc++6 14.2.0-4ubuntu2~24.04.1. Reported fix in 14.2.0-4ubuntu2~24.04.2. Compose publishes Ollama on loopback. Local model input and outbound downloads still use the vendor environment. Recheck the Ubuntu package in the next stable Ollama build.",
-    "expires": "2027-01-04"
-  },
-  {
-    "ecosystem": "ubuntu",
-    "package": "libstdc++6",
-    "version": "14.2.0-4ubuntu2~24.04.1",
+    "version": "14.2.0-4ubuntu2~24.04.2",
     "advisory": "CVE-2026-114690",
-    "target": "ollama/ollama:0.40.22@sha256:427a038b83452dcc780021326c41efad71d50a025602bb2afa61d7551948a3fd",
-    "rationale": "#118 review (2026-12-13). Ollama 0.40.22 is the latest stable vendor image and bundles libstdc++6 14.2.0-4ubuntu2~24.04.1. The report lists no fixed version. Compose publishes Ollama on loopback. Local model input and outbound downloads still use the vendor environment. Recheck the Ubuntu package in the next stable Ollama build.",
-    "expires": "2027-01-04"
+    "target": "ollama/ollama:0.40.25@sha256:151985a4d3005beb98698707ed1b55f71b891cf339c8af3e8917e63e52694931",
+    "rationale": "December 2026 advisory review. libstdc++6 14.2.0-4ubuntu2~24.04.2 is inside the vendor's own Ollama 0.40.25 image, the stable image with the fewest advisories. The report lists no fixed version. No newer settled Ollama image is available yet. Level 3 only. Reviewed under the maintainer's standing ruling of 2026-09-28. Recheck the next stable Ollama image.",
+    "expires": "2027-02-03"
   },
   {
     "ecosystem": "ubuntu",
     "package": "libstdc++6",
-    "version": "14.2.0-4ubuntu2~24.04.1",
+    "version": "14.2.0-4ubuntu2~24.04.2",
     "advisory": "CVE-2026-114691",
-    "target": "ollama/ollama:0.40.22@sha256:427a038b83452dcc780021326c41efad71d50a025602bb2afa61d7551948a3fd",
-    "rationale": "#118 review (2026-12-13). Ollama 0.40.22 is the latest stable vendor image and bundles libstdc++6 14.2.0-4ubuntu2~24.04.1. The report lists no fixed version. Compose publishes Ollama on loopback. Local model input and outbound downloads still use the vendor environment. Recheck the Ubuntu package in the next stable Ollama build.",
-    "expires": "2027-01-04"
+    "target": "ollama/ollama:0.40.25@sha256:151985a4d3005beb98698707ed1b55f71b891cf339c8af3e8917e63e52694931",
+    "rationale": "December 2026 advisory review. libstdc++6 14.2.0-4ubuntu2~24.04.2 is inside the vendor's own Ollama 0.40.25 image, the stable image with the fewest advisories. The report lists no fixed version. No newer settled Ollama image is available yet. Level 3 only. Reviewed under the maintainer's standing ruling of 2026-09-28. Recheck the next stable Ollama image.",
+    "expires": "2027-02-03"
   },
   {
     "ecosystem": "ubuntu",
     "package": "libstdc++6",
-    "version": "14.2.0-4ubuntu2~24.04.1",
+    "version": "14.2.0-4ubuntu2~24.04.2",
     "advisory": "CVE-2026-115455",
-    "target": "ollama/ollama:0.40.22@sha256:427a038b83452dcc780021326c41efad71d50a025602bb2afa61d7551948a3fd",
-    "rationale": "#118 review (2026-12-13). Ollama 0.40.22 is the latest stable vendor image and bundles libstdc++6 14.2.0-4ubuntu2~24.04.1. The report lists no fixed version. Compose publishes Ollama on loopback. Local model input and outbound downloads still use the vendor environment. Recheck the Ubuntu package in the next stable Ollama build.",
-    "expires": "2027-01-04"
+    "target": "ollama/ollama:0.40.25@sha256:151985a4d3005beb98698707ed1b55f71b891cf339c8af3e8917e63e52694931",
+    "rationale": "December 2026 advisory review. libstdc++6 14.2.0-4ubuntu2~24.04.2 is inside the vendor's own Ollama 0.40.25 image, the stable image with the fewest advisories. The report lists no fixed version. No newer settled Ollama image is available yet. Level 3 only. Reviewed under the maintainer's standing ruling of 2026-09-28. Recheck the next stable Ollama image.",
+    "expires": "2027-02-03"
   },
   {
     "ecosystem": "ubuntu",
     "package": "libstdc++6",
-    "version": "14.2.0-4ubuntu2~24.04.1",
+    "version": "14.2.0-4ubuntu2~24.04.2",
     "advisory": "CVE-2026-115456",
-    "target": "ollama/ollama:0.40.22@sha256:427a038b83452dcc780021326c41efad71d50a025602bb2afa61d7551948a3fd",
-    "rationale": "#118 review (2026-12-13). Ollama 0.40.22 is the latest stable vendor image and bundles libstdc++6 14.2.0-4ubuntu2~24.04.1. The report lists no fixed version. Compose publishes Ollama on loopback. Local model input and outbound downloads still use the vendor environment. Recheck the Ubuntu package in the next stable Ollama build.",
-    "expires": "2027-01-04"
+    "target": "ollama/ollama:0.40.25@sha256:151985a4d3005beb98698707ed1b55f71b891cf339c8af3e8917e63e52694931",
+    "rationale": "December 2026 advisory review. libstdc++6 14.2.0-4ubuntu2~24.04.2 is inside the vendor's own Ollama 0.40.25 image, the stable image with the fewest advisories. The report lists no fixed version. No newer settled Ollama image is available yet. Level 3 only. Reviewed under the maintainer's standing ruling of 2026-09-28. Recheck the next stable Ollama image.",
+    "expires": "2027-02-03"
   },
   {
     "ecosystem": "ubuntu",
     "package": "libstdc++6",
-    "version": "14.2.0-4ubuntu2~24.04.1",
+    "version": "14.2.0-4ubuntu2~24.04.2",
     "advisory": "CVE-2026-125709",
-    "target": "ollama/ollama:0.40.22@sha256:427a038b83452dcc780021326c41efad71d50a025602bb2afa61d7551948a3fd",
-    "rationale": "#118 review (2026-12-13). Ollama 0.40.22 is the latest stable vendor image and bundles libstdc++6 14.2.0-4ubuntu2~24.04.1. The report lists no fixed version. Compose publishes Ollama on loopback. Local model input and outbound downloads still use the vendor environment. Recheck the Ubuntu package in the next stable Ollama build.",
-    "expires": "2027-01-04"
-  },
-  {
-    "ecosystem": "ubuntu",
-    "package": "libsystemd0",
-    "version": "255.4-1ubuntu8.19",
-    "advisory": "CVE-2026-121876",
-    "target": "ollama/ollama:0.40.22@sha256:427a038b83452dcc780021326c41efad71d50a025602bb2afa61d7551948a3fd",
-    "rationale": "#118 review (2026-12-13). Ollama 0.40.22 is the latest stable vendor image and bundles libsystemd0 255.4-1ubuntu8.19. The report lists no fixed version. Compose publishes Ollama on loopback. Local model input and outbound downloads still use the vendor environment. Recheck the Ubuntu package in the next stable Ollama build.",
-    "expires": "2027-01-04"
+    "target": "ollama/ollama:0.40.25@sha256:151985a4d3005beb98698707ed1b55f71b891cf339c8af3e8917e63e52694931",
+    "rationale": "December 2026 advisory review. libstdc++6 14.2.0-4ubuntu2~24.04.2 is inside the vendor's own Ollama 0.40.25 image, the stable image with the fewest advisories. The report lists no fixed version. No newer settled Ollama image is available yet. Level 3 only. Reviewed under the maintainer's standing ruling of 2026-09-28. Recheck the next stable Ollama image.",
+    "expires": "2027-02-03"
   },
   {
     "ecosystem": "ubuntu",
     "package": "libsystemd0",
     "version": "255.4-1ubuntu8.19",
     "advisory": "CVE-2026-40228",
-    "target": "ollama/ollama:0.40.22@sha256:427a038b83452dcc780021326c41efad71d50a025602bb2afa61d7551948a3fd",
-    "rationale": "#118 review (2026-12-13). Ollama 0.40.22 is the latest stable vendor image and bundles libsystemd0 255.4-1ubuntu8.19. The report lists no fixed version. Compose publishes Ollama on loopback. Local model input and outbound downloads still use the vendor environment. Recheck the Ubuntu package in the next stable Ollama build.",
-    "expires": "2027-01-04"
-  },
-  {
-    "ecosystem": "ubuntu",
-    "package": "libudev1",
-    "version": "255.4-1ubuntu8.19",
-    "advisory": "CVE-2026-121876",
-    "target": "ollama/ollama:0.40.22@sha256:427a038b83452dcc780021326c41efad71d50a025602bb2afa61d7551948a3fd",
-    "rationale": "#118 review (2026-12-13). Ollama 0.40.22 is the latest stable vendor image and bundles libudev1 255.4-1ubuntu8.19. The report lists no fixed version. Compose publishes Ollama on loopback. Local model input and outbound downloads still use the vendor environment. Recheck the Ubuntu package in the next stable Ollama build.",
-    "expires": "2027-01-04"
+    "target": "ollama/ollama:0.40.25@sha256:151985a4d3005beb98698707ed1b55f71b891cf339c8af3e8917e63e52694931",
+    "rationale": "December 2026 advisory review. libsystemd0 255.4-1ubuntu8.19 is inside the vendor's own Ollama 0.40.25 image, the stable image with the fewest advisories. The report lists no fixed version. No newer settled Ollama image is available yet. Level 3 only. Reviewed under the maintainer's standing ruling of 2026-09-28. Recheck the next stable Ollama image.",
+    "expires": "2027-02-03"
   },
   {
     "ecosystem": "ubuntu",
     "package": "libudev1",
     "version": "255.4-1ubuntu8.19",
     "advisory": "CVE-2026-40228",
-    "target": "ollama/ollama:0.40.22@sha256:427a038b83452dcc780021326c41efad71d50a025602bb2afa61d7551948a3fd",
-    "rationale": "#118 review (2026-12-13). Ollama 0.40.22 is the latest stable vendor image and bundles libudev1 255.4-1ubuntu8.19. The report lists no fixed version. Compose publishes Ollama on loopback. Local model input and outbound downloads still use the vendor environment. Recheck the Ubuntu package in the next stable Ollama build.",
-    "expires": "2027-01-04"
-  },
-  {
-    "ecosystem": "ubuntu",
-    "package": "libuuid1",
-    "version": "2.39.3-9ubuntu6.6",
-    "advisory": "CVE-2026-76642",
-    "target": "ollama/ollama:0.40.22@sha256:427a038b83452dcc780021326c41efad71d50a025602bb2afa61d7551948a3fd",
-    "rationale": "#118 review (2026-12-13). Ollama 0.40.22 is the latest stable vendor image and bundles libuuid1 2.39.3-9ubuntu6.6. Reported fix in 2.39.3-9ubuntu6.7. Compose publishes Ollama on loopback. Local model input and outbound downloads still use the vendor environment. Recheck the Ubuntu package in the next stable Ollama build.",
-    "expires": "2027-01-04"
+    "target": "ollama/ollama:0.40.25@sha256:151985a4d3005beb98698707ed1b55f71b891cf339c8af3e8917e63e52694931",
+    "rationale": "December 2026 advisory review. libudev1 255.4-1ubuntu8.19 is inside the vendor's own Ollama 0.40.25 image, the stable image with the fewest advisories. The report lists no fixed version. No newer settled Ollama image is available yet. Level 3 only. Reviewed under the maintainer's standing ruling of 2026-09-28. Recheck the next stable Ollama image.",
+    "expires": "2027-02-03"
   },
   {
     "ecosystem": "ubuntu",
     "package": "libxml2",
     "version": "2.9.14+dfsg-1.3ubuntu3.10",
     "advisory": "CVE-2026-137067",
-    "target": "ollama/ollama:0.40.22@sha256:427a038b83452dcc780021326c41efad71d50a025602bb2afa61d7551948a3fd",
-    "rationale": "#118 review (2026-12-13). Ollama 0.40.22 is the latest stable vendor image and bundles libxml2 2.9.14+dfsg-1.3ubuntu3.10. The report lists no fixed version. Compose publishes Ollama on loopback. Local model input and outbound downloads still use the vendor environment. Recheck the Ubuntu package in the next stable Ollama build.",
-    "expires": "2027-01-04"
+    "target": "ollama/ollama:0.40.25@sha256:151985a4d3005beb98698707ed1b55f71b891cf339c8af3e8917e63e52694931",
+    "rationale": "December 2026 advisory review. libxml2 2.9.14+dfsg-1.3ubuntu3.10 is inside the vendor's own Ollama 0.40.25 image, the stable image with the fewest advisories. The report lists no fixed version. No newer settled Ollama image is available yet. Level 3 only. Reviewed under the maintainer's standing ruling of 2026-09-28. Recheck the next stable Ollama image.",
+    "expires": "2027-02-03"
   },
   {
     "ecosystem": "ubuntu",
     "package": "libxml2",
     "version": "2.9.14+dfsg-1.3ubuntu3.10",
     "advisory": "CVE-2026-137068",
-    "target": "ollama/ollama:0.40.22@sha256:427a038b83452dcc780021326c41efad71d50a025602bb2afa61d7551948a3fd",
-    "rationale": "#118 review (2026-12-13). Ollama 0.40.22 is the latest stable vendor image and bundles libxml2 2.9.14+dfsg-1.3ubuntu3.10. The report lists no fixed version. Compose publishes Ollama on loopback. Local model input and outbound downloads still use the vendor environment. Recheck the Ubuntu package in the next stable Ollama build.",
-    "expires": "2027-01-04"
+    "target": "ollama/ollama:0.40.25@sha256:151985a4d3005beb98698707ed1b55f71b891cf339c8af3e8917e63e52694931",
+    "rationale": "December 2026 advisory review. libxml2 2.9.14+dfsg-1.3ubuntu3.10 is inside the vendor's own Ollama 0.40.25 image, the stable image with the fewest advisories. The report lists no fixed version. No newer settled Ollama image is available yet. Level 3 only. Reviewed under the maintainer's standing ruling of 2026-09-28. Recheck the next stable Ollama image.",
+    "expires": "2027-02-03"
   },
   {
     "ecosystem": "ubuntu",
     "package": "libxml2",
     "version": "2.9.14+dfsg-1.3ubuntu3.10",
     "advisory": "CVE-2026-137069",
-    "target": "ollama/ollama:0.40.22@sha256:427a038b83452dcc780021326c41efad71d50a025602bb2afa61d7551948a3fd",
-    "rationale": "#118 review (2026-12-13). Ollama 0.40.22 is the latest stable vendor image and bundles libxml2 2.9.14+dfsg-1.3ubuntu3.10. The report lists no fixed version. Compose publishes Ollama on loopback. Local model input and outbound downloads still use the vendor environment. Recheck the Ubuntu package in the next stable Ollama build.",
-    "expires": "2027-01-04"
+    "target": "ollama/ollama:0.40.25@sha256:151985a4d3005beb98698707ed1b55f71b891cf339c8af3e8917e63e52694931",
+    "rationale": "December 2026 advisory review. libxml2 2.9.14+dfsg-1.3ubuntu3.10 is inside the vendor's own Ollama 0.40.25 image, the stable image with the fewest advisories. The report lists no fixed version. No newer settled Ollama image is available yet. Level 3 only. Reviewed under the maintainer's standing ruling of 2026-09-28. Recheck the next stable Ollama image.",
+    "expires": "2027-02-03"
   },
   {
     "ecosystem": "ubuntu",
     "package": "libxml2",
     "version": "2.9.14+dfsg-1.3ubuntu3.10",
     "advisory": "CVE-2026-137072",
-    "target": "ollama/ollama:0.40.22@sha256:427a038b83452dcc780021326c41efad71d50a025602bb2afa61d7551948a3fd",
-    "rationale": "#118 review (2026-12-13). Ollama 0.40.22 is the latest stable vendor image and bundles libxml2 2.9.14+dfsg-1.3ubuntu3.10. The report lists no fixed version. Compose publishes Ollama on loopback. Local model input and outbound downloads still use the vendor environment. Recheck the Ubuntu package in the next stable Ollama build.",
-    "expires": "2027-01-04"
+    "target": "ollama/ollama:0.40.25@sha256:151985a4d3005beb98698707ed1b55f71b891cf339c8af3e8917e63e52694931",
+    "rationale": "December 2026 advisory review. libxml2 2.9.14+dfsg-1.3ubuntu3.10 is inside the vendor's own Ollama 0.40.25 image, the stable image with the fewest advisories. The report lists no fixed version. No newer settled Ollama image is available yet. Level 3 only. Reviewed under the maintainer's standing ruling of 2026-09-28. Recheck the next stable Ollama image.",
+    "expires": "2027-02-03"
   },
   {
     "ecosystem": "ubuntu",
     "package": "libxml2",
     "version": "2.9.14+dfsg-1.3ubuntu3.10",
     "advisory": "CVE-2026-137073",
-    "target": "ollama/ollama:0.40.22@sha256:427a038b83452dcc780021326c41efad71d50a025602bb2afa61d7551948a3fd",
-    "rationale": "#118 review (2026-12-13). Ollama 0.40.22 is the latest stable vendor image and bundles libxml2 2.9.14+dfsg-1.3ubuntu3.10. The report lists no fixed version. Compose publishes Ollama on loopback. Local model input and outbound downloads still use the vendor environment. Recheck the Ubuntu package in the next stable Ollama build.",
-    "expires": "2027-01-04"
+    "target": "ollama/ollama:0.40.25@sha256:151985a4d3005beb98698707ed1b55f71b891cf339c8af3e8917e63e52694931",
+    "rationale": "December 2026 advisory review. libxml2 2.9.14+dfsg-1.3ubuntu3.10 is inside the vendor's own Ollama 0.40.25 image, the stable image with the fewest advisories. The report lists no fixed version. No newer settled Ollama image is available yet. Level 3 only. Reviewed under the maintainer's standing ruling of 2026-09-28. Recheck the next stable Ollama image.",
+    "expires": "2027-02-03"
   },
   {
     "ecosystem": "ubuntu",
     "package": "libxml2",
     "version": "2.9.14+dfsg-1.3ubuntu3.10",
     "advisory": "CVE-2026-137074",
-    "target": "ollama/ollama:0.40.22@sha256:427a038b83452dcc780021326c41efad71d50a025602bb2afa61d7551948a3fd",
-    "rationale": "#118 review (2026-12-13). Ollama 0.40.22 is the latest stable vendor image and bundles libxml2 2.9.14+dfsg-1.3ubuntu3.10. The report lists no fixed version. Compose publishes Ollama on loopback. Local model input and outbound downloads still use the vendor environment. Recheck the Ubuntu package in the next stable Ollama build.",
-    "expires": "2027-01-04"
+    "target": "ollama/ollama:0.40.25@sha256:151985a4d3005beb98698707ed1b55f71b891cf339c8af3e8917e63e52694931",
+    "rationale": "December 2026 advisory review. libxml2 2.9.14+dfsg-1.3ubuntu3.10 is inside the vendor's own Ollama 0.40.25 image, the stable image with the fewest advisories. The report lists no fixed version. No newer settled Ollama image is available yet. Level 3 only. Reviewed under the maintainer's standing ruling of 2026-09-28. Recheck the next stable Ollama image.",
+    "expires": "2027-02-03"
   },
   {
     "ecosystem": "ubuntu",
     "package": "libxml2",
     "version": "2.9.14+dfsg-1.3ubuntu3.10",
     "advisory": "CVE-2026-137075",
-    "target": "ollama/ollama:0.40.22@sha256:427a038b83452dcc780021326c41efad71d50a025602bb2afa61d7551948a3fd",
-    "rationale": "#118 review (2026-12-13). Ollama 0.40.22 is the latest stable vendor image and bundles libxml2 2.9.14+dfsg-1.3ubuntu3.10. The report lists no fixed version. Compose publishes Ollama on loopback. Local model input and outbound downloads still use the vendor environment. Recheck the Ubuntu package in the next stable Ollama build.",
-    "expires": "2027-01-04"
+    "target": "ollama/ollama:0.40.25@sha256:151985a4d3005beb98698707ed1b55f71b891cf339c8af3e8917e63e52694931",
+    "rationale": "December 2026 advisory review. libxml2 2.9.14+dfsg-1.3ubuntu3.10 is inside the vendor's own Ollama 0.40.25 image, the stable image with the fewest advisories. The report lists no fixed version. No newer settled Ollama image is available yet. Level 3 only. Reviewed under the maintainer's standing ruling of 2026-09-28. Recheck the next stable Ollama image.",
+    "expires": "2027-02-03"
   },
   {
     "ecosystem": "ubuntu",
     "package": "libxml2",
     "version": "2.9.14+dfsg-1.3ubuntu3.10",
     "advisory": "CVE-2026-137082",
-    "target": "ollama/ollama:0.40.22@sha256:427a038b83452dcc780021326c41efad71d50a025602bb2afa61d7551948a3fd",
-    "rationale": "#118 review (2026-12-13). Ollama 0.40.22 is the latest stable vendor image and bundles libxml2 2.9.14+dfsg-1.3ubuntu3.10. The report lists no fixed version. Compose publishes Ollama on loopback. Local model input and outbound downloads still use the vendor environment. Recheck the Ubuntu package in the next stable Ollama build.",
-    "expires": "2027-01-04"
+    "target": "ollama/ollama:0.40.25@sha256:151985a4d3005beb98698707ed1b55f71b891cf339c8af3e8917e63e52694931",
+    "rationale": "December 2026 advisory review. libxml2 2.9.14+dfsg-1.3ubuntu3.10 is inside the vendor's own Ollama 0.40.25 image, the stable image with the fewest advisories. The report lists no fixed version. No newer settled Ollama image is available yet. Level 3 only. Reviewed under the maintainer's standing ruling of 2026-09-28. Recheck the next stable Ollama image.",
+    "expires": "2027-02-03"
   },
   {
     "ecosystem": "ubuntu",
-    "package": "libzstd1",
-    "version": "1.5.5+dfsg2-2build1.1",
-    "advisory": "CVE-2026-124851",
-    "target": "ollama/ollama:0.40.22@sha256:427a038b83452dcc780021326c41efad71d50a025602bb2afa61d7551948a3fd",
-    "rationale": "#118 review (2026-12-13). Ollama 0.40.22 is the latest stable vendor image and bundles libzstd1 1.5.5+dfsg2-2build1.1. Reported fix in 1.5.5+dfsg2-2ubuntu0.1. Compose publishes Ollama on loopback. Local model input and outbound downloads still use the vendor environment. Recheck the Ubuntu package in the next stable Ollama build.",
-    "expires": "2027-01-04"
+    "package": "login",
+    "version": "1:4.13+dfsg1-4ubuntu3.2",
+    "advisory": "CVE-2026-150246",
+    "target": "ollama/ollama:0.40.25@sha256:151985a4d3005beb98698707ed1b55f71b891cf339c8af3e8917e63e52694931",
+    "rationale": "December 2026 advisory review. login 1:4.13+dfsg1-4ubuntu3.2 is inside the vendor's own Ollama 0.40.25 image, the stable image with the fewest advisories. Reported package fix in 1:4.13+dfsg1-4ubuntu3.4. No newer settled Ollama image is available yet. Level 3 only. Reviewed under the maintainer's standing ruling of 2026-09-28. Recheck the next stable Ollama image.",
+    "expires": "2027-02-03"
   },
   {
     "ecosystem": "ubuntu",
     "package": "login",
     "version": "1:4.13+dfsg1-4ubuntu3.2",
     "advisory": "CVE-2024-56433",
-    "target": "ollama/ollama:0.40.22@sha256:427a038b83452dcc780021326c41efad71d50a025602bb2afa61d7551948a3fd",
-    "rationale": "#118 review (2026-12-13). Ollama 0.40.22 is the latest stable vendor image and bundles login 1:4.13+dfsg1-4ubuntu3.2. The report lists no fixed version. Compose publishes Ollama on loopback. Local model input and outbound downloads still use the vendor environment. Recheck the Ubuntu package in the next stable Ollama build.",
-    "expires": "2027-01-04"
-  },
-  {
-    "ecosystem": "ubuntu",
-    "package": "mount",
-    "version": "2.39.3-9ubuntu6.6",
-    "advisory": "CVE-2026-76642",
-    "target": "ollama/ollama:0.40.22@sha256:427a038b83452dcc780021326c41efad71d50a025602bb2afa61d7551948a3fd",
-    "rationale": "#118 review (2026-12-13). Ollama 0.40.22 is the latest stable vendor image and bundles mount 2.39.3-9ubuntu6.6. Reported fix in 2.39.3-9ubuntu6.7. Compose publishes Ollama on loopback. Local model input and outbound downloads still use the vendor environment. Recheck the Ubuntu package in the next stable Ollama build.",
-    "expires": "2027-01-04"
+    "target": "ollama/ollama:0.40.25@sha256:151985a4d3005beb98698707ed1b55f71b891cf339c8af3e8917e63e52694931",
+    "rationale": "December 2026 advisory review. login 1:4.13+dfsg1-4ubuntu3.2 is inside the vendor's own Ollama 0.40.25 image, the stable image with the fewest advisories. The report lists no fixed version. No newer settled Ollama image is available yet. Level 3 only. Reviewed under the maintainer's standing ruling of 2026-09-28. Recheck the next stable Ollama image.",
+    "expires": "2027-02-03"
   },
   {
     "ecosystem": "ubuntu",
     "package": "openssl",
     "version": "3.0.13-0ubuntu3.18",
     "advisory": "CVE-2026-120666",
-    "target": "ollama/ollama:0.40.22@sha256:427a038b83452dcc780021326c41efad71d50a025602bb2afa61d7551948a3fd",
-    "rationale": "#118 review (2026-12-13). Ollama 0.40.22 is the latest stable vendor image and bundles openssl 3.0.13-0ubuntu3.18. The report lists no fixed version. Compose publishes Ollama on loopback. Local model input and outbound downloads still use the vendor environment. Recheck the Ubuntu package in the next stable Ollama build.",
-    "expires": "2027-01-04"
+    "target": "ollama/ollama:0.40.25@sha256:151985a4d3005beb98698707ed1b55f71b891cf339c8af3e8917e63e52694931",
+    "rationale": "December 2026 advisory review. openssl 3.0.13-0ubuntu3.18 is inside the vendor's own Ollama 0.40.25 image, the stable image with the fewest advisories. The report lists no fixed version. No newer settled Ollama image is available yet. Level 3 only. Reviewed under the maintainer's standing ruling of 2026-09-28. Recheck the next stable Ollama image.",
+    "expires": "2027-02-03"
   },
   {
     "ecosystem": "ubuntu",
     "package": "openssl",
     "version": "3.0.13-0ubuntu3.18",
     "advisory": "CVE-2026-121481",
-    "target": "ollama/ollama:0.40.22@sha256:427a038b83452dcc780021326c41efad71d50a025602bb2afa61d7551948a3fd",
-    "rationale": "#118 review (2026-12-13). Ollama 0.40.22 is the latest stable vendor image and bundles openssl 3.0.13-0ubuntu3.18. The report lists no fixed version. Compose publishes Ollama on loopback. Local model input and outbound downloads still use the vendor environment. Recheck the Ubuntu package in the next stable Ollama build.",
-    "expires": "2027-01-04"
+    "target": "ollama/ollama:0.40.25@sha256:151985a4d3005beb98698707ed1b55f71b891cf339c8af3e8917e63e52694931",
+    "rationale": "December 2026 advisory review. openssl 3.0.13-0ubuntu3.18 is inside the vendor's own Ollama 0.40.25 image, the stable image with the fewest advisories. The report lists no fixed version. No newer settled Ollama image is available yet. Level 3 only. Reviewed under the maintainer's standing ruling of 2026-09-28. Recheck the next stable Ollama image.",
+    "expires": "2027-02-03"
   },
   {
     "ecosystem": "ubuntu",
     "package": "openssl",
     "version": "3.0.13-0ubuntu3.18",
     "advisory": "CVE-2026-95690",
-    "target": "ollama/ollama:0.40.22@sha256:427a038b83452dcc780021326c41efad71d50a025602bb2afa61d7551948a3fd",
-    "rationale": "#118 review (2026-12-13). Ollama 0.40.22 is the latest stable vendor image and bundles openssl 3.0.13-0ubuntu3.18. The report lists no fixed version. Compose publishes Ollama on loopback. Local model input and outbound downloads still use the vendor environment. Recheck the Ubuntu package in the next stable Ollama build.",
-    "expires": "2027-01-04"
+    "target": "ollama/ollama:0.40.25@sha256:151985a4d3005beb98698707ed1b55f71b891cf339c8af3e8917e63e52694931",
+    "rationale": "December 2026 advisory review. openssl 3.0.13-0ubuntu3.18 is inside the vendor's own Ollama 0.40.25 image, the stable image with the fewest advisories. The report lists no fixed version. No newer settled Ollama image is available yet. Level 3 only. Reviewed under the maintainer's standing ruling of 2026-09-28. Recheck the next stable Ollama image.",
+    "expires": "2027-02-03"
+  },
+  {
+    "ecosystem": "ubuntu",
+    "package": "passwd",
+    "version": "1:4.13+dfsg1-4ubuntu3.2",
+    "advisory": "CVE-2026-150246",
+    "target": "ollama/ollama:0.40.25@sha256:151985a4d3005beb98698707ed1b55f71b891cf339c8af3e8917e63e52694931",
+    "rationale": "December 2026 advisory review. passwd 1:4.13+dfsg1-4ubuntu3.2 is inside the vendor's own Ollama 0.40.25 image, the stable image with the fewest advisories. Reported package fix in 1:4.13+dfsg1-4ubuntu3.4. No newer settled Ollama image is available yet. Level 3 only. Reviewed under the maintainer's standing ruling of 2026-09-28. Recheck the next stable Ollama image.",
+    "expires": "2027-02-03"
   },
   {
     "ecosystem": "ubuntu",
     "package": "passwd",
     "version": "1:4.13+dfsg1-4ubuntu3.2",
     "advisory": "CVE-2024-56433",
-    "target": "ollama/ollama:0.40.22@sha256:427a038b83452dcc780021326c41efad71d50a025602bb2afa61d7551948a3fd",
-    "rationale": "#118 review (2026-12-13). Ollama 0.40.22 is the latest stable vendor image and bundles passwd 1:4.13+dfsg1-4ubuntu3.2. The report lists no fixed version. Compose publishes Ollama on loopback. Local model input and outbound downloads still use the vendor environment. Recheck the Ubuntu package in the next stable Ollama build.",
-    "expires": "2027-01-04"
+    "target": "ollama/ollama:0.40.25@sha256:151985a4d3005beb98698707ed1b55f71b891cf339c8af3e8917e63e52694931",
+    "rationale": "December 2026 advisory review. passwd 1:4.13+dfsg1-4ubuntu3.2 is inside the vendor's own Ollama 0.40.25 image, the stable image with the fewest advisories. The report lists no fixed version. No newer settled Ollama image is available yet. Level 3 only. Reviewed under the maintainer's standing ruling of 2026-09-28. Recheck the next stable Ollama image.",
+    "expires": "2027-02-03"
+  },
+  {
+    "ecosystem": "ubuntu",
+    "package": "perl-base",
+    "version": "5.38.2-3.2ubuntu0.7",
+    "advisory": "CVE-2026-139841",
+    "target": "ollama/ollama:0.40.25@sha256:151985a4d3005beb98698707ed1b55f71b891cf339c8af3e8917e63e52694931",
+    "rationale": "December 2026 advisory review. perl-base 5.38.2-3.2ubuntu0.7 is inside the vendor's own Ollama 0.40.25 image, the stable image with the fewest advisories. Reported package fix in 5.38.2-3.2ubuntu0.9. No newer settled Ollama image is available yet. Level 3 only. Reviewed under the maintainer's standing ruling of 2026-09-28. Recheck the next stable Ollama image.",
+    "expires": "2027-02-03"
+  },
+  {
+    "ecosystem": "ubuntu",
+    "package": "perl-base",
+    "version": "5.38.2-3.2ubuntu0.7",
+    "advisory": "CVE-2026-139842",
+    "target": "ollama/ollama:0.40.25@sha256:151985a4d3005beb98698707ed1b55f71b891cf339c8af3e8917e63e52694931",
+    "rationale": "December 2026 advisory review. perl-base 5.38.2-3.2ubuntu0.7 is inside the vendor's own Ollama 0.40.25 image, the stable image with the fewest advisories. Reported package fix in 5.38.2-3.2ubuntu0.9. No newer settled Ollama image is available yet. Level 3 only. Reviewed under the maintainer's standing ruling of 2026-09-28. Recheck the next stable Ollama image.",
+    "expires": "2027-02-03"
+  },
+  {
+    "ecosystem": "ubuntu",
+    "package": "perl-base",
+    "version": "5.38.2-3.2ubuntu0.7",
+    "advisory": "CVE-2026-139843",
+    "target": "ollama/ollama:0.40.25@sha256:151985a4d3005beb98698707ed1b55f71b891cf339c8af3e8917e63e52694931",
+    "rationale": "December 2026 advisory review. perl-base 5.38.2-3.2ubuntu0.7 is inside the vendor's own Ollama 0.40.25 image, the stable image with the fewest advisories. Reported package fix in 5.38.2-3.2ubuntu0.9. No newer settled Ollama image is available yet. Level 3 only. Reviewed under the maintainer's standing ruling of 2026-09-28. Recheck the next stable Ollama image.",
+    "expires": "2027-02-03"
+  },
+  {
+    "ecosystem": "ubuntu",
+    "package": "perl-base",
+    "version": "5.38.2-3.2ubuntu0.7",
+    "advisory": "CVE-2026-139845",
+    "target": "ollama/ollama:0.40.25@sha256:151985a4d3005beb98698707ed1b55f71b891cf339c8af3e8917e63e52694931",
+    "rationale": "December 2026 advisory review. perl-base 5.38.2-3.2ubuntu0.7 is inside the vendor's own Ollama 0.40.25 image, the stable image with the fewest advisories. Reported package fix in 5.38.2-3.2ubuntu0.9. No newer settled Ollama image is available yet. Level 3 only. Reviewed under the maintainer's standing ruling of 2026-09-28. Recheck the next stable Ollama image.",
+    "expires": "2027-02-03"
   },
   {
     "ecosystem": "ubuntu",
     "package": "perl-base",
     "version": "5.38.2-3.2ubuntu0.7",
     "advisory": "CVE-2026-148636",
-    "target": "ollama/ollama:0.40.22@sha256:427a038b83452dcc780021326c41efad71d50a025602bb2afa61d7551948a3fd",
-    "rationale": "#118 review (2026-12-13). Ollama 0.40.22 is the latest stable vendor image and bundles perl-base 5.38.2-3.2ubuntu0.7. The report lists no fixed version. Compose publishes Ollama on loopback. Local model input and outbound downloads still use the vendor environment. Recheck the Ubuntu package in the next stable Ollama build.",
-    "expires": "2027-01-04"
+    "target": "ollama/ollama:0.40.25@sha256:151985a4d3005beb98698707ed1b55f71b891cf339c8af3e8917e63e52694931",
+    "rationale": "December 2026 advisory review. perl-base 5.38.2-3.2ubuntu0.7 is inside the vendor's own Ollama 0.40.25 image, the stable image with the fewest advisories. Reported package fix in 5.38.2-3.2ubuntu0.8. No newer settled Ollama image is available yet. Level 3 only. Reviewed under the maintainer's standing ruling of 2026-09-28. Recheck the next stable Ollama image.",
+    "expires": "2027-02-03"
+  },
+  {
+    "ecosystem": "ubuntu",
+    "package": "perl-base",
+    "version": "5.38.2-3.2ubuntu0.7",
+    "advisory": "CVE-2026-151128",
+    "target": "ollama/ollama:0.40.25@sha256:151985a4d3005beb98698707ed1b55f71b891cf339c8af3e8917e63e52694931",
+    "rationale": "December 2026 advisory review. perl-base 5.38.2-3.2ubuntu0.7 is inside the vendor's own Ollama 0.40.25 image, the stable image with the fewest advisories. Reported package fix in 5.38.2-3.2ubuntu0.9. No newer settled Ollama image is available yet. Level 3 only. Reviewed under the maintainer's standing ruling of 2026-09-28. Recheck the next stable Ollama image.",
+    "expires": "2027-02-03"
+  },
+  {
+    "ecosystem": "ubuntu",
+    "package": "perl-base",
+    "version": "5.38.2-3.2ubuntu0.7",
+    "advisory": "CVE-2026-151129",
+    "target": "ollama/ollama:0.40.25@sha256:151985a4d3005beb98698707ed1b55f71b891cf339c8af3e8917e63e52694931",
+    "rationale": "December 2026 advisory review. perl-base 5.38.2-3.2ubuntu0.7 is inside the vendor's own Ollama 0.40.25 image, the stable image with the fewest advisories. Reported package fix in 5.38.2-3.2ubuntu0.9. No newer settled Ollama image is available yet. Level 3 only. Reviewed under the maintainer's standing ruling of 2026-09-28. Recheck the next stable Ollama image.",
+    "expires": "2027-02-03"
   },
   {
     "ecosystem": "ubuntu",
     "package": "perl-base",
     "version": "5.38.2-3.2ubuntu0.7",
     "advisory": "CVE-2026-40558",
-    "target": "ollama/ollama:0.40.22@sha256:427a038b83452dcc780021326c41efad71d50a025602bb2afa61d7551948a3fd",
-    "rationale": "#118 review (2026-12-13). Ollama 0.40.22 is the latest stable vendor image and bundles perl-base 5.38.2-3.2ubuntu0.7. The report lists no fixed version. Compose publishes Ollama on loopback. Local model input and outbound downloads still use the vendor environment. Recheck the Ubuntu package in the next stable Ollama build.",
-    "expires": "2027-01-04"
-  },
-  {
-    "ecosystem": "ubuntu",
-    "package": "tar",
-    "version": "1.35+dfsg-3ubuntu0.4",
-    "advisory": "CVE-2026-18477",
-    "target": "ollama/ollama:0.40.22@sha256:427a038b83452dcc780021326c41efad71d50a025602bb2afa61d7551948a3fd",
-    "rationale": "#118 review (2026-12-13). Ollama 0.40.22 is the latest stable vendor image and bundles tar 1.35+dfsg-3ubuntu0.4. Reported fix in 1.35+dfsg-3ubuntu0.5. Compose publishes Ollama on loopback. Local model input and outbound downloads still use the vendor environment. Recheck the Ubuntu package in the next stable Ollama build.",
-    "expires": "2027-01-04"
-  },
-  {
-    "ecosystem": "ubuntu",
-    "package": "tar",
-    "version": "1.35+dfsg-3ubuntu0.4",
-    "advisory": "CVE-2026-18508",
-    "target": "ollama/ollama:0.40.22@sha256:427a038b83452dcc780021326c41efad71d50a025602bb2afa61d7551948a3fd",
-    "rationale": "#118 review (2026-12-13). Ollama 0.40.22 is the latest stable vendor image and bundles tar 1.35+dfsg-3ubuntu0.4. Reported fix in 1.35+dfsg-3ubuntu0.5. Compose publishes Ollama on loopback. Local model input and outbound downloads still use the vendor environment. Recheck the Ubuntu package in the next stable Ollama build.",
-    "expires": "2027-01-04"
-  },
-  {
-    "ecosystem": "ubuntu",
-    "package": "util-linux",
-    "version": "2.39.3-9ubuntu6.6",
-    "advisory": "CVE-2026-76642",
-    "target": "ollama/ollama:0.40.22@sha256:427a038b83452dcc780021326c41efad71d50a025602bb2afa61d7551948a3fd",
-    "rationale": "#118 review (2026-12-13). Ollama 0.40.22 is the latest stable vendor image and bundles util-linux 2.39.3-9ubuntu6.6. Reported fix in 2.39.3-9ubuntu6.7. Compose publishes Ollama on loopback. Local model input and outbound downloads still use the vendor environment. Recheck the Ubuntu package in the next stable Ollama build.",
-    "expires": "2027-01-04"
-  },
-  {
-    "ecosystem": "gobinary",
-    "package": "golang.org/x/net",
-    "version": "v0.63.0",
-    "advisory": "CVE-2026-97044",
-    "target": "ollama/ollama:0.40.22@sha256:427a038b83452dcc780021326c41efad71d50a025602bb2afa61d7551948a3fd",
-    "rationale": "#118 review (2026-12-13). Ollama 0.40.22 is the latest stable vendor image and bundles golang.org/x/net v0.63.0. Reported fix in 0.64.0. Compose publishes Ollama on loopback. Ollama can still make outbound requests. These libraries are compiled into the vendor binary. Recheck the next stable Ollama build for a rebuilt binary.",
-    "expires": "2027-01-04"
-  },
-  {
-    "ecosystem": "gobinary",
-    "package": "golang.org/x/net",
-    "version": "v0.63.0",
-    "advisory": "CVE-2026-97047",
-    "target": "ollama/ollama:0.40.22@sha256:427a038b83452dcc780021326c41efad71d50a025602bb2afa61d7551948a3fd",
-    "rationale": "#118 review (2026-12-13). Ollama 0.40.22 is the latest stable vendor image and bundles golang.org/x/net v0.63.0. Reported fix in 0.64.0. Compose publishes Ollama on loopback. Ollama can still make outbound requests. These libraries are compiled into the vendor binary. Recheck the next stable Ollama build for a rebuilt binary.",
-    "expires": "2027-01-04"
-  },
-  {
-    "ecosystem": "gobinary",
-    "package": "stdlib",
-    "version": "v1.26.11",
-    "advisory": "CVE-2026-97044",
-    "target": "ollama/ollama:0.40.22@sha256:427a038b83452dcc780021326c41efad71d50a025602bb2afa61d7551948a3fd",
-    "rationale": "#118 review (2026-12-13). Ollama 0.40.22 is the latest stable vendor image and bundles stdlib v1.26.11. Reported fix in 1.26.12 or 1.27.5. Compose publishes Ollama on loopback. Ollama can still make outbound requests. These libraries are compiled into the vendor binary. Recheck the next stable Ollama build for a rebuilt binary.",
-    "expires": "2027-01-04"
-  },
-  {
-    "ecosystem": "gobinary",
-    "package": "stdlib",
-    "version": "v1.26.11",
-    "advisory": "CVE-2026-97047",
-    "target": "ollama/ollama:0.40.22@sha256:427a038b83452dcc780021326c41efad71d50a025602bb2afa61d7551948a3fd",
-    "rationale": "#118 review (2026-12-13). Ollama 0.40.22 is the latest stable vendor image and bundles stdlib v1.26.11. Reported fix in 1.26.12 or 1.27.5. Compose publishes Ollama on loopback. Ollama can still make outbound requests. These libraries are compiled into the vendor binary. Recheck the next stable Ollama build for a rebuilt binary.",
-    "expires": "2027-01-04"
-  },
-  {
-    "ecosystem": "gobinary",
-    "package": "stdlib",
-    "version": "v1.26.11",
-    "advisory": "CVE-2026-97048",
-    "target": "ollama/ollama:0.40.22@sha256:427a038b83452dcc780021326c41efad71d50a025602bb2afa61d7551948a3fd",
-    "rationale": "#118 review (2026-12-13). Ollama 0.40.22 is the latest stable vendor image and bundles stdlib v1.26.11. Reported fix in 1.26.12 or 1.27.5. Compose publishes Ollama on loopback. Ollama can still make outbound requests. These libraries are compiled into the vendor binary. Recheck the next stable Ollama build for a rebuilt binary.",
-    "expires": "2027-01-04"
-  },
-  {
-    "ecosystem": "gobinary",
-    "package": "stdlib",
-    "version": "v1.26.11",
-    "advisory": "CVE-2026-97049",
-    "target": "ollama/ollama:0.40.22@sha256:427a038b83452dcc780021326c41efad71d50a025602bb2afa61d7551948a3fd",
-    "rationale": "#118 review (2026-12-13). Ollama 0.40.22 is the latest stable vendor image and bundles stdlib v1.26.11. Reported fix in 1.26.12 or 1.27.5. Compose publishes Ollama on loopback. Ollama can still make outbound requests. These libraries are compiled into the vendor binary. Recheck the next stable Ollama build for a rebuilt binary.",
-    "expires": "2027-01-04"
-  },
-  {
-    "ecosystem": "gobinary",
-    "package": "stdlib",
-    "version": "v1.26.11",
-    "advisory": "CVE-2026-97053",
-    "target": "ollama/ollama:0.40.22@sha256:427a038b83452dcc780021326c41efad71d50a025602bb2afa61d7551948a3fd",
-    "rationale": "#118 review (2026-12-13). Ollama 0.40.22 is the latest stable vendor image and bundles stdlib v1.26.11. Reported fix in 1.26.12 or 1.27.5. Compose publishes Ollama on loopback. Ollama can still make outbound requests. These libraries are compiled into the vendor binary. Recheck the next stable Ollama build for a rebuilt binary.",
-    "expires": "2027-01-04"
+    "target": "ollama/ollama:0.40.25@sha256:151985a4d3005beb98698707ed1b55f71b891cf339c8af3e8917e63e52694931",
+    "rationale": "December 2026 advisory review. perl-base 5.38.2-3.2ubuntu0.7 is inside the vendor's own Ollama 0.40.25 image, the stable image with the fewest advisories. Reported package fix in 5.38.2-3.2ubuntu0.8~surge1. No newer settled Ollama image is available yet. Level 3 only. Reviewed under the maintainer's standing ruling of 2026-09-28. Recheck the next stable Ollama image.",
+    "expires": "2027-02-03"
   }
 ]
