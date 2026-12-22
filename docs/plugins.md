@@ -2,6 +2,26 @@
 
 Choose the client you work in. Install only its plugin. The coordinator can send a scoped task to another signed-in CLI without installing a second copy of the plugin there.
 
+## Ask your agent to install it
+
+Open your project in the client that should coordinate work. Paste this request. For a new Level 2 setup, add the names of the other clients it may use.
+
+```text
+Install the model-orchestrator plugin for yourself using
+https://github.com/aunysillyme/model-orchestrator/blob/main/docs/plugins.md
+Check your version and inspect this project's existing router first.
+Preserve the current coordinator, assignments, permissions and subscription limits.
+Show me what will change. Leave trust decisions and new hooks to me.
+If this is a new setup, use only this client unless I name others.
+Tell me if this client needs a different setup or a restart.
+Verify what loaded and explain who would review a change, using the project rules.
+Do not send a test task. Show me how to undo the install.
+```
+
+If you have no project rules yet, follow [the project setup steps](#connect-the-project-and-check-the-route) after installing the plugin. The guided single-client setup covers Claude Code, Codex, Antigravity CLI and Hermes.
+
+## Choose your client
+
 | Client | What loads | How to use it |
 |---|---|---|
 | [Claude Code](../plugin/README.md) | Two read-only hooks and eight native subagents | Open the project and check the routing reminder on your next prompt. |
@@ -56,7 +76,7 @@ The first command validates the local files. The second installs the portable su
 ```sh
 hermes plugins validate ./plugins/model-orchestrator
 hermes plugins install 'aunysillyme/model-orchestrator#plugins/model-orchestrator' --no-enable
-hermes plugins list
+hermes plugins list --user --json
 ```
 
 Use `hermes plugins enable model-orchestrator` if that is the key listed. Otherwise use the exact displayed key. In a new session have the agent use `skills_list` and `skill_view` to inspect `model-orchestrator:route-work`. If a skill is missing, check the installed version and name conflicts. To undo, run `hermes plugins disable model-orchestrator` and `hermes plugins remove model-orchestrator` with that same key. [Portable plugins](https://hermesagent.com/docs/developer-guide/plugins) and [subdirectory support](https://github.com/NousResearch/hermes-agent/blob/v1.0.8/hermes_cli/plugins_cmd.py#L303-L337)
