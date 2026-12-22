@@ -1,5 +1,7 @@
 # Releasing
 
+Check the [client plugins](docs/plugins.md) with the release version. Run `npm run gen:plugin` to refresh the Claude and portable bundles. Update the pinned example in `docs/plugins.md`. Check both marketplace entries and run the installed clients' validators where available. The plugins ship through Git. npm publishes the installer separately.
+
 Maintainer checklist for a versioned release through the existing trusted-publishing workflow.
 
 1. Every change in the release has a line under `[Unreleased]` in `CHANGELOG.md`, in one of the Keep a Changelog categories (Added, Changed, Deprecated, Removed, Fixed, Security).

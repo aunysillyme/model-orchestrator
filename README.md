@@ -215,6 +215,16 @@ aunx route-metrics --summary --since 2026-09-01
 
 On Claude Code installs, the routing hook records turns, route markers and subagent activity locally. The summary reports your routing split, valid route-marker coverage, invalid marker count and agent durations. SubagentStop events also record totalTokens, numeric usage counters and model identifiers when the hook payload provides them; the summary totals reported tokens. Older payloads keep those fields absent. Prompt text and the explanation inside a route marker never enter that log. [Measured results and reproduction scripts](proof/README.md) show dated figures with methods and sample sizes. An expired entry is a signal to re-measure; the test suite rejects future-dated or incomplete entries.
 
+## Install a plugin for your client
+
+[Choose a plugin and check that it loaded](docs/plugins.md). Install one in the coordinating client. Other CLIs only need to be available and signed in for the tasks you give them.
+
+| Client | Plugin |
+|---|---|
+| [Codex](docs/plugins.md#codex), [Antigravity CLI](docs/plugins.md#antigravity-cli), [Hermes](docs/plugins.md#hermes), [Grok Build](docs/plugins.md#grok-build), [Qwen Code](docs/plugins.md#qwen-code) | A portable routing skill and eight role skills. Select `route-work` to look up a project assignment. |
+| [OpenCode v2](docs/plugins.md#opencode-v2) | A project plugin that adds routing instructions to Build and Plan. |
+| [Claude Code](plugin/README.md) | Routing hooks and eight native subagents. |
+
 ## Claude Code plugin
 
 ```text
