@@ -1,0 +1,6 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "model-orchestrator",
+  "version": "1.4.1",
+  "description": "Choose a project route and apply one of eight task roles with your existing model access."
+}

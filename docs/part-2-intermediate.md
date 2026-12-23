@@ -2,6 +2,8 @@
 
 Keep one main agent coordinating the work. Each other AI is a **lane**: a CLI or model the main agent can call with a scoped task brief.
 
+If you want routing guidance inside your main client, [choose its plugin](plugins.md). One plugin is enough. Check your project assignments before the first handoff.
+
 ## Subscription lanes, pay-per-token lanes and local models
 
 - **Subscription lanes:** use the tools and quota included in your vendor plan. Check that plan's current limits before assigning volume.

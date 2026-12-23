@@ -1,17 +1,19 @@
 #!/usr/bin/env node
-// Regenerates the Claude Code plugin bundle under plugin/ from the installer's
-// templates (src/plugin.js has the plan). The test suite checks the committed
-// bundle matches, so an agent or hook edited in templates/ cannot ship to npm
-// users and silently not to plugin users.
+// Regenerate the Claude Code bundle, portable role skills and marketplace entries.
+// Tests compare both committed packages against their source templates.
 import { writeFileSync, mkdirSync } from 'node:fs';
 import { join, dirname } from 'node:path';
+import { planPortableFiles } from './portable-plugin.js';
 import { planPluginFiles, marketplaceManifest, PLUGIN_DIR, ROOT } from '../src/plugin.js';
 
 const files = planPluginFiles();
-for (const f of files) {
-  const abs = join(PLUGIN_DIR, ...f.rel.split('/'));
-  mkdirSync(dirname(abs), { recursive: true });
-  writeFileSync(abs, f.content);
+const portable = planPortableFiles();
+for (const [dir, bundle] of [[PLUGIN_DIR, files], [ROOT, portable]]) {
+  for (const f of bundle) {
+    const abs = join(dir, ...f.rel.split('/'));
+    mkdirSync(dirname(abs), { recursive: true });
+    writeFileSync(abs, f.content);
+  }
 }
 writeFileSync(join(ROOT, '.claude-plugin', 'marketplace.json'), JSON.stringify(marketplaceManifest(), null, 2) + '\n');
-console.log('plugin/ regenerated: ' + files.length + ' files');
+console.log('Claude and portable plugins regenerated: ' + (files.length + portable.length) + ' files');

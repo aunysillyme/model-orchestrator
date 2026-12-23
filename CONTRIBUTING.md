@@ -50,6 +50,10 @@ The raw `route-gate.mjs` and `subagent-context.mjs` hook templates contain unquo
 
 An entry in `TOOLS` in `src/catalog.js`, a doc under `templates/tools/<id>/`, and registration snippets under `templates/tools/<id>/mcp/`. Say what the user needs first (`requires`) and how it behaves when absent. Every companion is opt-in, including with `--yes`. Selecting a tool writes docs and snippets. Catalog `mcpSnippets` maps each host to its snippet; a verified host `projectMcp` target enables a backed-up project merge when activation is enabled. Global config stays user-managed, and the installer never installs a third-party tool.
 
+## Plugin sources
+
+Run `npm run gen:plugin` after changing the Claude templates, the portable skill templates or the Codex role prompts. It writes both plugin bundles and their marketplace entries. The portable role skills reuse the plain instructions in `templates/agents/codex/`. A role skill grants no tools. The OpenCode v2 adapter in `plugins/opencode/index.js` is maintained separately. Keep its context hook free of I/O. Run the plugin tests and see [client checks](docs/plugins.md).
+
 ## Pull requests
 
 - One concern per PR. `npm test` green on your OS; CI green across the platform matrix.

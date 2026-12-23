@@ -2,6 +2,10 @@
 
 > Model router for AI coding agents: routes routine work to cheaper models with routing rules, 8 subagents, hooks and a CLI runner. A lane is an AI tool or model that can receive work; a tier describes model strength and cost. It sits above the request layer: your agent reads the rules and picks the lane. Request-level proxies and gateways can carry API calls underneath it.
 
+## Optional client plugins
+
+If the user asks for a plugin, use the [client-specific installation and removal guide](https://github.com/aunysillyme/model-orchestrator/blob/main/docs/plugins.md). Codex, Antigravity CLI, Hermes, Grok Build and Qwen Code share a portable package with `route-work` and eight role skills. OpenCode v2 uses a Build and Plan context hook. Claude Code ships native hooks and subagents. Check the actual project primary and requested scope before dispatch. Do not install plugins in every worker.
+
 ## Install inside one harness
 
 For “Install model-orchestrator for yourself. Use the models available through my existing subscription and configure yourself to route work appropriately.” use one Level 1 command below from the user's project root. Check the active client's model choices and subscription coverage separately. If coverage is unknown, do not add a new model or send a test prompt.

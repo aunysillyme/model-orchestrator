@@ -4,6 +4,11 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
+### Added
+
+- A portable routing plugin with eight role skills for Codex, Antigravity CLI, Hermes, Grok Build and Qwen Code. Codex users can install it from the repo marketplace.
+- An OpenCode v2 project plugin for Build and Plan. The [plugin guide](docs/plugins.md) covers installation, checks and removal for each client.
+
 ## [1.4.1] - 2026-12-20
 
 ### Security

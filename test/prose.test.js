@@ -24,7 +24,7 @@ test('README preserves the proof-expiry and contributor agreement wording', () =
 });
 function publicFiles() {
   // Historical release notes and test fixtures preserve the contracts they reproduce.
-  const roots = [...readdirSync(ROOT).filter(f => f.endsWith('.md') && !['CHANGELOG.md', 'AUDIT_BRIEF.md'].includes(f)), 'llms.txt', 'docs', 'templates', 'src', 'bin', 'plugin', 'agensi', 'scripts', '.claude-plugin', 'proof'];
+  const roots = [...readdirSync(ROOT).filter(f => f.endsWith('.md') && !['CHANGELOG.md', 'AUDIT_BRIEF.md'].includes(f)), 'llms.txt', 'docs', 'templates', 'src', 'bin', 'plugin', 'plugins', 'agensi', 'scripts', '.claude-plugin', 'proof'];
   return roots.flatMap(root => {
     const p = join(ROOT, root);
     return statSync(p).isDirectory() ? [...walk(p)] : [p];
