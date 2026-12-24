@@ -304,7 +304,7 @@ export function proofSteps(opts) {
       if (selected.some(ai => ai.id !== 'opencode' && ai.facts.cliRun)) {
         steps.push("Other CLI workers inherit their own settings unless you pin a route in `bin/lanes.json` or pass `--model` per call.");
       }
-    } else steps.push(("Check each lane before use. An unpinned lane runs on whatever " +
+    } else steps.push(("Check each worker first. An unpinned worker runs on whatever " +
       "its own config file says: a CLI configured months ago at a low reasoning effort will keep auditing " +
       "at that effort while your docs describe something stronger. Pin it in `bin/lanes.json` under " +
       "`defaults`, or per call with `--model` and `--effort`. Either way the run is recorded in the log " +

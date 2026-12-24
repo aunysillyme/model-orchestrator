@@ -10,6 +10,21 @@ import { planFiles } from '../src/install.js';
 import { byId } from '../src/catalog.js';
 
 const CLI = resolve('bin/aunx.js');
+test('Level 2 private inputs cannot fall through to an ordinary external bulk role', t => {
+  const cwd = temp(t);
+  for (const local of [false, true]) {
+    const ais = ['hermes', 'qwen', ...(local ? ['ollama'] : [])];
+    const roles = { bulk: { ai: 'qwen', via: 'cli-run' }, private: { ai: local ? 'ollama' : null, via: local ? 'local' : 'none' } };
+    writeFileSync(join(cwd, 'MANIFEST.json'), JSON.stringify({ primary: 'hermes', level: 2, roles, ais }));
+    for (const text of ['Contains private data.', 'Keep it local.', 'Run locally.', 'Confidential.']) {
+      const out = run(['route', 'Classify public examples using supplied criteria. ' + text], cwd);
+      assert.equal(out.status, 0, out.stderr);
+      assert.match(out.stdout, /Suggestion: private/);
+      assert.match(out.stdout, local ? /Ollama/ : /do not delegate/);
+      assert.doesNotMatch(out.stdout, /cli-run|qwen|assist-/i);
+    }
+  }
+});
 const run = (args, cwd, extra = {}) => spawnSync(process.execPath, [CLI, ...args], { cwd, encoding: 'utf8', timeout: 10000, ...extra });
 function temp(t) {
   const dir = mkdtempSync(join(tmpdir(), 'aunx-test-'));

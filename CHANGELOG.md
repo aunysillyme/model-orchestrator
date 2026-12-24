@@ -10,6 +10,7 @@ All notable changes to this project are documented here. The format follows [Kee
 - Preview a Level 2 setup with `--dry-run --json`, set approved model choices with `--pins` and check the result with `--verify`. Supply a worker report separately to compare the observed handoff with the plan.
 - Level 2 activation follows the effective Codex and Hermes project instructions and supports Grok. Refresh and uninstall preserve user text.
 - The Qwen runner checks the final reason for refusal or interruption before accepting a result.
+- Level 2 route suggestions keep explicitly private or local-only tasks off external workers, including bulk classification.
 - A portable routing plugin with eight role skills for Codex, Antigravity CLI, Hermes, Grok Build and Qwen Code. Codex users can install it from the repo marketplace.
 - An OpenCode v2 project plugin for Build and Plan. The [plugin guide](docs/plugins.md) covers installation, checks and removal for each client.
 

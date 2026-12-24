@@ -401,6 +401,16 @@ export async function main(args) {
     if (classFlags) return routeClass(classFlags, { dir: parsed.dir });
     if (parsed.rest.length !== 1 || !parsed.rest[0].trim()) throw new Error('usage: aunx route [--dir PATH] "<task>"');
     const manifest = routingManifest({ dir: parsed.dir });
+    // A local-only request must never fall through to a generic external job.
+    if (manifest?.level === 2 && (/\b(private|confidential|sensitive|secrets?|credentials?|offline|local[- ]only|non[- ]?public|not public)\b/i
+      .test(parsed.rest[0]) || /\b(keep|stay|remain|run|process)\b.*\blocal(?:ly)?\b/i.test(parsed.rest[0]))) {
+      const id = manifest.roles.private?.ai;
+      const local = Array.isArray(manifest.ais) && manifest.ais.includes(id) && byId[id]?.facts?.runsLocally === true;
+      console.log('Suggestion: private | local only. ' + (local
+        ? 'Confirm ' + byId[id].name + ' runs entirely on this machine before use.'
+        : 'No local worker is assigned. Keep this task on the machine and do not delegate.'));
+      return 0;
+    }
     const route = helperSuggestion(parsed.rest[0], manifest) || suggestRoute(parsed.rest[0]);
     if (route?.role === 'embeddings') {
       console.log(embeddingAdvice(manifest, parsed.rest[0]));
