@@ -20,6 +20,20 @@ Use `npx model-orchestrator --coverage --ais codex --json` with your own client 
 
 Review the proposed files and remove only `--dry-run` to apply. Headless activation requires `--apply-snippets`. Interactive installation applies supported rules and settings after confirmation. Use `--no-apply` to keep activation manual. Run `npx model-orchestrator --verify --json`. Check `ai-orchestrator/ORCHESTRATOR.md` in a fresh session. A local check cannot establish a completed handoff or which model ran. Preview removal with `npx model-orchestrator --uninstall --project . --dir ./ai-orchestrator --dry-run` and remove `--dry-run` to apply.
 
+## Coordinate several clients at Level 2
+
+When the user names helpers, [pick the coordinator and receiving clients](https://github.com/aunysillyme/model-orchestrator/blob/main/docs/part-2-intermediate.md#choose-your-coordinator). IDs are `claude-code`, `codex`, `agy`, `hermes`, `grok`, `qwen` and `opencode`. From the target project root, use an installer with `--worker` and `--pins` in `--help`. Adapt one preview to the requested roster. Name the coordinator first and set `--primary`. Keep the same order and add `--update-docs` when refreshing generated guides.
+
+```sh
+npx model-orchestrator --yes --level 2 --ais codex,hermes --primary codex --project . --dir ./ai-orchestrator --no-tools --apply-snippets --dry-run --json
+```
+
+Review the worker list, jobs, provider, model, effort, permissions, hooks and changed files. Preserve user rules. Remove `--dry-run` and `--json` to install after authorization. Run `npx model-orchestrator --verify --json` and `npx model-orchestrator --verify --worker hermes --json` with the actual worker ID. Verify that the active project instruction names `ai-orchestrator/ROUTING.md` in a fresh coordinator session before file reads.
+
+Separate installed, enabled, assigned and proven. Confirm actual account coverage and data permissions before sending any work. For an approved test use the installed project runner `node ./ai-orchestrator/bin/cli-run.mjs` with one eligible worker and `--no-fallback`. Use `claude` for the Claude Code runner. The worker must return directly. Check the final result and observed provider, model and fallback. [Compare an existing report or undo setup](https://github.com/aunysillyme/model-orchestrator/blob/main/docs/part-2-intermediate.md#check-one-approved-handoff). Never infer successful dispatch from a local check.
+
+## Shared commands
+
 Companions default to none, including with `--yes`. With activation enabled, supported project MCP configuration is merged with backups; global configuration stays manual. The installer prints third-party setup commands and never runs installs or login flows. Codex's reliable status check removes an already-completed sign-in from the list; other CLIs receive conditional sign-in instructions. Uninstall removes unchanged recorded activation blocks and added hook or MCP entries while preserving surrounding content and backups.
 
 Command: `npm install -g model-orchestrator` makes `aunx` available. `aunx` alone runs the installer; `aunx cli-run` runs an AI CLI; `aunx route-metrics --summary` shows local routing activity; `aunx brief`, `aunx context` and `aunx checks` scaffold task context and verification. `aunx checks run ACCEPTANCE_CHECKS.json` executes trusted check commands and exits 1 on any failure. `aunx route "rename this file"` prints an explained suggestion without launching a worker. `aunx route --class frontier|fast|swarm` prints the first installed eligible lane. `aunx cli-run --verify` runs shell commands after accepted output and exits 24 on failure. A quota result can walk `fallbacks.json` unless `--no-fallback` is set.

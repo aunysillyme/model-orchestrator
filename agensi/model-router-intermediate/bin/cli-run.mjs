@@ -95,6 +95,7 @@ export const CLASS_CODES = {
 // one of these; anything else is written as 'unknown'. Provider text never
 // enters this field, whatever it contains.
 export const REASONS = new Set([
+  'incomplete_turn', 'turn_refused',
   'ok', 'not_json', 'bad_stop_reason', 'empty_text', 'no_terminal_event', 'empty_output_file',
   'bad_status', 'empty_response', 'exit_nonzero', 'empty_stdout', 'bad_event_array', 'bad_last_event',
   'not_result', 'bad_subtype', 'is_error', 'result_not_string', 'empty_result', 'api_error_in_result',
@@ -285,6 +286,12 @@ export function judgeQwen(rc, out) {
     return fail('bad_subtype', `subtype=${JSON.stringify(term.subtype)}` + (msg ? `: ${redact(msg).slice(0, 120)}` : ''));
   }
   if (term.is_error) return fail('is_error', 'is_error true');
+  // Older Qwen versions omit this field. A successful envelope can contain
+  // a refusal or truncated text. Never count those as a completed handoff.
+  if (Object.hasOwn(term, 'terminal_reason') && term.terminal_reason !== 'completed') {
+    const refused = ['model_refusal', 'user_prompt_blocked'].includes(term.terminal_reason);
+    return fail(refused ? 'turn_refused' : 'incomplete_turn', refused ? 'Qwen refused the turn' : 'Qwen did not confirm completion');
+  }
   if (term.result != null && typeof term.result !== 'string') return fail('result_not_string', `result was ${typeof term.result}, not a string`);
   const text = (term.result || '').trim();
   if (!text) return fail('empty_result', 'success but empty result');
@@ -792,7 +799,7 @@ const CUT_SHORT_REASONS = {
   grok: new Set(['not_json', 'bad_stop_reason']),
   codex: new Set(['no_terminal_event']),
   agy: new Set(['no_terminal_event', 'bad_last_event']),
-  qwen: new Set(['not_json', 'bad_event_array', 'bad_last_event', 'not_result', 'error_message_not_string']),
+  qwen: new Set(['not_json', 'bad_event_array', 'bad_last_event', 'not_result', 'error_message_not_string', 'incomplete_turn']),
   opencode: new Set(['not_json', 'bad_last_event', 'bad_stop_reason', 'is_error', 'no_terminal_event']),
   hermes: new Set()
 };
@@ -1042,7 +1049,9 @@ export function classifyRun(lane, { rc = 0, out = '', err = '', reason = '', det
     else if (!out.trim() && !err.trim()) cls = 'no_output';
     else {
       const blob = authoritativeBlob(lane, out, err, detail, rc);
-      if (sigAuth(lane, blob)) cls = 'auth';
+      if (lane === 'qwen' && reason === 'turn_refused') cls = 'refused';
+      else if (lane === 'qwen' && reason === 'incomplete_turn') cls = 'cut_short';
+      else if (sigAuth(lane, blob)) cls = 'auth';
       else if (lane === 'hermes' && hermesMismatchLine(blob) !== null) cls = 'rejected'; // before quota: see judgeHermes
       else if (sigQuota(lane, blob)) cls = 'quota';
       else if (sigRejected(lane, blob)) cls = 'rejected';

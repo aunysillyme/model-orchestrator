@@ -1,10 +1,10 @@
 import { closeSync, constants, fstatSync, lstatSync, openSync, readFileSync, readdirSync, rmdirSync, unlinkSync, writeFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { basename, dirname, isAbsolute, join, relative, resolve, sep, win32 } from 'node:path';
-import { ACTIVATION_JSON_BYTE_CAP, atomicWriteFile, backupPath, ensureBackupDirectory, preflight, dirProblems, globalConfigProblem,
-   realRoot } from './install.js';
-import { START, END } from './apply-snippets.js';
-import { validateActivationOwnership } from './activation-ownership.js';
+import { ACTIVATION_JSON_BYTE_CAP, TEMPLATES } from './install/shared.js';
+import { atomicWriteFile, backupPath, ensureBackupDirectory } from './install/backups.js';
+import { preflight, dirProblems, globalConfigProblem, realRoot } from './install/paths.js';
+import { validateActivationOwnership, START, END } from './activation-ownership.js';
 import { MANIFEST_BYTE_CAP, readBounded } from './bounded-file.js';
 import { isDeepStrictEqual } from 'node:util';
 
@@ -187,6 +187,36 @@ function originalSettingsBytes(item, content, rulesDir) {
     }
   }
   return content;
+}
+
+// A coordinator change uses the same ownership checks as uninstall, but it
+// must stop on a conflict. The installer owns the backup and rollback.
+export function planRetirement({ key, rel, owned }, project, dir) {
+  const roots = { project: realRoot(project).root, dir: realRoot(dir).root };
+  const item = activationEntry(key, owned, roots);
+  const current = readRegular({ ...item, maxBytes: owned.kind === 'hooks' ? ACTIVATION_JSON_BYTE_CAP : MANIFEST_BYTE_CAP });
+  const original = current?.bytes ?? null;
+  const entry = { rel, original, root: 'project', mode: 0o644, applySnippet: true, retireActivation: true };
+  if (!original) return { ...entry, content: null };
+  const removal = removeActivation(item, original);
+  if (owned.kind === 'hooks') {
+    // A persisted manifest may only retire hooks that this installer ships.
+    const template = JSON.parse(readFileSync(join(TEMPLATES, 'agents/snippets/settings.hooks.snippet.json'), 'utf8')).hooks;
+    for (const record of owned.hooks) {
+      if (!Object.hasOwn(template, record.event) || !template[record.event].some(({ hooks, ...group }) =>
+        same(group, record.group) && hooks.some(hook => same(hook, record.hook)))) removal.edited = true;
+    }
+    // A second, locally managed registration must never be silently retired
+    // or left coordinating work after the switch.
+    if (!removal.edited && removal.content) {
+      const hooks = JSON.parse(removal.content.toString('utf8')).hooks;
+      if (hooks && /\.claude\/hooks\/(route-gate|subagent-context)\.mjs/.test(JSON.stringify(hooks))) removal.edited = true;
+    }
+  }
+  if (removal.edited) {
+    throw refused(`edited or conflicting activation in ${rel}. Review the prior block or hooks and restore their managed values before switching.`);
+  }
+  return { ...entry, content: originalSettingsBytes(item, removal.content, roots.dir) };
 }
 
 // Validate every path and type before removing anything. The manifest is an

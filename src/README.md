@@ -2,6 +2,8 @@
 
 | File | Job |
 |---|---|
+| `level2.js` | Read selected worker pins, compare plans and describe coordinator and worker readiness without starting a worker. |
+| `level2-verify.js` | Check Level 2 rules, generated files, roles and runner configuration. Compare a user-supplied worker report with the requested assignment. |
 | `bounded-file.js` | shared regular-file reader for manifests and check configuration: no-follow/nonblocking open, identity checks and a fixed byte cap even if a file grows. Unsafe files are refused; callers decide how to handle missing or malformed data. |
 | `catalog.js` | the single list of levels and AIs. Add an AI here and the prompts, docs tables, delegation matrix, gateway config and installer all pick it up. Nothing else lists AIs. Package pins, companion advisory metadata and image references also supply the repository's advisory inventory. |
 | `markdown.js` | shared table-cell escaping for role tables and generated catalog facts. Preserves existing backslashes before escaping pipes and flattens line breaks. |

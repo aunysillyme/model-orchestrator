@@ -1,4 +1,5 @@
 import { level1Setup } from '../level1.js';
+import { level2Setup } from '../activation-ownership.js';
 import { existsSync } from 'node:fs';
 import { join, relative, resolve, sep, posix } from 'node:path';
 import { assignRoles, roleTable, inferPrimary } from '../roles.js';
@@ -11,8 +12,8 @@ import { auditLane, stackContext, laneVars, subagentsLoadRules, claudeAgentIds, 
    whoBuildsSection, addEndpointRow, inlineThresholdNote, delegateRulesNote, planBigExecuteSmallLine, rolesBuilderRow, builderHandoffNote } from './routing.js';
 import { shellQuote, systemdEscape } from './paths.js';
 
-export function lanesTable(selected, plans = {}, primary = inferPrimary(selected)) {
-  const { roles } = assignRoles({ selected, primary, plans });
+export function lanesTable(selected, plans = {}, primary = inferPrimary(selected), level = 2) {
+  const { roles } = assignRoles({ selected, primary, plans, level });
   const rows = selected.map(a => [
     a.name,
     a.facts.billing,
@@ -184,7 +185,7 @@ export function primaryActivationStep({ primary, dir, project }) {
 // run and the generated README renders the same array, so the page cannot
 // describe a different first step from the one the user just read (#20).
 export function activationSteps(opts) {
-  opts = level1Setup(opts);
+  opts = level2Setup(level1Setup(opts));
   const { level, selected = [], primary } = opts;
   const tools = opts.tools || [];
   const dirAbs = resolve(opts.dir || 'ai-orchestrator');
@@ -270,7 +271,7 @@ function openCodeSetup(rulesPath, primary) {
 // activationSteps is: level 1 writes no bin/, so a step naming cli-run.mjs or
 // lanes.json there described an install that did not happen (#27).
 export function proofSteps(opts) {
-  opts = level1Setup(opts);
+  opts = level2Setup(level1Setup(opts));
   const { level, primary, selected = primary ? [primary] : [] } = opts;
   const steps = [
     ("Start a fresh agent session and ask: \"Read the orchestrator instructions. Quote the routing rule you " +
@@ -281,10 +282,20 @@ export function proofSteps(opts) {
   ];
   if (level >= 2) {
     const runner = runnerFor(opts.rulesPath);
+    if (level === 2) {
+      steps.push('From the project root run `npx model-orchestrator --verify --json` with the original folder options. ' +
+        'In a fresh session ask which rule names ROUTING.md and which client owns each job. Verify actual access separately.');
+      for (const ai of selected.filter(a => a.facts.cliRun && a.id !== primary?.id)) {
+        const pin = ai.id === 'opencode' ? " --model '<provider>/<model-id>'" : '';
+        steps.push('Only after approving coverage and permissions, test ' + ai.name + ' alone. Replace any model placeholder first. ' +
+          '`' + runner + ' ' + ai.bin + pin + " --no-fallback --timeout 120 'Return the positions of pear in pear,apple,pear. Count from 1.'` " +
+          'Check exit 0, final answer 1 and 3, intended worker, actual model, usage and no provider fallback. Keep unobserved details unknown.');
+      }
+    }
     const openCode = selected.some(ai => ai.id === 'opencode');
     steps.push((`Run \`node bin/cli-run.mjs --doctor\` from this folder, or \`${runner} --doctor\` from your project ` +
       "root. It checks binary presence, not authentication or loaded instructions, and prints the model and " +
-      "effort each lane is pinned to. `--doctor --run` additionally uses a little quota to test live " +
+      "effort each lane is pinned to. Only after approving every enabled lane, `--doctor --run` uses quota to test live " +
       "responses. No enabled lanes means delegation is inactive."));
     if (openCode) {
       steps.push("OpenCode needs an explicit provider/model, even if it has a default in its own settings. From your project root, replace the " +
@@ -293,7 +304,7 @@ export function proofSteps(opts) {
       if (selected.some(ai => ai.id !== 'opencode' && ai.facts.cliRun)) {
         steps.push("Other CLI workers inherit their own settings unless you pin a route in `bin/lanes.json` or pass `--model` per call.");
       }
-    } else steps.push(("Decide whether the route matters to you. Every lane starts unpinned, which means it runs on whatever " +
+    } else steps.push(("Check each worker first. An unpinned worker runs on whatever " +
       "its own config file says: a CLI configured months ago at a low reasoning effort will keep auditing " +
       "at that effort while your docs describe something stronger. Pin it in `bin/lanes.json` under " +
       "`defaults`, or per call with `--model` and `--effort`. Either way the run is recorded in the log " +
@@ -411,7 +422,7 @@ export function vars(opts) {
     ? '- Rules location: absolute, because this folder is outside the project. ' + rulesPathNote
     : '- Rules location: project-relative, so moving the project and its rules folder together preserves the paths.');
   return {
-    ...laneVars(selected, primary),
+    ...laneVars(selected, primary, level),
     METRICS_LANE_NAMES_JSON: JSON.stringify([...new Set(['inline', 'main', ...claudeAgentIds(), ...AIS.flatMap((ai) => [ai.id, ai.bin]).filter(Boolean)])]),
     STACK_TABLE: roleTable(assignment, stack),
     STACK_FALLBACK_NOTE: fallbackNote,
@@ -547,7 +558,7 @@ export function vars(opts) {
     PRIMARY_FAST: 'the cheap model available in your configuration',
     AIS_LIST: selected.map((a) => '- ' + a.name + ': ' + summaryWithEvidence(a)).join('\n'),
     AI_IDS: selected.map((a) => a.id).join(','),
-    LANES_TABLE: lanesTable(selected, plans, primary),
+    LANES_TABLE: lanesTable(selected, plans, primary, level),
     PLAN_GUIDANCE: planGuidance(selected, plans),
     INSTALL_TABLE: installTable(selected),
     CLI_RUN_LANES: selected.filter((a) => a.facts.cliRun).map((a) => a.bin).join(', ') || 'none selected',

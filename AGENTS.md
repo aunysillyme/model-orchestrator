@@ -4,7 +4,7 @@
 
 Use 1.4.0 or later. If `npx model-orchestrator --help` lacks `--coverage`, use `npx model-orchestrator@latest` instead. Keep the working directory at the target project root.
 
-When the user asks you to install the router for yourself, open the target project root. Use only your own harness unless the user requested several. See [the setup guide](docs/part-1-beginner.md) for the steps specific to your client. Run `npx model-orchestrator --list` for other supported IDs.
+When the user asks you to install the router for yourself, open the target project root. Use only your own harness unless the user requested several. For several, jump to [Coordinate several clients](#coordinate-several-clients). See [the setup guide](docs/part-1-beginner.md) for the steps specific to your client. Run `npx model-orchestrator --list` for other supported IDs.
 
 1. Check the active provider, model picker and supported effort settings. Verify subscription coverage separately. Use `npx model-orchestrator --coverage --ais codex --json` with your client ID. Supply a roster when available. Ask the returned question only when needed. A choice shown by the client can still be metered. If unclear, keep a confirmed included default and ask only for the missing coverage information. Do not add providers, change account defaults, or run paid probes.
 2. Preview **one** command. Each uses the current project and `./ai-orchestrator`. If the user named different locations, pass both `--project` and `--dir`.
@@ -23,6 +23,22 @@ When the user asks you to install the router for yourself, open the target proje
 For [Grok and chat apps](docs/part-1-beginner.md#manual-setup), supply the manual block. For multiple tools see the [Level 2 guide](docs/part-2-intermediate.md). Interactive installs apply supported rules and settings with backups after confirmation. Use `--no-apply` to keep activation manual. The local presence check runs after installation. Live `--run` canaries remain opt-in.
 
 When choosing tools, select companions explicitly with `--tools`. Defaults select none, including with `--yes`. With activation enabled, supported project MCP configuration is merged with backups; global configuration remains a manual step. The installer runs no third-party installs or login flows. Uninstall removes unchanged recorded activation blocks and the hook or MCP entries it added, preserving surrounding content.
+
+## Coordinate several clients
+
+1. Identify the coordinator the user wants and the helpers they allow. The seven CLI IDs are `claude-code`, `codex`, `agy` (Antigravity), `hermes`, `grok`, `qwen` and `opencode`. Use the [client steps](docs/part-2-intermediate.md#choose-your-coordinator) in both directions. Check the actual terminal, rule precedence, accounts, models, effort, data permissions and quota. Never enable an extra helper based on detection alone.
+2. From the target project root, check `npx model-orchestrator --help` for `--worker` and `--pins`. Use the [checkout fallback](docs/part-2-intermediate.md#before-you-start) if missing. Inspect prior rules and `ai-orchestrator/MANIFEST.json`. Adapt this **one** preview to the entire selection. Put the coordinator first in `--ais`, name it in `--primary`, and preserve the order of helpers on refresh. Add `--update-docs` when refreshing unchanged managed docs.
+
+```sh
+npx model-orchestrator --yes --level 2 --ais codex,hermes --primary codex --project . --dir ./ai-orchestrator --no-tools --apply-snippets --dry-run --json
+```
+
+3. Compare the primary, helpers, roles, files, permissions and pins to the request. Each helper needs a job and verified account coverage before use. `assist-hermes` extracts a checklist from public text. `assist-qwen` classifies public examples. `assist-opencode` summarizes a public diff. Use the actual roles from the preview. A model name or billing label cannot prove entitlement. Leave unknown coverage unverified and do not dispatch.
+4. Apply the approved plan by removing `--dry-run` and `--json`. Withhold new hooks unless authorized. If activation must stay manual, replace `--apply-snippets` with `--no-apply` and preview again. Honor any refusal about an existing activation. Preserve edited files. Never run one install per helper.
+5. Run `npx model-orchestrator --verify --json` and `npx model-orchestrator --verify --worker hermes --json` with the actual helper ID. Compare the selected and enabled clients and check `roles` in the manifest. In a fresh coordinator session before file reads, check that the active rule names `ai-orchestrator/ROUTING.md`. A worker receiving a brief returns directly. Only the coordinator delegates.
+6. Keep all live checks opt-in. After approval and confirmed coverage, use the [single-worker check](docs/part-2-intermediate.md#check-one-approved-handoff) with the project runner and `--no-fallback`. Compare expected and observed result, exit status, worker, model, provider and any vendor fallback. Record missing evidence as unknown. Report changes, backups, remaining steps and each helper's status separately. To undo, preview `npx model-orchestrator --uninstall --project . --dir ./ai-orchestrator --dry-run`, then remove only `--dry-run` for authorized removal.
+
+## Project commands
 
 When `aunx` is installed, use:
 

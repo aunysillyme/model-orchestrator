@@ -6,13 +6,17 @@
 
 ## Start with the agent you already use
 
-Paste this into your coding agent in the project you want to configure.
+For **one client (Level 1)**, paste this into your coding agent in the project you want to configure.
 
 > Install model-orchestrator for yourself. Use the models available through my existing subscription and configure yourself to route work appropriately.
 
+For **[several clients (Level 2)](#use-more-than-one-tool)**, name the agent in charge and the helpers it may use. For example, ask Codex in your project.
+
+> Install model-orchestrator Level 2 for this project. Keep Codex in charge and use only Hermes as a helper. Stay within my subscriptions and permissions. Show me each job and the files that will change. Preserve my existing rules. Verify the setup without sending a task.
+
 If `npx model-orchestrator --help` lacks `--coverage`, run `npx model-orchestrator@latest` in place of `npx model-orchestrator`.
 
-**Prefer the terminal?** With Node.js 18+ and npm, run **one** command from your project root. Level 1 keeps work inside that tool, even if others are installed.
+**Prefer the terminal?** With Node.js 18+ and npm, run **one** command from your project root. For several tools, jump to [Level 2](#use-more-than-one-tool). Level 1 keeps work inside that tool, even if others are installed.
 
 | Choose your guide | Run this command | What changes |
 |---|---|---|
@@ -35,7 +39,7 @@ At the preview, type `c` to review covered models. Leave choices blank if unsure
 
 **One model works.** Your agent can keep its current model for every job. To assign specific models, [check what your account includes](docs/part-1-beginner.md#check-coverage) before choosing them. Seeing an option in a picker does not guarantee included usage.
 
-[Agent installation commands](AGENTS.md#use-the-model-router-in-a-project) · [Choose several tools](#choose-the-setup-that-fits-your-tools) · [Undo an install](#uninstall)
+[Agent installation commands](AGENTS.md#use-the-model-router-in-a-project) · [Choose several tools](#use-more-than-one-tool) · [Undo an install](#uninstall)
 
 ![Tasks routed to the right model and effort](docs/router-trailer.gif)
 
@@ -56,17 +60,24 @@ The package sits **above the request layer**: your agent reads the rules and pic
 
 **For agents:** [llms.txt](llms.txt) links the reference docs; [AGENTS.md](AGENTS.md) gives headless commands.
 
-To preview a multi-tool setup at Level 2, run
+## Use more than one tool
 
-```bash
-npx model-orchestrator --yes --level 2 --ais claude-code,codex --primary claude-code --project . --dir ./ai-orchestrator --dry
+**Level 2** lets the agent in your current session coordinate other coding tools. [Choose a preview for your client](docs/part-2-intermediate.md#choose-your-coordinator) or adapt this example from your project root. It gives Hermes the job of extracting a checklist from public text for Codex.
+
+```sh
+npx model-orchestrator --yes --level 2 --ais codex,hermes --primary codex --project . --dir ./ai-orchestrator --no-tools --apply-snippets --dry-run
 ```
+
+1. Put your coordinator first in `--ais` and set `--primary` to its ID. Include only the requested helpers, in the order you prefer for ties. Check `--help` for `--worker`. For older versions, use the [checkout instructions](docs/part-2-intermediate.md#before-you-start).
+2. Check each job, provider, model, cost and permission. Review existing instructions and proposed hooks. Remove only `--dry-run` to apply the approved setup. A job assignment launches no worker.
+3. Run `npx model-orchestrator --verify --worker hermes`, using your helper's installer ID. In a fresh coordinator session, ask which project rule names `ai-orchestrator/ROUTING.md` before it opens files.
+4. Leave the handoff unverified until you authorize a task. [Check the worker's result and actual model](docs/part-2-intermediate.md#check-one-approved-handoff) before counting it as complete. [Refresh or undo](docs/part-2-intermediate.md#refresh-or-undo) from the same project.
 
 ## After you install
 
 The interactive installer applies the main agent's project rules and, for Claude Code, merges its hooks. The summary names these changes before the single confirmation; existing files get timestamped backups in `<rules dir>/.backups/`. That directory is gitignored and retained by uninstall, which stores its backups there too. A local health check runs automatically after installation.
 
-- **What's left for you:** follow the remaining sign-in or setup steps printed at the end. Codex sign-in is listed only when its reliable status check cannot confirm it; other CLIs get an "if you have not signed in yet" instruction. A chat-app main agent keeps one paste step. A CLI main agent with no cataloged project rules file (for example Grok) gets a "load the block" instruction instead of a file to copy.
+- **What's left for you:** follow the remaining sign-in or setup steps printed at the end. Codex sign-in is listed only when its reliable status check cannot confirm it; other CLIs get an "if you have not signed in yet" instruction. A chat-app main agent keeps one paste step. A CLI main agent with no cataloged project rules file (for example, Grok at Level 1) gets a "load the block" instruction instead of a file to copy.
 - **Your agent:** start a fresh session in the project. `ai-orchestrator/README.md` (or the README in your chosen `--dir`) explains the installed rules and activation check.
 - **Control:** use `--no-apply` or the edit screen to keep activation manual. Headless `--yes` keeps project rules and settings untouched unless you add `--apply-snippets`. Use `--dry` to preview.
 
@@ -111,7 +122,7 @@ They compose: your agent follows the installed rules, and a proxy can route its 
 | Level | Your setup | What it adds |
 |---|---|---|
 | Beginner | One agent or chat app | Task classification, model tiers, a task brief, acceptance checks and build protocols |
-| Intermediate | Several AI CLIs | A lane runner, delegation matrix, research triage and model/effort flags |
+| [Intermediate](#use-more-than-one-tool) | Several AI CLIs | A job for each helper, a runner and checks for each handoff |
 | Advanced | An always-on Linux machine | Gateway templates, privacy rules and a scheduled review job |
 
 Read [beginner](docs/part-1-beginner.md), [intermediate](docs/part-2-intermediate.md) or [advanced](docs/part-3-advanced.md).
@@ -125,9 +136,9 @@ The installer detects your AI tools, shows the proposed setup and asks **Write t
 | Claude Code | `claude-code` | Anthropic's terminal agent; project rules, subagents and routing hooks when main |
 | Codex | `codex` | OpenAI's terminal agent; project rules and Level 1 agents, read-only filesystem sandbox for `--audit` |
 | Gemini (via Antigravity CLI) | `agy` | Google's terminal agent; project rules and custom agents when main |
-| Grok | `grok` | xAI's terminal agent on a subscription |
-| Hermes | `hermes` | Project instructions at Level 1, with delegation and billing determined by your profile |
-| Qwen Code | `qwen` | A terminal agent using your provider key; project rules when main |
+| Grok | `grok` | Terminal agent with shared project rules at Level 2 |
+| Hermes | `hermes` | Project instructions and delegation through your configured provider |
+| Qwen Code | `qwen` | Project rules when main. Check subscription or provider billing for unattended tasks. |
 | [OpenCode](https://github.com/anomalyco/opencode) | `opencode` | Opt-in terminal agent for local or hosted models, with project rules when main |
 | Ollama | `ollama` | A model runtime that runs on your machine |
 | Claude, ChatGPT and Gemini apps | `claude-app`, `chatgpt-app`, `gemini-app` | `PASTE-INTO-YOUR-AGENT.md`: a routing block for your chat app |
@@ -195,13 +206,13 @@ This shows task suggestions for the IDs in your current list. To see only models
 [OpenCode](https://github.com/anomalyco/opencode) is an MIT-licensed coding agent. Select it explicitly at Level 2 or 3. It can use [Ollama](https://docs.ollama.com/integrations/opencode) or hosted providers. Check the endpoint, permissions and cost before dispatch.
 
 ```bash
-npx model-orchestrator --yes --level 2 --ais codex,opencode --primary codex --dry-run
+npx model-orchestrator --yes --level 2 --ais codex,opencode --primary codex --no-tools --apply-snippets --dry-run
 ```
 
-Keep your own tools and project paths. Remove `--dry-run` to apply the setup. Then replace the quoted placeholder with a listed chat model.
+Review the setup before removing `--dry-run` to apply. For an approved task, replace the quoted placeholder with a listed chat model.
 
 ```bash
-aunx cli-run opencode --model '<provider>/<model-id>' 'Explain the project layout.'
+node ./ai-orchestrator/bin/cli-run.mjs opencode --no-fallback --model '<provider>/<model-id>' 'Summarize this public change: tests now run on pull requests.'
 ```
 
 The runner checks the current listing and uses the chosen ID. You can also [pin the model for this project](bin/README.md#send-a-task-to-opencode). A missing model stops the call. No automatic switch to another lane.
@@ -265,9 +276,9 @@ A model router helps an AI coding agent match each task to a model tier, effort 
 
 ### How do I use Claude Code and Codex together?
 
-Run `npx model-orchestrator --yes --level 2 --ais claude-code,codex --primary claude-code --project . --dir ./ai-orchestrator`, then follow the activation summary. Claude Code can dispatch scoped work through `aunx cli-run codex --brief TASK_BRIEF.md` and use a different model family for review.
+Preview `npx model-orchestrator --yes --level 2 --ais claude-code,codex --primary claude-code --project . --dir ./ai-orchestrator --no-tools --apply-snippets --dry-run`. Review the rules, hooks and permissions before removing `--dry-run` to apply. [Check the setup](docs/part-2-intermediate.md#verify-without-sending-work) before sending an approved review through `node ./ai-orchestrator/bin/cli-run.mjs codex --audit --no-fallback --brief TASK_BRIEF.md`.
 
-For Codex as the main agent, set `--primary codex`. Independent review goes to Claude Code through a connected Claude worker MCP service when the host has one, or through `aunx cli-run claude --brief TASK_BRIEF.md`. The `claude` lane runs in `dontAsk` mode, so calls needing approval are denied; `--audit` stays Codex-only.
+For Codex as the main agent, set `--ais codex,claude-code --primary codex` instead. For an approved review by a different model family, use a connected Claude worker MCP service when the host has one, or `node ./ai-orchestrator/bin/cli-run.mjs claude --no-fallback --brief TASK_BRIEF.md`. The `claude` lane runs in `dontAsk` mode, so calls needing approval are denied. `--audit` stays Codex-only.
 
 ### How do I reduce Claude Code token usage?
 
@@ -283,7 +294,7 @@ model-orchestrator coordinates multi-agent work at the task level, while a proxy
 
 ### How does an agent install and run model-orchestrator headlessly?
 
-Use the [single-agent commands](AGENTS.md#use-the-model-router-in-a-project) to preview the requested tool. Keep `--apply-snippets` to activate project instructions and remove `--dry-run` after reviewing the plan. Use `--update-docs` on refresh to preserve edited files.
+Use the [single-agent commands](AGENTS.md#use-the-model-router-in-a-project) for one tool or the [Level 2 preview](AGENTS.md#coordinate-several-clients) for several. Keep `--apply-snippets` to activate project instructions and remove `--dry-run` after reviewing the plan. Use `--update-docs` on refresh to preserve edited files.
 
 ## Uninstall
 

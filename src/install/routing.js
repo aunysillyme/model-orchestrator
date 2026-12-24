@@ -37,8 +37,8 @@ export function rolePick(id, assignment, ctx) {
 
 // Routing advice uses the same assignments as the stack table and manifest.
 // Capability facts determine eligibility; selection order resolves equal fits.
-export function laneVars(selected, primary = selected[0]) {
-  const assignment = assignRoles({ selected, primary });
+export function laneVars(selected, primary = selected[0], level = 2) {
+  const assignment = assignRoles({ selected, primary, level });
   const ctx = stackContext(selected, primary);
   const { roles } = assignment;
   const rolesForPrimary = routingRoles(primary);

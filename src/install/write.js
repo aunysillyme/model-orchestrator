@@ -2,7 +2,8 @@ import { readFileSync, existsSync, mkdirSync, writeFileSync, chmodSync, statSync
    constants } from 'node:fs';
 import { join, dirname, relative, resolve, sep } from 'node:path';
 import { laneConfig, validOpenCodeModel } from '../../bin/cli-run.mjs';
-import { validateActivationOwnership } from '../activation-ownership.js';
+import { validateActivationOwnership, level2Setup, checkLevel2Activation } from '../activation-ownership.js';
+import { byId } from '../catalog.js';
 import { workerRepairPlan } from '../level1-workers.js';
 import { sha256, LEGACY_BRIEF } from './shared.js';
 import { realRoot, preflight } from './paths.js';
@@ -54,6 +55,21 @@ export function writeFiles(files, opts) {
   }
   const activation = previous?.activation && typeof previous.activation === 'object' && !Array.isArray(previous.activation)
     ? Object.fromEntries(Object.entries(previous.activation).filter(([key]) => belongsHere(key))) : {};
+  // Re-evaluate instruction precedence after the confirmation prompt. A newly
+  // added override must invalidate the preview before any file is touched.
+  const manifest = files.find(file => file.rel === 'MANIFEST.json');
+  const planned = manifest && JSON.parse(manifest.content);
+  const rules = files.find(file => file.activation?.kind === 'rules');
+  const retiring = files.filter(file => file.retireActivation);
+  if ((planned?.level === 2 && (rules || previous?.activation)) || retiring.length) {
+    const setup = level2Setup({ level: planned?.level, primary: byId[planned?.primary], ...roots, applySnippets: !!rules });
+    const stale = checkLevel2Activation(setup, previous);
+    if ((rules && rules.rel !== setup.primary?.rulesFile) || stale.length !== retiring.length ||
+        stale.some(({ rel }) => !retiring.some(f => f.rel === rel && f.root === 'project' && f.applySnippet))) {
+      throw Object.assign(new Error('Project rules changed since planning. Preview --apply-snippets again.'), { code: 'PREFLIGHT' });
+    }
+    for (const { key } of stale) delete activation[key];
+  }
   for (const file of files.filter((item) => item.activation)) {
     const key = '[project] ' + toPosixRel(file.rel);
     const prior = activation[key];
@@ -117,6 +133,7 @@ export function writeFiles(files, opts) {
     throw e;
   }
   const written = [];
+  const retired = [];
   const skipped = [];
   const upgraded = [];      // runtime files replaced because the installed copy was an untouched generated one
   const conflicts = [];     // runtime files kept because the installed copy differs from what we generated
@@ -157,7 +174,9 @@ export function writeFiles(files, opts) {
         const label = (k === 'project' ? '[project] ' : '') + f.rel.split(sep).join('/');
         const key = label;
         const cls = k === 'dir' || RUNTIME.has(toPosixRel(f.rel)) ? fileClass(f.rel) : 'document';
-        if (exists && f.applySnippet && Buffer.from(f.content).equals(readFileSync(abs))) {
+        const remove = f.retireActivation && f.content === null;
+        if (remove && !exists) continue;
+        if (!remove && exists && f.applySnippet && Buffer.from(f.content).equals(readFileSync(abs))) {
           skipped.push(label);
           continue;
         }
@@ -214,7 +233,7 @@ export function writeFiles(files, opts) {
         let content = f.content;
         // OpenCode cannot run without a user-supplied route. Retain only its
         // validated pin when refreshing the same managed installation.
-        if (k === 'dir' && key === 'bin/lanes.json' && exists && !force && sameRoots.project && sameRoots.dir
+        if (k === 'dir' && key === 'bin/lanes.json' && exists && !force && !f.pinsPlanned && sameRoots.project && sameRoots.dir
           && previous?.generator === 'model-orchestrator' && /^[a-f0-9]{64}$/.test(prevHashes?.[key])
           && Array.isArray(previous.ais) && previous.ais.includes('opencode')) {
           const lanes = JSON.parse(content);
@@ -290,7 +309,7 @@ export function writeFiles(files, opts) {
           content = JSON.stringify(m, null, 2) + '\n';
         }
         const reviewed = repair?.check(f);
-        if (exists && Buffer.from(content).equals(reviewed ?? readFileSync(abs))) {
+        if (!remove && exists && Buffer.from(content).equals(reviewed ?? readFileSync(abs))) {
           skipped.push(label);
           continue;
         }
@@ -303,8 +322,17 @@ export function writeFiles(files, opts) {
           backups.push(backup);
           if (!dry) opts.onBackup?.(backup);
         }
+        if (f.retireActivation) retired.push(label);
+        if (dry && remove) continue;
         if (!dry) {
+          if (f.applySnippet && exists && (preflight([f], root).length || !readFileSync(abs).equals(f.original))) {
+            throw Object.assign(new Error(`${abs}: changed since snippet planning. Preview again.`), { code: 'PREFLIGHT' });
+          }
           if (exists && !repair) originals.set(abs, { content: readFileSync(abs), mode: statSync(abs).mode });
+          if (remove) {
+            unlinkSync(abs);
+            continue;
+          }
           const missingDirectories = [];
           let parent = dirname(abs);
           while (parent === root || parent.startsWith(root + sep)) {
@@ -349,5 +377,5 @@ export function writeFiles(files, opts) {
     }
     throw e;
   }
-  return { written, skipped, upgraded, conflicts, unverifiable, lanesWithheld, docsUpdated, docsConflict, docsUnverifiable, docsRenamed, backups };
+  return { written, retired, skipped, upgraded, conflicts, unverifiable, lanesWithheld, docsUpdated, docsConflict, docsUnverifiable, docsRenamed, backups };
 }

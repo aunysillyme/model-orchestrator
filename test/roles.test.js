@@ -51,7 +51,7 @@ test('worked example (c): formal preferences decide verify and tied research', (
   // Section 1's formal preferences outrank the contradictory example rows:
   // verify prefers a known different family; research ties use selection order.
   assert.deepEqual(picks(result(['claude-code', 'codex', 'grok'])), {
-    ...mainRoles('claude-code'), review: 'codex', verify: 'codex', research: 'claude-code', bulk: 'claude-code'
+    ...mainRoles('claude-code'), review: 'codex', verify: 'codex', research: 'claude-code', bulk: 'claude-code', 'assist-grok': 'grok'
   });
 });
 
@@ -75,10 +75,11 @@ test('worked example (e): chat-only work is pasted into the main agent', () => {
 test('worked example (f): full stack favors known subscription billing and independent review', () => {
   const assignment = result(['claude-code', 'codex', 'agy', 'grok', 'hermes', 'qwen', 'ollama']);
   assert.deepEqual(picks(assignment), {
-    ...mainRoles('claude-code'), review: 'codex', verify: 'codex', research: 'claude-code', bulk: 'claude-code', private: 'ollama', 'fan-out': 'agy'
+    ...mainRoles('claude-code'), review: 'codex', verify: 'codex', research: 'claude-code', bulk: 'claude-code', private: 'ollama', 'fan-out': 'agy',
+    'assist-grok': 'grok', 'assist-hermes': 'hermes', 'assist-qwen': 'qwen'
   });
   assert.equal(assignment.roles.private.via, 'local');
-  assert.ok(!Object.values(assignment.roles).some((r) => r.ai === 'qwen'));
+  assert.deepEqual(Object.keys(assignment.roles).filter(id => assignment.roles[id].ai === 'qwen'), ['assist-qwen']);
 });
 
 test('worked example (g): ollama does not win bulk', () => {

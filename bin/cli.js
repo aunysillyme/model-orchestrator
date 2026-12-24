@@ -11,6 +11,9 @@ import { level1Setup, rulesTarget, discovery, assignmentLabel } from '../src/lev
 import { readRosterPipe } from '../src/level1-roster.js';
 import { resolveLevel1Models } from '../src/level1-models.js';
 import { verifyLevel1, printVerification } from '../src/level1-verify.js';
+import { planPins, previewLevel2, printLevel2Plan } from '../src/level2.js';
+import { verifyLevel2, printLevel2Check } from '../src/level2-verify.js';
+import { level2Setup, checkLevel2Activation } from '../src/activation-ownership.js';
 import { prepareWorkerRepair, workerChange } from '../src/level1-workers.js';
 import { coverageReport, printCoverage, previewWorkerChanges } from '../src/level1-coverage.js';
 import { which } from '../src/detect.js';
@@ -28,6 +31,7 @@ import { readSnapshot, validateSnapshot } from '../src/models.js';
 // errors (exit 2) before anything is planned, so a typo like --dryy can never
 // turn a dry run into a real one.
 const SPEC = {
+  pins: 'value', worker: 'value',
   'response-format': 'value', roster: 'value', included: 'value', metered: 'value',
   coverage: 'bool', 'hermes-map': 'value', evidence: 'value', 'repair-worker': 'value',
   verify: 'bool', 'claude-event': 'value', json: 'bool', role: 'value', 'observed-model': 'value',
@@ -139,7 +143,10 @@ if (flag('help') || flag('h')) {
     "  --included a,b     worker choices confirmed covered by your subscription\n  --metered a,b      exclude paid choices\n" +
     "  --response-format concise|detailed   Level 1 defaults to concise\n" +
     "  --claude-event path    use one completed foreground Agent event with --verify\n" +
-    "  --verify           check Level 1 project files. --json for structured output. Observations are user reports.\n" +
+    "  --verify           check Level 1 or 2 project files offline. --json for structured output. Observations are user reports.\n" +
+    "  --worker ID        check one Level 2 worker with --verify. Required with Level 2 --evidence FILE.\n" +
+    "  --pins FILE        Level 2 JSON model choices keyed by runner name. See docs/part-2-intermediate.md.\n" +
+    "  --dry-run --json   preview Level 2 with --yes, --ais and an explicit --primary. No worker calls.\n" +
     "  --no-install       accepted for compatibility; the installer never runs third-party " +
     "installations\n  --no-tools         accepted for compatibility; companions default to none\n  --list   " +
     "          print the catalog\n  --version, -v      print the version and exit\n  --help, -h         " +
@@ -527,9 +534,21 @@ async function main() {
   }
   if (flag('list')) return listCatalog();
   if (flag('verify')) {
-    const allowed = ['verify', 'dir', 'project', 'json', 'role', 'observed-model', 'claude-event', 'evidence'];
+    const allowed = ['verify', 'dir', 'project', 'json', 'role', 'observed-model', 'claude-event', 'evidence', 'worker'];
     if (Object.keys(parsed.out).some(key => !allowed.includes(key))) bad('--verify cannot be combined with install or uninstall actions');
     if (opt('evidence') && (opt('role') || opt('observed-model') || opt('claude-event'))) bad('--evidence supplies its own role and observations.');
+    const dir = resolve(opt('dir') || './ai-orchestrator');
+    const project = resolve(opt('project') || '.');
+    const manifest = readManifest(dir);
+    if (manifest?.level === 2) {
+      if (opt('role') || opt('observed-model') || opt('claude-event')) bad('Use --worker ID and optional --evidence FILE at Level 2.');
+      const report = verifyLevel2(manifest, { dir, project, worker: opt('worker') || '', evidence: opt('evidence') || '' });
+      if (flag('json')) console.log(JSON.stringify(report, null, 2));
+      else printLevel2Check(report);
+      if (!report.ok) process.exitCode = 1;
+      return;
+    }
+    if (opt('worker')) bad('--worker requires a Level 2 install.');
     const report = verifyLevel1({
       evidence: opt('evidence') || '',
       dir: resolve(opt('dir') || './ai-orchestrator'), project: resolve(opt('project') || '.'),
@@ -544,7 +563,12 @@ async function main() {
   }
   if (opt('evidence')) bad('--evidence requires --verify');
   if (opt('claude-event')) bad('--claude-event requires --verify');
-  if (flag('json') || opt('role') || opt('observed-model')) bad('--json, --role and --observed-model require --verify');
+  if (opt('role') || opt('observed-model') || opt('worker')) bad('--role, --observed-model and --worker require --verify');
+  if (opt('pins') && opt('level') !== '2') bad('--pins requires --level 2');
+  const structured = flag('json');
+  if (structured && !(yes && opt('level') === '2' && opt('ais') && opt('primary') && (flag('dry') || flag('dry-run')))) {
+    bad('--json requires --verify, --coverage or --yes --level 2 --ais IDS --primary ID --dry-run.');
+  }
   if (opt('response-format') && !['concise', 'detailed'].includes(opt('response-format'))) bad('use --response-format concise or detailed');
   if (flag('uninstall')) {
     const allowed = new Set(['uninstall', 'dir', 'project', 'dry', 'dry-run', 'yes']);
@@ -564,9 +588,9 @@ async function main() {
   // Says what this generates, not what it guarantees. The old line promised
   // routing this package does not perform: lane choice is an instruction an
   // agent follows, never something enforced here (#11).
-  console.log(("\nmodel-orchestrator\nModel router for AI coding agents: routes routine work to cheaper models with " +
+  if (!structured) console.log(("\nmodel-orchestrator\nModel router for AI coding agents: routes routine work to cheaper models with " +
     "routing rules, 8 subagents, hooks and a CLI runner\n"));
-  if (flag('no-install')) console.log('--no-install is no longer needed: the installer never runs a third-party install.');
+  if (!structured && flag('no-install')) console.log('--no-install is no longer needed: the installer never runs a third-party install.');
 
   if (opt('roster') === '-' && !yes) bad('--roster - requires --yes');
   if (!yes) rl = makeAsker({ input: stdin, output: stdout });
@@ -575,9 +599,9 @@ async function main() {
   if (flag('no-apis') && opt('apis')) bad('--no-apis and --apis contradict each other');
   if (flag('no-apply') && flag('apply-snippets')) bad('--no-apply and --apply-snippets contradict each other');
 
-  console.log('Looking for AI tools on your PATH...');
+  if (!structured) console.log('Looking for AI tools on your PATH...');
   const setup = inferSetup({ selected: opt('ais') ? selectedFromIds(opt('ais')) : undefined });
-  console.log('  found: ' + (AIS.filter((ai) => setup.detected.has(ai.id)).map((ai) => `${ai.bin} (${ai.name})`).join(', ') || 'none'));
+  if (!structured) console.log('  found: ' + (AIS.filter(ai => setup.detected.has(ai.id)).map(ai => `${ai.bin} (${ai.name})`).join(', ') || 'none'));
   if (setup.detected.has('opencode') && !opt('ais')) console.log('  OpenCode requires an explicit selection. Pick it by ID or number to enable it.');
   if (!opt('ais') && (!opt('level') || opt('level') === '1') && setup.selected.length > 1) {
     if (opt('primary') && opt('level') === '1') setup.selected = selectedFromIds(opt('primary'));
@@ -646,16 +670,27 @@ async function main() {
         setup.level1 = await modelChoices(setup.primary.id, included);
       } else setup.level1 = null;
     }
-    installation = level1Setup(setup);
+    installation = level2Setup(level1Setup(setup));
+    if (installation.level === 2 || (installation.level === 3 && prev?.level >= 2)) {
+      if (installation.level === 2) checkLevel2Activation(installation, prev);
+      try { installation = { ...installation, pins: planPins(installation, prev, opt('pins'), flag('force')) }; }
+      catch (error) { bad(error.message); }
+    } else if (opt('pins')) bad('--pins requires --level 2');
     const { level, selected, primary, dir, project, tools, apis, plans, effortAuto, detected, applySnippets } = installation;
     concise = level === 1 && opt('response-format') !== 'detailed' && !tools.length;
     if (applySnippets) assertSnippetPrimary(primary);
     files = planFiles(installation);
     if (opt('repair-worker')) return repair(files, { id: opt('repair-worker'), dir, project, prevManifest: prev });
     if (level === 1) previewWorkerChanges(files, project);
-    if (applySnippets) files.push(...planSnippetApplication({ primary, project, files }));
+    if (applySnippets) files.push(...planSnippetApplication({ primary, project, files, prevManifest: prev }));
     registrations = applySnippets ? planCompanionApplication({ primary, tools, project, files }) : [];
     files.push(...registrations);
+    if (structured) {
+      const effects = writeFiles(files, { dir, project, dry: true, force: flag('force'), upgradeRuntime: flag('upgrade-runtime'),
+        updateDocs: flag('update-docs'), prevManifest: prev, backupExisting: applySnippets });
+      console.log(JSON.stringify(previewLevel2(installation, files, prev, effects), null, 2));
+      return;
+    }
     const lvl = LEVELS.find((entry) => entry.id === level);
     const candidates = agentCandidates(selected);
     const agentFiles = files.filter((file) => file.root === 'project');
@@ -739,10 +774,7 @@ async function main() {
       const tiers = setup.models.tiers;
       console.log(`  models   ${Object.keys(tiers).map(id => tiers[id].value).join(', ')} (${origin})`);
     } else if (prev?.models || modelOption === 'none') console.log('  models   no snapshot selected');
-    // Q4: automatic activation only ever means a rules file gets written for
-    // the primary; a primary with none (a chat app, or a CLI the catalog has
-    // no rules file for, such as Grok or Hermes) always keeps a manual step,
-    // whatever --apply-snippets or the edit screen say.
+    if (level === 2) printLevel2Plan(previewLevel2(installation, files, prev, null));
     console.log(("  activation " +
       `${applySnippets && assertSnippetPrimary(primary) ? 'automatic' : 'manual'}` +
       `${from('apply-snippets')}` +
@@ -750,6 +782,10 @@ async function main() {
     for (const file of agentFiles) {
       if (concise && !file.applySnippet) continue;
       const path = join(project, file.rel);
+      if (file.retireActivation) {
+        console.log('    retire previous activation in ' + path);
+        continue;
+      }
       // The detailed dry-run decisions below account for edited and unchanged files.
       if ((flag('dry') || flag('dry-run')) && (!file.applySnippet || file.original?.equals(Buffer.from(file.content)))) {
         console.log(`    project file ${path}`);
@@ -971,6 +1007,10 @@ async function main() {
   // 7. Run the presence check, then print only the remaining actions. The
   // generated README renders the same array for a fresh installation (#20).
   await installHealthCheck({ level, selected, primary, dir });
+  if (level === 2) {
+    try { printLevel2Check(verifyLevel2(readManifest(dir), { dir, project })); }
+    catch (error) { console.error('Files installed. Verification incomplete: ' + error.message); }
+  }
   if (level === 1) {
     try { printVerification(verifyLevel1({ dir, project })); }
     catch (error) {

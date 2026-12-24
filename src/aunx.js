@@ -6,7 +6,7 @@ import { MANIFEST_BYTE_CAP, readRegularFile } from './bounded-file.js';
 import { byId } from './catalog.js';
 import { hermesChoice } from './level1-hermes.js';
 import { verifyLevel1 } from './level1-verify.js';
-import { ROLE_SPECS } from './roles.js';
+import { ROLE_SPECS, helperSuggestion } from './roles.js';
 import { routeClass, takeClassFlags } from './classes.js';
 
 const ROOT = dirname(dirname(fileURLToPath(import.meta.url)));
@@ -400,8 +400,18 @@ export async function main(args) {
     const classFlags = takeClassFlags(parsed.rest);
     if (classFlags) return routeClass(classFlags, { dir: parsed.dir });
     if (parsed.rest.length !== 1 || !parsed.rest[0].trim()) throw new Error('usage: aunx route [--dir PATH] "<task>"');
-    const route = suggestRoute(parsed.rest[0]);
     const manifest = routingManifest({ dir: parsed.dir });
+    // A local-only request must never fall through to a generic external job.
+    if (manifest?.level === 2 && (/\b(private|confidential|sensitive|secrets?|credentials?|offline|local[- ]only|non[- ]?public|not public)\b/i
+      .test(parsed.rest[0]) || /\b(keep|stay|remain|run|process)\b.*\blocal(?:ly)?\b/i.test(parsed.rest[0]))) {
+      const id = manifest.roles.private?.ai;
+      const local = Array.isArray(manifest.ais) && manifest.ais.includes(id) && byId[id]?.facts?.runsLocally === true;
+      console.log('Suggestion: private | local only. ' + (local
+        ? 'Confirm ' + byId[id].name + ' runs entirely on this machine before use.'
+        : 'No local worker is assigned. Keep this task on the machine and do not delegate.'));
+      return 0;
+    }
+    const route = helperSuggestion(parsed.rest[0], manifest) || suggestRoute(parsed.rest[0]);
     if (route?.role === 'embeddings') {
       console.log(embeddingAdvice(manifest, parsed.rest[0]));
       return 0;

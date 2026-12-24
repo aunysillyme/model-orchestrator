@@ -1,6 +1,7 @@
 import { readFileSync, existsSync, readdirSync, statSync } from 'node:fs';
 import { join, relative, resolve, sep } from 'node:path';
 import { level1Agents } from '../level1-agents.js';
+import { level2Setup } from '../activation-ownership.js';
 import { level1Setup, tierAssignments, scopeAdvice, assignmentLabel } from '../level1.js';
 import { render } from '../render.js';
 import { assignRoles, manifestRoles } from '../roles.js';
@@ -34,7 +35,7 @@ export function installable(sub, rel) {
 // Build the list of files this run would write. Pure: touches no disk except
 // reading templates, so tests and --dry can inspect it.
 export function planFiles(opts) {
-  opts = level1Setup(opts);
+  opts = level2Setup(level1Setup(opts));
   const { level, selected, primary } = opts;
   if (opts.models) {
     validateSnapshot(opts.models);
@@ -51,6 +52,13 @@ export function planFiles(opts) {
     v.RULES_PATH_NOTE = [v.RULES_PATH_NOTE, scopeAdvice(primary, opts.level1)].filter(Boolean).join('\n\n');
   }
   v['LEVEL1_SCOPE'] = single ? scopeAdvice(primary, opts.level1) : '';
+  if (level === 2 && primary) {
+    const scope = `Only ${primary.id} coordinates. If you received a task brief or use a different client, return your result and never delegate again. ` +
+      'Check MANIFEST.json for the selected role. Confirm the actual model, permissions, coverage and quota before any handoff. ' +
+      'Use one hop with --no-fallback. Never switch billing pools or treat an unverified family as independent.';
+    v.RULES_PATH_NOTE = [scope, v.RULES_PATH_NOTE].filter(Boolean).join('\n\n');
+    v['LEVEL1_SCOPE'] = `Read ${v.RULES_PATH}/ROUTING.md or request the guide from the user. ${scope}`;
+  }
   const files = [];
   // root: 'dir' (the docs folder) or 'project' (where the agent actually looks for subagents)
   const add = (rel, content, mode, root = 'dir') => files.push({ rel, content, mode: mode || 0o644, root });
@@ -122,12 +130,14 @@ export function planFiles(opts) {
     const example = enabled[0] || '<lane>';
     const defaults = { model: example === 'opencode' ? '<provider>/<model-id>' : '<model-id>',
       ...(EFFORT_LANES.has(example) ? { effort: 'high' } : {}) };
+    const routes = opts.pins?.defaults ?? Object.fromEntries(
+      (opts.effortAuto || []).map(id => [selected.find(a => a.id === id)?.bin || id, { effort: 'auto' }]));
     add(
       join('bin', 'lanes.json'),
       JSON.stringify(
         {
           enabled,
-          defaults: Object.fromEntries((opts.effortAuto || []).map((id) => [selected.find(a => a.id === id)?.bin || id, { effort: 'auto' }])),
+          defaults: routes,
           note: 'Lanes cli-run may call. Edit to enable or disable a lane. A lane not listed here exits 13 (unavailable).',
           defaultsNote: 'Pin what a lane runs with, so the route in your docs is the route that runs: "defaults": {"' + example + '": '
             + JSON.stringify(defaults) + '}. ' + (enabled.includes('opencode')
@@ -152,6 +162,8 @@ export function planFiles(opts) {
   // can tell an untouched generated file (safe to upgrade) from one the user
   // edited (kept, reported as a conflict). Machine-owned: planned every run.
   const fileHashes = {};
+  const laneFile = files.find(f => f.rel === join('bin', 'lanes.json'));
+  if (laneFile && opts.pins) laneFile.pinsPlanned = true;
   for (const f of files) fileHashes[(f.root === 'project' ? '[project] ' : '') + f.rel.split(sep).join('/')] = sha256(f.content);
   files.push({
     rel: 'MANIFEST.json',
@@ -167,6 +179,12 @@ export function planFiles(opts) {
           ais: selected.map((a) => a.id),
           primary: primary ? primary.id : null,
           detected: selected.filter(a => opts.detected?.has(a.id)).map(a => a.id),
+          ...(level === 2 ? { level2: {
+            rulesFile: primary?.rulesFile || null,
+            enabled: selected.filter(ai => ai.facts.cliRun).map(ai => ai.bin),
+            defaults: JSON.parse(laneFile.content).defaults,
+            hashes: Object.fromEntries(['ROUTING.md', 'DELEGATION_MATRIX.md', 'bin/cli-run.mjs'].map(path => [path, fileHashes[path]]))
+          } } : {}),
           roles: manifestRoles(assignRoles({ selected, primary, detected: opts.detected, plans: opts.plans, level }), stackContext(selected,
              primary, opts.detected)),
           tools: (opts.tools || []).map((t) => t.id),

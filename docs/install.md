@@ -1,5 +1,7 @@
 # Installing
 
+**Using several clients?** Start with the [Level 2 guide](part-2-intermediate.md#choose-your-coordinator) for a preview specific to your main tool. You can [choose worker models](#level-2-model-pins) and [check one helper](#level-2-worker-evidence) without starting a live task.
+
 To use one tool, choose its [Level 1 guide](part-1-beginner.md). Run **one** command from the target project root. At the summary, use `c` to confirm covered model IDs if needed. Check the proposed files and choices, then answer `y` to apply or `n` to stop. Use Node.js 18 or later and npm.
 
 | Guide | Interactive install |
@@ -9,7 +11,7 @@ To use one tool, choose its [Level 1 guide](part-1-beginner.md). Run **one** com
 | [Antigravity CLI](part-1-beginner.md#antigravity-cli) | `npx model-orchestrator --level 1 --ais agy` |
 | [Hermes Agent](part-1-beginner.md#hermes-agent) | `npx model-orchestrator --level 1 --ais hermes` |
 
-See [headless previews](../AGENTS.md#use-the-model-router-in-a-project) for agents and [manual setup](part-1-beginner.md#manual-setup) for Grok and chat. To detect several installed tools and edit the proposed setup, run
+See [headless previews](../AGENTS.md#use-the-model-router-in-a-project) for agents and [manual setup](part-1-beginner.md#manual-setup) for Grok at Level 1 and for chat apps. To detect several installed tools and edit the proposed setup, run
 
 ```bash
 npx model-orchestrator
@@ -137,6 +139,64 @@ npx model-orchestrator --level 1 --ais codex --repair-worker reader --dry-run
 
 Repair requires an existing, changed worker tracked by this installation. If the role is missing, untracked or cannot be regenerated from the recorded choices, review the files and [preview a normal refresh](part-1-beginner.md#refresh-or-undo) instead.
 
+## Level 2 model pins
+
+**Optional.** Use `--pins FILE` to choose the model or effort the project runner requests from an enabled CLI. Check `npx model-orchestrator --help` for `--pins` and `--worker` first. If either is missing, follow [the checkout instructions](part-2-intermediate.md#before-you-start). These settings leave each client's own account and default model alone.
+
+1. Confirm the actual provider, exact model ID, supported effort, permissions and billing for unattended requests. A pin does not establish access or included usage. Stay with the current account and skip the handoff if anything is unresolved.
+2. Save an ordinary JSON file such as `pins.json`. Use runner names, including `claude` for Claude Code. Include only selected clients and replace these example IDs with verified values. Never store account credentials or tokens in the file.
+
+```json
+{
+  "hermes": { "provider": "example-provider", "model": "example-model" },
+  "opencode": { "model": "example-provider/example-model" }
+}
+```
+
+3. Add `--pins ./pins.json` to your preview. This example uses Codex with two helpers.
+
+```sh
+npx model-orchestrator --yes --level 2 --ais codex,hermes,opencode --primary codex --project . --dir ./ai-orchestrator --no-tools --apply-snippets --pins ./pins.json --dry-run --json
+```
+
+4. Review `workers`, `changes` and `projectChanges`. Each supplied entry replaces that runner's defaults, so include every setting you intend to keep for that client. Remove `--dry-run` and `--json` to apply the reviewed setup. Verify `defaults` in `ai-orchestrator/bin/lanes.json`. Inspect inherited settings in the actual client.
+5. A normal refresh in the same project and rules folder retains valid pins for clients that stay enabled. To clear only Hermes, supply `{"hermes":null}` in the file. To remove a helper, remove it from both the selection and the pins file. Recheck all jobs and defaults on the preview. Avoid `--force` when preserving choices.
+
+`provider` is a separate setting only for Hermes and requires `model` with it. OpenCode requires an exact `provider/model` in `model`, either pinned or supplied with `--model` for a single approved call. Omit `effort` for OpenCode and Qwen. An explicit runner flag overrides that setting for its call. Confirm what the provider actually served.
+
+## Level 2 worker evidence
+
+With Level 2 installed, check the whole project, then use `--worker` with one selected helper's installer ID. These checks require no worker prompt. Use the original `--project` and `--dir` for custom locations.
+
+```sh
+npx model-orchestrator --verify --json
+npx model-orchestrator --verify --worker hermes --json
+```
+
+Compare who leads, the selected tools, each job, the active rules file, the enabled commands and requested defaults. A local check leaves live access, loaded instructions and completed work unproven. [Check a fresh session and one approved result](part-2-intermediate.md#verify-without-sending-work) separately.
+
+If you already observed and checked a worker's return, use `--evidence` with `--worker` to compare a report. This example shows the expected shape for Codex and Hermes. Replace the path with the project's absolute path, use an actual assigned role from `MANIFEST.json` and record only observed facts. Keep unknown models and providers as `null`. Never copy these example claims into a report to pass verification.
+
+```json
+{
+  "project": "/absolute/path/to/project",
+  "primary": "codex",
+  "worker": "hermes",
+  "role": "assist-hermes",
+  "status": "completed",
+  "resultChecked": true,
+  "model": "example-model",
+  "provider": "example-provider",
+  "fallback": false
+}
+```
+
+```sh
+npx model-orchestrator --verify --worker hermes --evidence ./report.json --json
+```
+
+Use `resultChecked: true` only after comparing the actual result with the expected answer. If the run stopped, the provider switched, the model differs from a pin or the recipient was wrong, preserve that information and investigate before retrying. A matching report is supplied evidence. It cannot independently authenticate vendor usage, cost or the author of the report.
+
 ## Install walkthrough
 
 ![Terminal walkthrough of the installer](demo.gif)
@@ -174,7 +234,8 @@ The manifest's `roles` assignment is refreshed on every run. If a changed assign
 
 Interactive installs apply activation by default as part of the one confirmation. Turn it off with `--no-apply` or the edit screen. Headless `--yes` preserves 0.1.x behavior: add `--apply-snippets` to apply activation; without it, project rules and settings remain untouched.
 
-- **Rules:** the main agent determines the file. Common targets include `CLAUDE.md`, `AGENTS.md`, `GEMINI.md` and `QWEN.md`. Level 1 respects a nonempty `AGENTS.override.md` for Codex and [existing project context for Hermes](part-1-beginner.md#hermes-agent). A block between `<!-- model-orchestrator:start -->` and `<!-- model-orchestrator:end -->` is created or replaced in place, keeping every byte outside it. Incomplete or duplicate markers are refused before writing.
+- **Rules:** the main agent determines the file. Common targets include `CLAUDE.md`, `AGENTS.md`, `GEMINI.md` and `QWEN.md`. At Levels 1 and 2, Codex respects a nonempty `AGENTS.override.md` before `AGENTS.md`. Hermes uses the first applicable file among `.hermes.md`, `HERMES.md`, nonempty `AGENTS.override.md`, `AGENTS.md` and `CLAUDE.md`. With only Cursor context, review the manual step. Otherwise a new Hermes setup uses `HERMES.md`. At Level 2, Grok uses `AGENTS.md`. Check which rules actually load in a fresh session. A block between `<!-- model-orchestrator:start -->` and `<!-- model-orchestrator:end -->` is created or replaced in place, keeping every byte outside it. Incomplete or duplicate markers are refused before writing.
+- **Changing the coordinator.** When moving an existing activation to Level 2, switching primary or changing the active rules file, preview with `--apply-snippets --update-docs --dry-run`. Check retirement of the prior managed rule and any owned hooks. Resolve conflicting edits before applying. Manual changes stay yours. [Upgrade and undo](part-2-intermediate.md#refresh-or-undo)
 - **Applied content:** the marked block holds plain routing rules with project-relative paths. Manual `.snippet.md` guides retain their copy instructions and fenced blocks.
 - **Hook ownership:** hook executables are runtime files. Unchanged owned hooks upgrade; activation refuses edited or unverified hooks. Inspect them before using `--upgrade-runtime` to replace them.
 - **Write safety:** generated files are published through temporary files in the same directory, without writing through existing hard links. Target paths containing double quotes are refused before rendering systemd commands.
@@ -251,7 +312,7 @@ npx model-orchestrator --yes --level 2 --ais claude-code,codex,grok --primary cl
 
 Use the [upstream OpenCode release](https://github.com/anomalyco/opencode/releases/tag/v2.5.1). Detection shows its presence. Choose `opencode` explicitly at Level 2 or 3 and keep your other tools selected. OpenCode project rules start in manual mode. Choose activation explicitly to merge them into `AGENTS.md`.
 
-Check `aunx opencode --discover` in your project. Pass the exact `provider/model` to `aunx cli-run opencode --model` or set `defaults.opencode.model` in `bin/lanes.json`. A normal refresh keeps a valid enabled OpenCode pin in the same managed project. Removing the lane or using `--force` clears the pin. Review your [provider and model choice](part-2-intermediate.md#opencode-with-local-or-hosted-models) before sending a prompt.
+Check `aunx opencode --discover` in your project. Pass the exact `provider/model` to `aunx cli-run opencode --model` or use [Level 2 pins](#level-2-model-pins) to set `defaults.opencode.model` in `bin/lanes.json`. A normal refresh keeps a valid enabled OpenCode pin in the same managed project. Removing the lane or using `--force` clears the pin. Review your [provider and model choice](part-2-intermediate.md#opencode-with-local-or-hosted-models) before sending a prompt.
 
 ## Upgrading companion launch commands
 
