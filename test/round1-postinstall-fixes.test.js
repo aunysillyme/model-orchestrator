@@ -139,7 +139,7 @@ test('Q3/Q5: a CLI with no rules file gets CLI-appropriate wording, never chat-a
 
     const readme = planFiles({ level: 2, selected: [ai], primary: ai, project: '/tmp/mo-r1pi-project', dir: '/tmp/mo-r1pi-dir', tools: [], applySnippets: false })
       .find((f) => f.rel === 'README.md').content;
-    assert.match(readme, /has no cataloged project rules file, so this install wrote nothing to a project folder/, id + ' README');
+    assert.match(readme, id === 'grok' ? /AGENTS\.md/ : /HERMES\.md/, id + ' Level 2 README');
   }
 });
 

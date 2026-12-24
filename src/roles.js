@@ -36,6 +36,36 @@ const noReview = (ctx) => ctx.mainFamily
 const noPrivate = () => 'Nothing in your stack runs on your own machine. Keep this work off every lane here.';
 const noMain = () => 'No main agent is selected.';
 
+// A narrow public-input task gives an otherwise unused CLI a real job without
+// displacing the preferred reviewer or inferring model family or plan access.
+/** @type {Record<string, [string, RegExp]>} */
+const helperJobs = {
+  'claude-code': ['Identify assumptions in a public brief', /\b(?:identify|list|extract)\b.*\bassumptions?\b/],
+  codex: ['Outline tests for a public example', /\b(?:outline|list) tests?\b/],
+  agy: ['Split a public example into independent tasks', /\bsplit\b.*\btasks?\b/],
+  grok: ['Extract questions from a public brief', /\b(?:extract|list|identify)\b.*\bquestions?\b/],
+  hermes: ['Extract a checklist from a public brief', /\b(?:extract|make|list|create)\b.*\bchecklist\b/],
+  qwen: ['Classify public examples using supplied criteria', /\b(?:classify|categorize|label)\b/],
+  opencode: ['Summarize a supplied public diff', /\b(?:summari[sz]e|digest)\b.*\bdiff\b/]
+};
+
+export function helperSuggestion(task, manifest) {
+  if (manifest?.level !== 2 || !Array.isArray(manifest.ais) || !manifest.ais.includes(manifest.primary)) return null;
+  const text = task.toLowerCase().trim();
+  if (/\b(?:build|implement|refactor|fix|debug|deploy|patch|rewrite)\b/.test(text)) return null;
+  for (const [id, [, match]] of Object.entries(helperJobs)) {
+    const role = 'assist-' + id;
+    if (manifest.roles?.[role]?.ai !== id || manifest.primary === id || !manifest.ais?.includes(id)) continue;
+    if (text === role || (/\bpublic\b/.test(text) &&
+      !/\b(private|secrets?|sensitive|confidential|local|review|verify|audit|credentials?|non[- ]?public|not public)\b/.test(text)
+      && match.test(text))) {
+      return { role, agent: id, tier: 'working model', effort: 'inherit',
+        reason: 'Only use approved public input. Verify coverage, provider and permissions first. Never delegate again.' };
+    }
+  }
+  return null;
+}
+
 export const ROLE_SPECS = [
   {
     id: 'plan', job: 'Architecture, ambiguity, unknown cause', tier: 'planning model',
@@ -97,7 +127,14 @@ export const ROLE_SPECS = [
     requires: (ai, ctx) => ctx.mainContext !== null && knownContext(ai) !== null && knownContext(ai) > ctx.mainContext,
     prefer: [largestContext], fallback: 'none',
     why: (ai, ctx) => `known context of ${knownContext(ai)} tokens exceeds the main agent's ${ctx.mainContext}`
-  }
+  },
+  ...Object.entries(helperJobs).map(([client, [job]]) => ({
+    id: 'assist-' + client, job, tier: 'working model', conditional: true,
+    requires: (ai, ctx) => ctx.level === 2 && ctx.primary?.facts.cliRun && !isMain(ai, ctx) &&
+      ai.id === client && ai.facts.cliRun && ai.facts.headless && !ctx.assigned.has(ai.id),
+    prefer: [], fallback: 'none', noneReason: undefined,
+    why: ai => `${job}. Use only approved public input after checking ${billingReason(ai)} and permissions. Return the result without delegating.`
+  }))
 ];
 
 function routeVia(ai, primary) {
@@ -113,7 +150,8 @@ export function assignRoles({ selected, primary, detected = new Set(), plans = {
   // PATH detection and stated plan headroom are advisory, not role qualifiers.
   void detected;
   void plans;
-  const ctx = { primary, level, mainFamily: primary?.facts.modelFamily ?? null, mainContext: primary?.facts.contextWindow?.tokens ?? null };
+  const ctx = { primary, level, assigned: new Set(), mainFamily: primary?.facts.modelFamily ?? null,
+    mainContext: primary?.facts.contextWindow?.tokens ?? null };
   const roles = {};
   for (const spec of ROLE_SPECS) {
     const pool = selected.filter((ai) => spec.requires(ai, ctx));
@@ -138,6 +176,7 @@ export function assignRoles({ selected, primary, detected = new Set(), plans = {
       return selected.indexOf(a) - selected.indexOf(b);
     });
     const winner = pool[0];
+    ctx.assigned.add(winner.id);
     roles[spec.id] = { ai: winner.id, via: routeVia(winner, primary), tier: spec.tier, why: spec.why(winner, ctx) };
   }
   return { roles, unassigned: Object.entries(roles).filter(([, role]) => role.ai === null).map(([id]) => id) };

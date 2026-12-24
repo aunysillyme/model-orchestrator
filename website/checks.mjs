@@ -53,6 +53,26 @@ function verifyHtml(html, route, documents) {
 const routes = ['/', ...[...pages.values()].map(slug => `/docs/${slug}/`)];
 const documents = new Map(routes.map(route => [route, inventory(readFileSync(path.join(out, route, 'index.html'), 'utf8'))]));
 
+test('quickstart and agent discovery distinguish one client from a coordinator and helpers', () => {
+  const landing = readFileSync(path.join(out, 'index.html'), 'utf8');
+  const quickstart = inventory(landing.split('id="quickstart"')[1].split('</section>')[0]);
+  for (const slug of ['part-1-beginner', 'part-2-intermediate']) {
+    const target = `/docs/${slug}/`;
+    assert.ok(quickstart.links.some(link => link.href === target), target);
+    for (const file of ['AGENTS.md', 'index.md', 'llms.txt']) {
+      assert.ok(readFileSync(path.join(out, file), 'utf8').includes(`${origin}${target}index.md`), file + ' ' + target);
+    }
+  }
+  const guide = readFileSync(path.join(out, 'docs', 'part-2-intermediate', 'index.md'), 'utf8');
+  for (const id of ['claude-code', 'codex', 'agy', 'hermes', 'grok', 'qwen', 'opencode']) {
+    const command = guide.split('\n').find(line => line.includes(`--level 2 --ais ${id},`) && line.includes(`--primary ${id} `));
+    assert.ok(command, 'missing coordinator ' + id);
+    for (const flag of ['--yes', '--no-tools', '--apply-snippets', '--dry-run']) assert.ok(command.includes(flag), id + ' ' + flag);
+  }
+  assert.ok(guide.includes('--verify --worker'));
+  assert.ok(guide.includes('--uninstall'));
+});
+
 test('Markdown mirrors contain no relative link or image targets', () => {
   const relative = [];
   for (const route of routes) {

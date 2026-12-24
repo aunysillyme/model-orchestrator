@@ -1,10 +1,14 @@
 import { existsSync, readFileSync, statSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { join, relative, resolve, sep } from 'node:path';
-import { preflight, snippetFor, ACTIVATION_JSON_BYTE_CAP } from './install.js';
+import { preflight, realRoot } from './install/paths.js';
+import { snippetFor } from './install/docs.js';
+import { readManifest } from './install/ownership.js';
+import { ACTIVATION_JSON_BYTE_CAP } from './install/shared.js';
+import { level2Setup, checkLevel2Activation, START, END } from './activation-ownership.js';
+import { planRetirement } from './uninstall.js';
 
-export const START = '<!-- model-orchestrator:start -->';
-export const END = '<!-- model-orchestrator:end -->';
+export { level2Setup, checkLevel2Activation, START, END };
 const object = (value) => value !== null && typeof value === 'object' && !Array.isArray(value);
 const refuse = (message) => Object.assign(new Error(message), { code: 'PREFLIGHT' });
 const CRLF = Buffer.from('\r\n');
@@ -76,13 +80,11 @@ export function assertSnippetPrimary(primary) {
   return !!primary?.rulesFile;
 }
 
-function appliedRules(snippet, files, project, path) {
+function appliedRules(snippet, rulesDir, project, path) {
   const match = snippet.match(/^```markdown\r?\n([\s\S]*?)^```[ \t]*(?:\r?\n|$)/m);
   if (!match) throw refuse(`${path}: missing routing rules in generated snippet`);
   let body = match[1].trimEnd();
-  const manifest = files.find((file) => file.rel === 'MANIFEST.json');
-  if (manifest) {
-    const rulesDir = JSON.parse(manifest.content).dir;
+  if (rulesDir) {
     const rel = relative(resolve(project), resolve(rulesDir)).split(sep).join('/') || '.';
     // Manual guides may use an absolute path for a rules folder outside the
     // project. Applied instructions always keep the reference project-relative.
@@ -93,7 +95,13 @@ function appliedRules(snippet, files, project, path) {
 
 // Read and validate every user file before the installer writes anything.
 // Activation ownership records only the inserted block and added hook entries.
-export function planSnippetApplication({ primary, project, files }) {
+export function planSnippetApplication({ primary, project, files, prevManifest = undefined }) {
+  const manifest = files.find(file => file.rel === 'MANIFEST.json');
+  const { level, dir } = manifest ? JSON.parse(manifest.content) : {};
+  if (prevManifest === undefined && level === 2 && dir) prevManifest = readManifest(dir);
+  const setup = level2Setup({ level, primary, dir, project, applySnippets: true });
+  primary = setup.primary;
+  const retire = checkLevel2Activation(setup, prevManifest);
   if (!assertSnippetPrimary(primary)) return [];
   const targets = [primary.rulesFile];
   if (primary.id === 'claude-code') targets.push(join('.claude', 'settings.json'));
@@ -103,9 +111,18 @@ export function planSnippetApplication({ primary, project, files }) {
   const priorRules = existsSync(rulesPath) ? readFileSync(rulesPath) : null;
   const snippet = files.find((f) => f.rel === snippetFor(primary))?.content;
   if (snippet === undefined) throw refuse(`${rulesPath}: missing generated rules snippet`);
-  const content = markedContent(priorRules || Buffer.alloc(0), appliedRules(snippet, files, project, rulesPath), rulesPath);
+  const content = markedContent(priorRules || Buffer.alloc(0), appliedRules(snippet, dir, project, rulesPath), rulesPath);
   const block = content.subarray(content.indexOf(START), content.indexOf(END) + Buffer.byteLength(END));
   const appended = !priorRules?.includes(START);
+  if (level === 2 && !appended) {
+    const owner = typeof prevManifest?.project === 'string' && realRoot(prevManifest.project).root === realRoot(project).root &&
+      prevManifest.activation?.['[project] ' + targets[0]];
+    const switching = retire.length || prevManifest?.primary !== primary.id || prevManifest?.level !== level;
+    const prior = priorRules.subarray(priorRules.indexOf(START), priorRules.indexOf(END) + Buffer.byteLength(END));
+    if (owner?.kind !== 'rules' || (switching && createHash('sha256').update(prior).digest('hex') !== owner.blockHash)) {
+      throw refuse(`${rulesPath}: edited or untracked activation. Compare the previous marked block with its backup before switching.`);
+    }
+  }
   /** @type {Array<{rel: string, original: any, content: any, activation: Record<string, any>}>} */
   const entries = [{ rel: targets[0], original: priorRules, content, activation: {
     kind: 'rules', blockHash: createHash('sha256').update(block).digest('hex'), created: priorRules === null,
@@ -129,5 +146,10 @@ export function planSnippetApplication({ primary, project, files }) {
          originalEvents: Object.keys(settings.hooks || {}) }
     });
   }
-  return entries.map((file) => ({ ...file, root: 'project', mode: 0o644, applySnippet: true }));
+  const applied = entries.map((file) => ({ ...file, root: 'project', mode: 0o644, applySnippet: true }));
+  try {
+    return [...applied, ...retire.map(record => planRetirement(record, project, dir))];
+  } catch (error) {
+    throw refuse(error.message.replace(/^refusing to uninstall: /, 'Cannot switch coordinators. '));
+  }
 }

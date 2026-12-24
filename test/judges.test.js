@@ -88,6 +88,15 @@ const qwenEvent = (over = {}) =>
     { type: 'result', subtype: 'success', is_error: false, result: 'OK', stats: { models: { m: { api: { totalErrors: 0 } } } }, ...over }
   ]);
 test('qwen: success with clean telemetry is a deliverable', () => ok(judgeQwen(0, qwenEvent())));
+test('qwen: successful result envelopes can still carry refusals or partial turns', () => {
+  ok(judgeQwen(0, qwenEvent({ terminal_reason: 'completed' })));
+  for (const terminal_reason of ['max_tokens', 'session_token_limit', 'hook_stopped', 'tool_ended_turn', 'unknown', null]) {
+    assert.equal(judgeQwen(0, qwenEvent({ terminal_reason })).reason, 'incomplete_turn');
+  }
+  for (const terminal_reason of ['model_refusal', 'user_prompt_blocked']) {
+    assert.equal(judgeQwen(0, qwenEvent({ terminal_reason })).reason, 'turn_refused');
+  }
+});
 test('qwen: subtype error is refused', () => no(judgeQwen(0, qwenEvent({ subtype: 'error', error: { message: 'boom' } })), 'subtype'));
 test('qwen: is_error true is refused', () => no(judgeQwen(0, qwenEvent({ is_error: true })), 'is_error'));
 test('qwen: empty result is refused', () => no(judgeQwen(0, qwenEvent({ result: '' })), 'empty'));

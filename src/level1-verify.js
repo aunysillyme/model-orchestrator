@@ -21,9 +21,9 @@ function read(root, rel) {
   }
 }
 
-function instructionStatus(project, target, manifest) {
+export function instructionStatus(project, target, manifest) {
   if (!target) return 'manual';
-  if (target !== manifest.level1.rulesFile) return 'shadowed';
+  if (target !== (manifest.level === 2 ? manifest.level2 : manifest.level1).rulesFile) return 'shadowed';
   const text = read(project, target)?.toString('utf8');
   if (!text) return 'missing';
   const start = text.indexOf(START);
@@ -57,7 +57,7 @@ function completedAgent(path, project) {
   return { role, history };
 }
 
-function checkHooks(project, manifest) {
+export function checkHooks(project, manifest) {
   if (manifest.primary !== 'claude-code') return 'inapplicable';
   const bytes = read(project, '.claude/settings.json');
   if (!bytes) return 'missing';
