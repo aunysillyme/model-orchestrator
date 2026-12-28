@@ -12,3 +12,6 @@ setupTrailer(document.querySelector('#trailer video'));
 document.querySelectorAll('.routing-loop').forEach(video => setupTrailer(video));
 refreshRelease();
 document.querySelectorAll('.mobile-nav a').forEach(link => link.addEventListener('click', () => { link.closest('details').open = false; }));
+
+import {setupCalculator} from './calculator.js';
+setupCalculator(document.querySelector('#verified-cost'));

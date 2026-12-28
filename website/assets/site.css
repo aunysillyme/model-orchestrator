@@ -15,3 +15,8 @@ p a,li a,.bottom a{text-decoration:underline;text-underline-offset:3px}
 .markdown pre:focus-visible{outline:2px solid var(--green);outline-offset:4px}
 
 .markdown video{display:block;max-width:100%;height:auto;aspect-ratio:16/9}
+
+#verified-cost{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:1rem;margin:1.5rem 0}
+#verified-cost label{display:grid;gap:.6rem;font-size:.9rem;color:var(--ink)}
+#verified-cost input{font:1rem var(--mono);padding:.8rem;background:var(--panel);color:var(--white);border:1px solid var(--line);border-radius:8px;width:100%;min-width:0}
+#verified-cost output{grid-column:1/-1;color:var(--green);font:1rem/1.6 var(--mono)}

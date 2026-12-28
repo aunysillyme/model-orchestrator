@@ -66,6 +66,7 @@ declare module 'node:url' {
   export function pathToFileURL(path: string | URL): URL;
 }
 declare module 'node:util' {
+  export const parseArgs: any;
   export const isDeepStrictEqual: any;
 }
 

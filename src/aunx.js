@@ -15,6 +15,10 @@ const HELP = `aunx: model router tools for AI coding agents
 
   aunx [installer flags]              Run the model-orchestrator installer
   aunx cli-run [--dir PATH] <args>     Run a lane; --dir names a project's own runner
+  aunx route --explain --policy FILE "<task>"  Preview eligible workers and checks
+  aunx coordinate --policy FILE --verify CMD "<task>"  Run and verify a task
+  aunx learn --summary|--recommend|--export   Inspect local outcomes
+  aunx dashboard > report.html         Save a local report
   aunx route-metrics [--summary]      Read the local routing summary
   aunx models --help                 Resolve current Claude models or check installed agent pins
   aunx opencode --discover [--prefer-local] [--provider ID] [--free-label]
@@ -348,6 +352,11 @@ function raiseForRisk(text, route) {
 export async function main(args) {
   if (args.length === 1 && ['--help', '-h'].includes(args[0])) { console.log(HELP); return 0; }
   const [command, ...rest] = args;
+  if (['coordinate','learn','dashboard','optimize'].includes(command) ||
+      (command === 'route' && rest.some(a => ['--adaptive','--explain','--policy'].includes(a)))) {
+    const api = await import('./coordination/cli.js');
+    return api.command(command,rest,suggestRoute);
+  }
   if (command === 'models') {
     const { modelsMain } = await import('./models.js');
     return modelsMain(rest);

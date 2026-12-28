@@ -32,3 +32,5 @@
 | `plugin.js` | the plan for the Claude Code plugin bundle in `plugin/`: `planPluginFiles()` renders the claude-code agents and the two read-only hooks from the same templates `install.js` uses, with plugin render vars (the installer's default rules paths, the setup hint for a project with no rules) instead of per-install ones. Pure; `scripts/gen-plugin.js` writes it and the marketplace listing and `test/plugin.test.js` checks the committed copy. |
 | `prompt.js` | line-buffered questions for the interactive path; piped answers are queued, EOF mid-prompt aborts instead of confirming a write. |
 | `render.js` | `{{KEY}}` substitution. Throws on an unknown key, so a template typo fails the test suite instead of shipping a literal placeholder. |
+
+The opt-in coordinator lives in `coordination/`. The planner is pure. Only an explicit run dispatches the packaged runner, and only a frozen export influences ranking. See [deterministic routing](../docs/coordination.md).

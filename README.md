@@ -176,6 +176,8 @@ Fill the context file with verified facts, quote the user's ask in the brief, an
 
 ## Routing suggestions (`aunx route`)
 
+For opt-in independent review, repeatable routing plans and before-and-after tests, see [Coordinate a task and verify the result](docs/coordination.md).
+
 ```bash
 aunx route "rename this file"
 aunx route "design the auth system"

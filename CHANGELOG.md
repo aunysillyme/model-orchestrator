@@ -6,6 +6,7 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ### Added
 
+- Added opt-in deterministic coordination, independent review, task receipts and a repeatable routing comparison.
 - Level 2 now assigns a job to the helper in all 42 ordered CLI pairs. The 16 previously idle helpers get a limited task on public material.
 - Preview a Level 2 setup with `--dry-run --json`, set approved model choices with `--pins` and check the result with `--verify`. Supply a worker report separately to compare the observed handoff with the plan.
 - Level 2 activation follows the effective Codex and Hermes project instructions and supports Grok. Refresh and uninstall preserve user text.

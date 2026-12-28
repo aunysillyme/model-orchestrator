@@ -211,7 +211,7 @@ function installHookContext(dir) {
   };
 }
 
-function callClaude({ bin, prompt, family, cwd, env }) {
+export function callClaude({ bin, prompt, family, cwd, env }) {
   const args = [
     '-p', prompt, '--model', family, '--output-format', 'json', '--setting-sources', '',
     '--strict-mcp-config', '--mcp-config', '{"mcpServers":{}}', '--disable-slash-commands', '--tools', ''
@@ -247,6 +247,8 @@ function callClaude({ bin, prompt, family, cwd, env }) {
   const totalTokens = inputTokens + cacheCreationTokens + cacheReadTokens + outputTokens;
   return {
     answer: extractJson(parsed.result),
+    knownCost: Number.isFinite(parsed.total_cost_usd),
+    knownUsage: Object.keys(parsed.modelUsage || {}).length > 0,
     tiersUsed: [...tiersUsed],
     inputTokens,
     cacheCreationTokens,

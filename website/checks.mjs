@@ -512,3 +512,12 @@ test('every page describes the built package and names the supported Google CLI'
     }
   }
 });
+
+import {compareCost} from './assets/calculator.js';
+test('verified cost uses passed tasks and handles missing denominators',()=>{
+  assert.deepEqual(compareCost(10,8,10,8),{base:1,candidate:1,difference:0});
+  assert.equal(compareCost(10,8,10,0),null);
+  assert.equal(compareCost(10,8,10,4).difference,-1);
+  assert.equal(compareCost(10,8,10,8.1),null);
+  assert.equal(compareCost(10,0,10,8).candidate,0);
+});

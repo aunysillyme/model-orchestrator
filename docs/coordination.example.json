@@ -1,0 +1,72 @@
+{
+  "attempts": 3,
+  "taskMicros": 100000,
+  "sessionMicros": 300000,
+  "sessionTokens": 80000,
+  "maxDepth": 2,
+  "review": true,
+  "subscriptionsOnly": true,
+  "pools": { "primary": 12, "review": 8 },
+  "workers": [
+    {
+      "id": "light",
+      "lane": "claude",
+      "model": "replace-with-approved-light-id",
+      "family": "claude",
+      "tier": "fast",
+      "effort": "low",
+      "billing": "subscription",
+      "pool": "primary",
+      "micros": 1000,
+      "tokens": 1500,
+      "handoffTokens": 300,
+      "roles": ["bulk", "build", "read", "verify"],
+      "tools": ["files"]
+    },
+    {
+      "id": "builder",
+      "lane": "claude",
+      "model": "replace-with-approved-standard-id",
+      "family": "claude",
+      "tier": "standard",
+      "effort": "high",
+      "billing": "subscription",
+      "pool": "primary",
+      "micros": 8000,
+      "tokens": 3000,
+      "handoffTokens": 500,
+      "roles": ["bulk", "build", "read", "verify", "research"],
+      "tools": ["files", "tests"]
+    },
+    {
+      "id": "planner",
+      "lane": "claude",
+      "model": "replace-with-approved-deep-id",
+      "family": "claude",
+      "tier": "deep",
+      "effort": "high",
+      "billing": "subscription",
+      "pool": "primary",
+      "micros": 20000,
+      "tokens": 6500,
+      "handoffTokens": 600,
+      "roles": ["bulk", "build", "read", "verify", "research", "plan"],
+      "tools": ["files", "tests"]
+    },
+    {
+      "id": "reviewer",
+      "lane": "codex",
+      "model": "replace-with-approved-review-id",
+      "family": "gpt",
+      "tier": "deep",
+      "effort": "high",
+      "billing": "subscription",
+      "pool": "review",
+      "micros": 12000,
+      "tokens": 4500,
+      "handoffTokens": 500,
+      "roles": ["review"],
+      "tools": ["files"]
+    }
+  ]
+}

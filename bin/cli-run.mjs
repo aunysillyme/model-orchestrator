@@ -1931,6 +1931,18 @@ async function executeLane(lane, prompt, opts, { here, hops, before, initial }) 
     if (lane === 'opencode') r.seconds = (Date.now() - start) / 1000;
     if (r.error && TOO_LARGE_CODES.has(r.error.code)) return tooLarge(`spawn ${r.error.code}`);
     const out = r.stdout || '';
+    // Optional in-process consumer. Keep provider payloads out of the persistent runner log.
+    if (opts.capture && lane === 'claude') {
+      try {
+        const result = JSON.parse(out);
+        if (result?.type === 'result') {
+          const models = Object.keys(result.modelUsage || {});
+          opts.capture.model = models.length === 1 && !badRouteValue('model', models[0]) ? models[0] : null;
+          opts.capture.cost = result.total_cost_usd;
+          opts.capture.usage = result.usage;
+        }
+      } catch { /* the native judge handles invalid output */ }
+    }
     // OpenCode can include request bodies in diagnostics. Use its structured status instead.
     const err = lane === 'opencode' && r.stderr ? 'Check the provider and CLI version in OpenCode (tested with 2.5.1).' : r.stderr || '';
     let verdict, reason, detail, cls, text = '', refused = null;
@@ -1976,7 +1988,8 @@ async function executeLane(lane, prompt, opts, { here, hops, before, initial }) 
     let code = cls === 'interrupted' ? 128 + (r.interrupted === 'SIGINT' ? 2 : 15) : CLASS_CODES[cls];
     let verify = null;
     if (text && code === OK) {
-      process.stdout.write(text + '\n');
+      if (opts.capture) opts.capture.text = text;
+      else process.stdout.write(text + '\n');
       if (opts.verifyCommands && opts.verifyCommands.length) {
         verify = await runVerifyCommands(opts.verifyCommands, { timeoutSec: opts.verifyTimeout, cwd: process.cwd(), quiet: opts.quiet });
         if (verify.interrupted) {
@@ -2034,12 +2047,12 @@ async function executeLane(lane, prompt, opts, { here, hops, before, initial }) 
   }
 }
 
-export async function main(argv, { here = dirname(fileURLToPath(import.meta.url)) } = {}) {
+export async function main(argv, { here = dirname(fileURLToPath(import.meta.url)), capture = null } = {}) {
   if (argv.length === 1 && ['--help', '-h'].includes(argv[0])) return usage(null, true);
   const VALUE = new Set(['--brief', '--timeout', '--verify-timeout', '--model', '--effort', '--provider', '--expect-file']);
   const BOOL = new Set(['--quiet', '--audit', '--safe-mode', '--doctor', '--run', '--expect-json', '--no-fallback']);
   const args = [...argv];
-  const opts = { timeout: 900, verifyTimeout: 600, verify: [], noFallback: false, quiet: false, audit: false, model: null, effort: null,
+  const opts = { capture, timeout: 900, verifyTimeout: 600, verify: [], noFallback: false, quiet: false, audit: false, model: null, effort: null,
      provider: null, safeMode: false, brief: null, doctor: false, run: false, expectFile: null, expectJson: false };
   const positional = [];
   while (args.length) {
