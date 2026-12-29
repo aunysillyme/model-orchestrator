@@ -4,6 +4,10 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
+### Security
+
+- Update the Level 3 linux/amd64 image pins to LiteLLM v1.115.1 and Ollama 0.40.26.
+
 ### Added
 
 - Level 2 now assigns a job to the helper in all 42 ordered CLI pairs. The 16 previously idle helpers get a limited task on public material.
