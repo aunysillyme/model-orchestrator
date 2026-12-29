@@ -1,83 +1,11 @@
 [
   {
-    "ecosystem": "wolfi",
-    "package": "glibc-2.44",
-    "version": "2.44-r31",
-    "advisory": "CVE-2026-136270",
-    "target": "ghcr.io/berriai/litellm:v1.114.1@sha256:556d9b43f128a37d1a5e2b51b93cfb0caa8ba477b1d559efadb54b213b914a5d",
-    "rationale": "December 2026 advisory review. glibc-2.44 2.44-r31 is inside the vendor's own LiteLLM v1.114.1 image, the stable image with the fewest advisories. Reported package fix in 2.44-r34. No newer settled LiteLLM image is available yet. Level 3 only. Reviewed under the maintainer's standing ruling of 2026-09-28. Recheck the next stable LiteLLM image.",
-    "expires": "2027-02-03"
-  },
-  {
-    "ecosystem": "wolfi",
-    "package": "glibc-2.44",
-    "version": "2.44-r31",
-    "advisory": "CVE-2026-146838",
-    "target": "ghcr.io/berriai/litellm:v1.114.1@sha256:556d9b43f128a37d1a5e2b51b93cfb0caa8ba477b1d559efadb54b213b914a5d",
-    "rationale": "December 2026 advisory review. glibc-2.44 2.44-r31 is inside the vendor's own LiteLLM v1.114.1 image, the stable image with the fewest advisories. Reported package fix in 2.44-r34. No newer settled LiteLLM image is available yet. Level 3 only. Reviewed under the maintainer's standing ruling of 2026-09-28. Recheck the next stable LiteLLM image.",
-    "expires": "2027-02-03"
-  },
-  {
-    "ecosystem": "wolfi",
-    "package": "glibc-2.44-locale-posix",
-    "version": "2.44-r31",
-    "advisory": "CVE-2026-136270",
-    "target": "ghcr.io/berriai/litellm:v1.114.1@sha256:556d9b43f128a37d1a5e2b51b93cfb0caa8ba477b1d559efadb54b213b914a5d",
-    "rationale": "December 2026 advisory review. glibc-2.44-locale-posix 2.44-r31 is inside the vendor's own LiteLLM v1.114.1 image, the stable image with the fewest advisories. Reported package fix in 2.44-r34. No newer settled LiteLLM image is available yet. Level 3 only. Reviewed under the maintainer's standing ruling of 2026-09-28. Recheck the next stable LiteLLM image.",
-    "expires": "2027-02-03"
-  },
-  {
-    "ecosystem": "wolfi",
-    "package": "glibc-2.44-locale-posix",
-    "version": "2.44-r31",
-    "advisory": "CVE-2026-146838",
-    "target": "ghcr.io/berriai/litellm:v1.114.1@sha256:556d9b43f128a37d1a5e2b51b93cfb0caa8ba477b1d559efadb54b213b914a5d",
-    "rationale": "December 2026 advisory review. glibc-2.44-locale-posix 2.44-r31 is inside the vendor's own LiteLLM v1.114.1 image, the stable image with the fewest advisories. Reported package fix in 2.44-r34. No newer settled LiteLLM image is available yet. Level 3 only. Reviewed under the maintainer's standing ruling of 2026-09-28. Recheck the next stable LiteLLM image.",
-    "expires": "2027-02-03"
-  },
-  {
-    "ecosystem": "wolfi",
-    "package": "ld-linux-2.44",
-    "version": "2.44-r31",
-    "advisory": "CVE-2026-136270",
-    "target": "ghcr.io/berriai/litellm:v1.114.1@sha256:556d9b43f128a37d1a5e2b51b93cfb0caa8ba477b1d559efadb54b213b914a5d",
-    "rationale": "December 2026 advisory review. ld-linux-2.44 2.44-r31 is inside the vendor's own LiteLLM v1.114.1 image, the stable image with the fewest advisories. Reported package fix in 2.44-r34. No newer settled LiteLLM image is available yet. Level 3 only. Reviewed under the maintainer's standing ruling of 2026-09-28. Recheck the next stable LiteLLM image.",
-    "expires": "2027-02-03"
-  },
-  {
-    "ecosystem": "wolfi",
-    "package": "ld-linux-2.44",
-    "version": "2.44-r31",
-    "advisory": "CVE-2026-146838",
-    "target": "ghcr.io/berriai/litellm:v1.114.1@sha256:556d9b43f128a37d1a5e2b51b93cfb0caa8ba477b1d559efadb54b213b914a5d",
-    "rationale": "December 2026 advisory review. ld-linux-2.44 2.44-r31 is inside the vendor's own LiteLLM v1.114.1 image, the stable image with the fewest advisories. Reported package fix in 2.44-r34. No newer settled LiteLLM image is available yet. Level 3 only. Reviewed under the maintainer's standing ruling of 2026-09-28. Recheck the next stable LiteLLM image.",
-    "expires": "2027-02-03"
-  },
-  {
-    "ecosystem": "wolfi",
-    "package": "libcrypt1-2.44",
-    "version": "2.44-r31",
-    "advisory": "CVE-2026-136270",
-    "target": "ghcr.io/berriai/litellm:v1.114.1@sha256:556d9b43f128a37d1a5e2b51b93cfb0caa8ba477b1d559efadb54b213b914a5d",
-    "rationale": "December 2026 advisory review. libcrypt1-2.44 2.44-r31 is inside the vendor's own LiteLLM v1.114.1 image, the stable image with the fewest advisories. Reported package fix in 2.44-r34. No newer settled LiteLLM image is available yet. Level 3 only. Reviewed under the maintainer's standing ruling of 2026-09-28. Recheck the next stable LiteLLM image.",
-    "expires": "2027-02-03"
-  },
-  {
-    "ecosystem": "wolfi",
-    "package": "libcrypt1-2.44",
-    "version": "2.44-r31",
-    "advisory": "CVE-2026-146838",
-    "target": "ghcr.io/berriai/litellm:v1.114.1@sha256:556d9b43f128a37d1a5e2b51b93cfb0caa8ba477b1d559efadb54b213b914a5d",
-    "rationale": "December 2026 advisory review. libcrypt1-2.44 2.44-r31 is inside the vendor's own LiteLLM v1.114.1 image, the stable image with the fewest advisories. Reported package fix in 2.44-r34. No newer settled LiteLLM image is available yet. Level 3 only. Reviewed under the maintainer's standing ruling of 2026-09-28. Recheck the next stable LiteLLM image.",
-    "expires": "2027-02-03"
-  },
-  {
     "ecosystem": "python-pkg",
     "package": "PyJWT",
     "version": "2.14.0",
     "advisory": "CVE-2026-101918",
-    "target": "ghcr.io/berriai/litellm:v1.114.1@sha256:556d9b43f128a37d1a5e2b51b93cfb0caa8ba477b1d559efadb54b213b914a5d",
-    "rationale": "December 2026 advisory review. PyJWT 2.14.0 is inside the vendor's own LiteLLM v1.114.1 image, the stable image with the fewest advisories. Reported package fix in 2.15.0. No newer settled LiteLLM image is available yet. Level 3 only. Reviewed under the maintainer's standing ruling of 2026-09-28. Recheck the next stable LiteLLM image.",
+    "target": "ghcr.io/berriai/litellm:v1.115.1@sha256:be859705e1b49f799f86802aa8a0408cbe1c559b9d6c91dc2ddcf48a93ba0cc9",
+    "rationale": "December 2026 advisory review. PyJWT 2.14.0 is inside the vendor's own LiteLLM v1.115.1 image, the newest stable release on 2026-12-29. Reported package fix in 2.15.0. Level 3 only. Reviewed under the maintainer's standing ruling of 2026-09-28. Recheck the next stable LiteLLM image.",
     "expires": "2027-02-03"
   },
   {
@@ -85,8 +13,8 @@
     "package": "PyJWT",
     "version": "2.14.0",
     "advisory": "CVE-2026-102275",
-    "target": "ghcr.io/berriai/litellm:v1.114.1@sha256:556d9b43f128a37d1a5e2b51b93cfb0caa8ba477b1d559efadb54b213b914a5d",
-    "rationale": "December 2026 advisory review. PyJWT 2.14.0 is inside the vendor's own LiteLLM v1.114.1 image, the stable image with the fewest advisories. Reported package fix in 2.15.0. No newer settled LiteLLM image is available yet. Level 3 only. Reviewed under the maintainer's standing ruling of 2026-09-28. Recheck the next stable LiteLLM image.",
+    "target": "ghcr.io/berriai/litellm:v1.115.1@sha256:be859705e1b49f799f86802aa8a0408cbe1c559b9d6c91dc2ddcf48a93ba0cc9",
+    "rationale": "December 2026 advisory review. PyJWT 2.14.0 is inside the vendor's own LiteLLM v1.115.1 image, the newest stable release on 2026-12-29. Reported package fix in 2.15.0. Level 3 only. Reviewed under the maintainer's standing ruling of 2026-09-28. Recheck the next stable LiteLLM image.",
     "expires": "2027-02-03"
   },
   {
@@ -94,8 +22,8 @@
     "package": "opentelemetry-api",
     "version": "1.44.0",
     "advisory": "CVE-2026-114603",
-    "target": "ghcr.io/berriai/litellm:v1.114.1@sha256:556d9b43f128a37d1a5e2b51b93cfb0caa8ba477b1d559efadb54b213b914a5d",
-    "rationale": "December 2026 advisory review. opentelemetry-api 1.44.0 is inside the vendor's own LiteLLM v1.114.1 image, the stable image with the fewest advisories. Reported package fix in 1.45.1. No newer settled LiteLLM image is available yet. Level 3 only. Reviewed under the maintainer's standing ruling of 2026-09-28. Recheck the next stable LiteLLM image.",
+    "target": "ghcr.io/berriai/litellm:v1.115.1@sha256:be859705e1b49f799f86802aa8a0408cbe1c559b9d6c91dc2ddcf48a93ba0cc9",
+    "rationale": "December 2026 advisory review. opentelemetry-api 1.44.0 is inside the vendor's own LiteLLM v1.115.1 image, the newest stable release on 2026-12-29. Reported package fix in 1.45.1. Level 3 only. Reviewed under the maintainer's standing ruling of 2026-09-28. Recheck the next stable LiteLLM image.",
     "expires": "2027-02-03"
   },
   {
@@ -103,8 +31,8 @@
     "package": "opentelemetry-api",
     "version": "1.44.0",
     "advisory": "CVE-2026-126360",
-    "target": "ghcr.io/berriai/litellm:v1.114.1@sha256:556d9b43f128a37d1a5e2b51b93cfb0caa8ba477b1d559efadb54b213b914a5d",
-    "rationale": "December 2026 advisory review. opentelemetry-api 1.44.0 is inside the vendor's own LiteLLM v1.114.1 image, the stable image with the fewest advisories. Reported package fix in 1.45.2. No newer settled LiteLLM image is available yet. Level 3 only. Reviewed under the maintainer's standing ruling of 2026-09-28. Recheck the next stable LiteLLM image.",
+    "target": "ghcr.io/berriai/litellm:v1.115.1@sha256:be859705e1b49f799f86802aa8a0408cbe1c559b9d6c91dc2ddcf48a93ba0cc9",
+    "rationale": "December 2026 advisory review. opentelemetry-api 1.44.0 is inside the vendor's own LiteLLM v1.115.1 image, the newest stable release on 2026-12-29. Reported package fix in 1.45.2. Level 3 only. Reviewed under the maintainer's standing ruling of 2026-09-28. Recheck the next stable LiteLLM image.",
     "expires": "2027-02-03"
   },
   {
@@ -112,8 +40,8 @@
     "package": "dash",
     "version": "0.5.12-6ubuntu5",
     "advisory": "CVE-2026-102473",
-    "target": "ollama/ollama:0.40.25@sha256:151985a4d3005beb98698707ed1b55f71b891cf339c8af3e8917e63e52694931",
-    "rationale": "December 2026 advisory review. dash 0.5.12-6ubuntu5 is inside the vendor's own Ollama 0.40.25 image, the stable image with the fewest advisories. The report lists no fixed version. No newer settled Ollama image is available yet. Level 3 only. Reviewed under the maintainer's standing ruling of 2026-09-28. Recheck the next stable Ollama image.",
+    "target": "ollama/ollama:0.40.26@sha256:e9bc8a42cd42adeb2b53c7d8d0da89044b8f70e4a77980a6cf8093d0f61a96d0",
+    "rationale": "December 2026 advisory review. dash 0.5.12-6ubuntu5 is inside the vendor's own Ollama 0.40.26 image, the newest stable release on 2026-12-29. The report lists no fixed version. Level 3 only. Reviewed under the maintainer's standing ruling of 2026-09-28. Recheck the next stable Ollama image.",
     "expires": "2027-02-03"
   },
   {
@@ -121,8 +49,8 @@
     "package": "dash",
     "version": "0.5.12-6ubuntu5",
     "advisory": "CVE-2026-102474",
-    "target": "ollama/ollama:0.40.25@sha256:151985a4d3005beb98698707ed1b55f71b891cf339c8af3e8917e63e52694931",
-    "rationale": "December 2026 advisory review. dash 0.5.12-6ubuntu5 is inside the vendor's own Ollama 0.40.25 image, the stable image with the fewest advisories. The report lists no fixed version. No newer settled Ollama image is available yet. Level 3 only. Reviewed under the maintainer's standing ruling of 2026-09-28. Recheck the next stable Ollama image.",
+    "target": "ollama/ollama:0.40.26@sha256:e9bc8a42cd42adeb2b53c7d8d0da89044b8f70e4a77980a6cf8093d0f61a96d0",
+    "rationale": "December 2026 advisory review. dash 0.5.12-6ubuntu5 is inside the vendor's own Ollama 0.40.26 image, the newest stable release on 2026-12-29. The report lists no fixed version. Level 3 only. Reviewed under the maintainer's standing ruling of 2026-09-28. Recheck the next stable Ollama image.",
     "expires": "2027-02-03"
   },
   {
@@ -130,8 +58,8 @@
     "package": "dpkg",
     "version": "1.22.6ubuntu6.6",
     "advisory": "CVE-2026-91094",
-    "target": "ollama/ollama:0.40.25@sha256:151985a4d3005beb98698707ed1b55f71b891cf339c8af3e8917e63e52694931",
-    "rationale": "December 2026 advisory review. dpkg 1.22.6ubuntu6.6 is inside the vendor's own Ollama 0.40.25 image, the stable image with the fewest advisories. Reported package fix in 1.22.6ubuntu6.7. No newer settled Ollama image is available yet. Level 3 only. Reviewed under the maintainer's standing ruling of 2026-09-28. Recheck the next stable Ollama image.",
+    "target": "ollama/ollama:0.40.26@sha256:e9bc8a42cd42adeb2b53c7d8d0da89044b8f70e4a77980a6cf8093d0f61a96d0",
+    "rationale": "December 2026 advisory review. dpkg 1.22.6ubuntu6.6 is inside the vendor's own Ollama 0.40.26 image, the newest stable release on 2026-12-29. Reported package fix in 1.22.6ubuntu6.7. Level 3 only. Reviewed under the maintainer's standing ruling of 2026-09-28. Recheck the next stable Ollama image.",
     "expires": "2027-02-03"
   },
   {
@@ -139,8 +67,8 @@
     "package": "gcc-14-base",
     "version": "14.2.0-4ubuntu2~24.04.2",
     "advisory": "CVE-2026-114690",
-    "target": "ollama/ollama:0.40.25@sha256:151985a4d3005beb98698707ed1b55f71b891cf339c8af3e8917e63e52694931",
-    "rationale": "December 2026 advisory review. gcc-14-base 14.2.0-4ubuntu2~24.04.2 is inside the vendor's own Ollama 0.40.25 image, the stable image with the fewest advisories. The report lists no fixed version. No newer settled Ollama image is available yet. Level 3 only. Reviewed under the maintainer's standing ruling of 2026-09-28. Recheck the next stable Ollama image.",
+    "target": "ollama/ollama:0.40.26@sha256:e9bc8a42cd42adeb2b53c7d8d0da89044b8f70e4a77980a6cf8093d0f61a96d0",
+    "rationale": "December 2026 advisory review. gcc-14-base 14.2.0-4ubuntu2~24.04.2 is inside the vendor's own Ollama 0.40.26 image, the newest stable release on 2026-12-29. The report lists no fixed version. Level 3 only. Reviewed under the maintainer's standing ruling of 2026-09-28. Recheck the next stable Ollama image.",
     "expires": "2027-02-03"
   },
   {
@@ -148,8 +76,8 @@
     "package": "gcc-14-base",
     "version": "14.2.0-4ubuntu2~24.04.2",
     "advisory": "CVE-2026-114691",
-    "target": "ollama/ollama:0.40.25@sha256:151985a4d3005beb98698707ed1b55f71b891cf339c8af3e8917e63e52694931",
-    "rationale": "December 2026 advisory review. gcc-14-base 14.2.0-4ubuntu2~24.04.2 is inside the vendor's own Ollama 0.40.25 image, the stable image with the fewest advisories. The report lists no fixed version. No newer settled Ollama image is available yet. Level 3 only. Reviewed under the maintainer's standing ruling of 2026-09-28. Recheck the next stable Ollama image.",
+    "target": "ollama/ollama:0.40.26@sha256:e9bc8a42cd42adeb2b53c7d8d0da89044b8f70e4a77980a6cf8093d0f61a96d0",
+    "rationale": "December 2026 advisory review. gcc-14-base 14.2.0-4ubuntu2~24.04.2 is inside the vendor's own Ollama 0.40.26 image, the newest stable release on 2026-12-29. The report lists no fixed version. Level 3 only. Reviewed under the maintainer's standing ruling of 2026-09-28. Recheck the next stable Ollama image.",
     "expires": "2027-02-03"
   },
   {
@@ -157,8 +85,8 @@
     "package": "gcc-14-base",
     "version": "14.2.0-4ubuntu2~24.04.2",
     "advisory": "CVE-2026-115455",
-    "target": "ollama/ollama:0.40.25@sha256:151985a4d3005beb98698707ed1b55f71b891cf339c8af3e8917e63e52694931",
-    "rationale": "December 2026 advisory review. gcc-14-base 14.2.0-4ubuntu2~24.04.2 is inside the vendor's own Ollama 0.40.25 image, the stable image with the fewest advisories. The report lists no fixed version. No newer settled Ollama image is available yet. Level 3 only. Reviewed under the maintainer's standing ruling of 2026-09-28. Recheck the next stable Ollama image.",
+    "target": "ollama/ollama:0.40.26@sha256:e9bc8a42cd42adeb2b53c7d8d0da89044b8f70e4a77980a6cf8093d0f61a96d0",
+    "rationale": "December 2026 advisory review. gcc-14-base 14.2.0-4ubuntu2~24.04.2 is inside the vendor's own Ollama 0.40.26 image, the newest stable release on 2026-12-29. The report lists no fixed version. Level 3 only. Reviewed under the maintainer's standing ruling of 2026-09-28. Recheck the next stable Ollama image.",
     "expires": "2027-02-03"
   },
   {
@@ -166,8 +94,8 @@
     "package": "gcc-14-base",
     "version": "14.2.0-4ubuntu2~24.04.2",
     "advisory": "CVE-2026-115456",
-    "target": "ollama/ollama:0.40.25@sha256:151985a4d3005beb98698707ed1b55f71b891cf339c8af3e8917e63e52694931",
-    "rationale": "December 2026 advisory review. gcc-14-base 14.2.0-4ubuntu2~24.04.2 is inside the vendor's own Ollama 0.40.25 image, the stable image with the fewest advisories. The report lists no fixed version. No newer settled Ollama image is available yet. Level 3 only. Reviewed under the maintainer's standing ruling of 2026-09-28. Recheck the next stable Ollama image.",
+    "target": "ollama/ollama:0.40.26@sha256:e9bc8a42cd42adeb2b53c7d8d0da89044b8f70e4a77980a6cf8093d0f61a96d0",
+    "rationale": "December 2026 advisory review. gcc-14-base 14.2.0-4ubuntu2~24.04.2 is inside the vendor's own Ollama 0.40.26 image, the newest stable release on 2026-12-29. The report lists no fixed version. Level 3 only. Reviewed under the maintainer's standing ruling of 2026-09-28. Recheck the next stable Ollama image.",
     "expires": "2027-02-03"
   },
   {
@@ -175,8 +103,8 @@
     "package": "gcc-14-base",
     "version": "14.2.0-4ubuntu2~24.04.2",
     "advisory": "CVE-2026-125709",
-    "target": "ollama/ollama:0.40.25@sha256:151985a4d3005beb98698707ed1b55f71b891cf339c8af3e8917e63e52694931",
-    "rationale": "December 2026 advisory review. gcc-14-base 14.2.0-4ubuntu2~24.04.2 is inside the vendor's own Ollama 0.40.25 image, the stable image with the fewest advisories. The report lists no fixed version. No newer settled Ollama image is available yet. Level 3 only. Reviewed under the maintainer's standing ruling of 2026-09-28. Recheck the next stable Ollama image.",
+    "target": "ollama/ollama:0.40.26@sha256:e9bc8a42cd42adeb2b53c7d8d0da89044b8f70e4a77980a6cf8093d0f61a96d0",
+    "rationale": "December 2026 advisory review. gcc-14-base 14.2.0-4ubuntu2~24.04.2 is inside the vendor's own Ollama 0.40.26 image, the newest stable release on 2026-12-29. The report lists no fixed version. Level 3 only. Reviewed under the maintainer's standing ruling of 2026-09-28. Recheck the next stable Ollama image.",
     "expires": "2027-02-03"
   },
   {
@@ -184,8 +112,8 @@
     "package": "gpgv",
     "version": "2.4.4-2ubuntu17.7",
     "advisory": "CVE-2026-105712",
-    "target": "ollama/ollama:0.40.25@sha256:151985a4d3005beb98698707ed1b55f71b891cf339c8af3e8917e63e52694931",
-    "rationale": "December 2026 advisory review. gpgv 2.4.4-2ubuntu17.7 is inside the vendor's own Ollama 0.40.25 image, the stable image with the fewest advisories. The report lists no fixed version. No newer settled Ollama image is available yet. Level 3 only. Reviewed under the maintainer's standing ruling of 2026-09-28. Recheck the next stable Ollama image.",
+    "target": "ollama/ollama:0.40.26@sha256:e9bc8a42cd42adeb2b53c7d8d0da89044b8f70e4a77980a6cf8093d0f61a96d0",
+    "rationale": "December 2026 advisory review. gpgv 2.4.4-2ubuntu17.7 is inside the vendor's own Ollama 0.40.26 image, the newest stable release on 2026-12-29. The report lists no fixed version. Level 3 only. Reviewed under the maintainer's standing ruling of 2026-09-28. Recheck the next stable Ollama image.",
     "expires": "2027-02-03"
   },
   {
@@ -193,8 +121,8 @@
     "package": "libc-bin",
     "version": "2.39-0ubuntu8.13",
     "advisory": "CVE-2026-121757",
-    "target": "ollama/ollama:0.40.25@sha256:151985a4d3005beb98698707ed1b55f71b891cf339c8af3e8917e63e52694931",
-    "rationale": "December 2026 advisory review. libc-bin 2.39-0ubuntu8.13 is inside the vendor's own Ollama 0.40.25 image, the stable image with the fewest advisories. The report lists no fixed version. No newer settled Ollama image is available yet. Level 3 only. Reviewed under the maintainer's standing ruling of 2026-09-28. Recheck the next stable Ollama image.",
+    "target": "ollama/ollama:0.40.26@sha256:e9bc8a42cd42adeb2b53c7d8d0da89044b8f70e4a77980a6cf8093d0f61a96d0",
+    "rationale": "December 2026 advisory review. libc-bin 2.39-0ubuntu8.13 is inside the vendor's own Ollama 0.40.26 image, the newest stable release on 2026-12-29. The report lists no fixed version. Level 3 only. Reviewed under the maintainer's standing ruling of 2026-09-28. Recheck the next stable Ollama image.",
     "expires": "2027-02-03"
   },
   {
@@ -202,8 +130,8 @@
     "package": "libc-bin",
     "version": "2.39-0ubuntu8.13",
     "advisory": "CVE-2026-145112",
-    "target": "ollama/ollama:0.40.25@sha256:151985a4d3005beb98698707ed1b55f71b891cf339c8af3e8917e63e52694931",
-    "rationale": "December 2026 advisory review. libc-bin 2.39-0ubuntu8.13 is inside the vendor's own Ollama 0.40.25 image, the stable image with the fewest advisories. The report lists no fixed version. No newer settled Ollama image is available yet. Level 3 only. Reviewed under the maintainer's standing ruling of 2026-09-28. Recheck the next stable Ollama image.",
+    "target": "ollama/ollama:0.40.26@sha256:e9bc8a42cd42adeb2b53c7d8d0da89044b8f70e4a77980a6cf8093d0f61a96d0",
+    "rationale": "December 2026 advisory review. libc-bin 2.39-0ubuntu8.13 is inside the vendor's own Ollama 0.40.26 image, the newest stable release on 2026-12-29. The report lists no fixed version. Level 3 only. Reviewed under the maintainer's standing ruling of 2026-09-28. Recheck the next stable Ollama image.",
     "expires": "2027-02-03"
   },
   {
@@ -211,8 +139,8 @@
     "package": "libc-bin",
     "version": "2.39-0ubuntu8.13",
     "advisory": "CVE-2026-146837",
-    "target": "ollama/ollama:0.40.25@sha256:151985a4d3005beb98698707ed1b55f71b891cf339c8af3e8917e63e52694931",
-    "rationale": "December 2026 advisory review. libc-bin 2.39-0ubuntu8.13 is inside the vendor's own Ollama 0.40.25 image, the stable image with the fewest advisories. The report lists no fixed version. No newer settled Ollama image is available yet. Level 3 only. Reviewed under the maintainer's standing ruling of 2026-09-28. Recheck the next stable Ollama image.",
+    "target": "ollama/ollama:0.40.26@sha256:e9bc8a42cd42adeb2b53c7d8d0da89044b8f70e4a77980a6cf8093d0f61a96d0",
+    "rationale": "December 2026 advisory review. libc-bin 2.39-0ubuntu8.13 is inside the vendor's own Ollama 0.40.26 image, the newest stable release on 2026-12-29. Reported package fix in 2.39-0ubuntu8.14. Level 3 only. Reviewed under the maintainer's standing ruling of 2026-09-28. Recheck the next stable Ollama image.",
     "expires": "2027-02-03"
   },
   {
@@ -220,8 +148,17 @@
     "package": "libc-bin",
     "version": "2.39-0ubuntu8.13",
     "advisory": "CVE-2026-146838",
-    "target": "ollama/ollama:0.40.25@sha256:151985a4d3005beb98698707ed1b55f71b891cf339c8af3e8917e63e52694931",
-    "rationale": "December 2026 advisory review. libc-bin 2.39-0ubuntu8.13 is inside the vendor's own Ollama 0.40.25 image, the stable image with the fewest advisories. The report lists no fixed version. No newer settled Ollama image is available yet. Level 3 only. Reviewed under the maintainer's standing ruling of 2026-09-28. Recheck the next stable Ollama image.",
+    "target": "ollama/ollama:0.40.26@sha256:e9bc8a42cd42adeb2b53c7d8d0da89044b8f70e4a77980a6cf8093d0f61a96d0",
+    "rationale": "December 2026 advisory review. libc-bin 2.39-0ubuntu8.13 is inside the vendor's own Ollama 0.40.26 image, the newest stable release on 2026-12-29. Reported package fix in 2.39-0ubuntu8.14. Level 3 only. Reviewed under the maintainer's standing ruling of 2026-09-28. Recheck the next stable Ollama image.",
+    "expires": "2027-02-03"
+  },
+  {
+    "ecosystem": "ubuntu",
+    "package": "libc-bin",
+    "version": "2.39-0ubuntu8.13",
+    "advisory": "CVE-2026-148716",
+    "target": "ollama/ollama:0.40.26@sha256:e9bc8a42cd42adeb2b53c7d8d0da89044b8f70e4a77980a6cf8093d0f61a96d0",
+    "rationale": "December 2026 advisory review. libc-bin 2.39-0ubuntu8.13 is inside the vendor's own Ollama 0.40.26 image, the newest stable release on 2026-12-29. Reported package fix in 2.39-0ubuntu8.14. Level 3 only. Reviewed under the maintainer's standing ruling of 2026-09-28. Recheck the next stable Ollama image.",
     "expires": "2027-02-03"
   },
   {
@@ -229,8 +166,8 @@
     "package": "libc6",
     "version": "2.39-0ubuntu8.13",
     "advisory": "CVE-2026-121757",
-    "target": "ollama/ollama:0.40.25@sha256:151985a4d3005beb98698707ed1b55f71b891cf339c8af3e8917e63e52694931",
-    "rationale": "December 2026 advisory review. libc6 2.39-0ubuntu8.13 is inside the vendor's own Ollama 0.40.25 image, the stable image with the fewest advisories. The report lists no fixed version. No newer settled Ollama image is available yet. Level 3 only. Reviewed under the maintainer's standing ruling of 2026-09-28. Recheck the next stable Ollama image.",
+    "target": "ollama/ollama:0.40.26@sha256:e9bc8a42cd42adeb2b53c7d8d0da89044b8f70e4a77980a6cf8093d0f61a96d0",
+    "rationale": "December 2026 advisory review. libc6 2.39-0ubuntu8.13 is inside the vendor's own Ollama 0.40.26 image, the newest stable release on 2026-12-29. The report lists no fixed version. Level 3 only. Reviewed under the maintainer's standing ruling of 2026-09-28. Recheck the next stable Ollama image.",
     "expires": "2027-02-03"
   },
   {
@@ -238,8 +175,8 @@
     "package": "libc6",
     "version": "2.39-0ubuntu8.13",
     "advisory": "CVE-2026-145112",
-    "target": "ollama/ollama:0.40.25@sha256:151985a4d3005beb98698707ed1b55f71b891cf339c8af3e8917e63e52694931",
-    "rationale": "December 2026 advisory review. libc6 2.39-0ubuntu8.13 is inside the vendor's own Ollama 0.40.25 image, the stable image with the fewest advisories. The report lists no fixed version. No newer settled Ollama image is available yet. Level 3 only. Reviewed under the maintainer's standing ruling of 2026-09-28. Recheck the next stable Ollama image.",
+    "target": "ollama/ollama:0.40.26@sha256:e9bc8a42cd42adeb2b53c7d8d0da89044b8f70e4a77980a6cf8093d0f61a96d0",
+    "rationale": "December 2026 advisory review. libc6 2.39-0ubuntu8.13 is inside the vendor's own Ollama 0.40.26 image, the newest stable release on 2026-12-29. The report lists no fixed version. Level 3 only. Reviewed under the maintainer's standing ruling of 2026-09-28. Recheck the next stable Ollama image.",
     "expires": "2027-02-03"
   },
   {
@@ -247,8 +184,8 @@
     "package": "libc6",
     "version": "2.39-0ubuntu8.13",
     "advisory": "CVE-2026-146837",
-    "target": "ollama/ollama:0.40.25@sha256:151985a4d3005beb98698707ed1b55f71b891cf339c8af3e8917e63e52694931",
-    "rationale": "December 2026 advisory review. libc6 2.39-0ubuntu8.13 is inside the vendor's own Ollama 0.40.25 image, the stable image with the fewest advisories. The report lists no fixed version. No newer settled Ollama image is available yet. Level 3 only. Reviewed under the maintainer's standing ruling of 2026-09-28. Recheck the next stable Ollama image.",
+    "target": "ollama/ollama:0.40.26@sha256:e9bc8a42cd42adeb2b53c7d8d0da89044b8f70e4a77980a6cf8093d0f61a96d0",
+    "rationale": "December 2026 advisory review. libc6 2.39-0ubuntu8.13 is inside the vendor's own Ollama 0.40.26 image, the newest stable release on 2026-12-29. Reported package fix in 2.39-0ubuntu8.14. Level 3 only. Reviewed under the maintainer's standing ruling of 2026-09-28. Recheck the next stable Ollama image.",
     "expires": "2027-02-03"
   },
   {
@@ -256,8 +193,17 @@
     "package": "libc6",
     "version": "2.39-0ubuntu8.13",
     "advisory": "CVE-2026-146838",
-    "target": "ollama/ollama:0.40.25@sha256:151985a4d3005beb98698707ed1b55f71b891cf339c8af3e8917e63e52694931",
-    "rationale": "December 2026 advisory review. libc6 2.39-0ubuntu8.13 is inside the vendor's own Ollama 0.40.25 image, the stable image with the fewest advisories. The report lists no fixed version. No newer settled Ollama image is available yet. Level 3 only. Reviewed under the maintainer's standing ruling of 2026-09-28. Recheck the next stable Ollama image.",
+    "target": "ollama/ollama:0.40.26@sha256:e9bc8a42cd42adeb2b53c7d8d0da89044b8f70e4a77980a6cf8093d0f61a96d0",
+    "rationale": "December 2026 advisory review. libc6 2.39-0ubuntu8.13 is inside the vendor's own Ollama 0.40.26 image, the newest stable release on 2026-12-29. Reported package fix in 2.39-0ubuntu8.14. Level 3 only. Reviewed under the maintainer's standing ruling of 2026-09-28. Recheck the next stable Ollama image.",
+    "expires": "2027-02-03"
+  },
+  {
+    "ecosystem": "ubuntu",
+    "package": "libc6",
+    "version": "2.39-0ubuntu8.13",
+    "advisory": "CVE-2026-148716",
+    "target": "ollama/ollama:0.40.26@sha256:e9bc8a42cd42adeb2b53c7d8d0da89044b8f70e4a77980a6cf8093d0f61a96d0",
+    "rationale": "December 2026 advisory review. libc6 2.39-0ubuntu8.13 is inside the vendor's own Ollama 0.40.26 image, the newest stable release on 2026-12-29. Reported package fix in 2.39-0ubuntu8.14. Level 3 only. Reviewed under the maintainer's standing ruling of 2026-09-28. Recheck the next stable Ollama image.",
     "expires": "2027-02-03"
   },
   {
@@ -265,8 +211,17 @@
     "package": "libexpat1",
     "version": "2.6.1-2ubuntu0.9",
     "advisory": "CVE-2025-66382",
-    "target": "ollama/ollama:0.40.25@sha256:151985a4d3005beb98698707ed1b55f71b891cf339c8af3e8917e63e52694931",
-    "rationale": "December 2026 advisory review. libexpat1 2.6.1-2ubuntu0.9 is inside the vendor's own Ollama 0.40.25 image, the stable image with the fewest advisories. The report lists no fixed version. No newer settled Ollama image is available yet. Level 3 only. Reviewed under the maintainer's standing ruling of 2026-09-28. Recheck the next stable Ollama image.",
+    "target": "ollama/ollama:0.40.26@sha256:e9bc8a42cd42adeb2b53c7d8d0da89044b8f70e4a77980a6cf8093d0f61a96d0",
+    "rationale": "December 2026 advisory review. libexpat1 2.6.1-2ubuntu0.9 is inside the vendor's own Ollama 0.40.26 image, the newest stable release on 2026-12-29. The report lists no fixed version. Level 3 only. Reviewed under the maintainer's standing ruling of 2026-09-28. Recheck the next stable Ollama image.",
+    "expires": "2027-02-03"
+  },
+  {
+    "ecosystem": "ubuntu",
+    "package": "libexpat1",
+    "version": "2.6.1-2ubuntu0.9",
+    "advisory": "CVE-2026-154165",
+    "target": "ollama/ollama:0.40.26@sha256:e9bc8a42cd42adeb2b53c7d8d0da89044b8f70e4a77980a6cf8093d0f61a96d0",
+    "rationale": "December 2026 advisory review. libexpat1 2.6.1-2ubuntu0.9 is inside the vendor's own Ollama 0.40.26 image, the newest stable release on 2026-12-29. Reported package fix in 2.6.1-2ubuntu0.10. Level 3 only. Reviewed under the maintainer's standing ruling of 2026-09-28. Recheck the next stable Ollama image.",
     "expires": "2027-02-03"
   },
   {
@@ -274,8 +229,8 @@
     "package": "libgcc-s1",
     "version": "14.2.0-4ubuntu2~24.04.2",
     "advisory": "CVE-2026-114690",
-    "target": "ollama/ollama:0.40.25@sha256:151985a4d3005beb98698707ed1b55f71b891cf339c8af3e8917e63e52694931",
-    "rationale": "December 2026 advisory review. libgcc-s1 14.2.0-4ubuntu2~24.04.2 is inside the vendor's own Ollama 0.40.25 image, the stable image with the fewest advisories. The report lists no fixed version. No newer settled Ollama image is available yet. Level 3 only. Reviewed under the maintainer's standing ruling of 2026-09-28. Recheck the next stable Ollama image.",
+    "target": "ollama/ollama:0.40.26@sha256:e9bc8a42cd42adeb2b53c7d8d0da89044b8f70e4a77980a6cf8093d0f61a96d0",
+    "rationale": "December 2026 advisory review. libgcc-s1 14.2.0-4ubuntu2~24.04.2 is inside the vendor's own Ollama 0.40.26 image, the newest stable release on 2026-12-29. The report lists no fixed version. Level 3 only. Reviewed under the maintainer's standing ruling of 2026-09-28. Recheck the next stable Ollama image.",
     "expires": "2027-02-03"
   },
   {
@@ -283,8 +238,8 @@
     "package": "libgcc-s1",
     "version": "14.2.0-4ubuntu2~24.04.2",
     "advisory": "CVE-2026-114691",
-    "target": "ollama/ollama:0.40.25@sha256:151985a4d3005beb98698707ed1b55f71b891cf339c8af3e8917e63e52694931",
-    "rationale": "December 2026 advisory review. libgcc-s1 14.2.0-4ubuntu2~24.04.2 is inside the vendor's own Ollama 0.40.25 image, the stable image with the fewest advisories. The report lists no fixed version. No newer settled Ollama image is available yet. Level 3 only. Reviewed under the maintainer's standing ruling of 2026-09-28. Recheck the next stable Ollama image.",
+    "target": "ollama/ollama:0.40.26@sha256:e9bc8a42cd42adeb2b53c7d8d0da89044b8f70e4a77980a6cf8093d0f61a96d0",
+    "rationale": "December 2026 advisory review. libgcc-s1 14.2.0-4ubuntu2~24.04.2 is inside the vendor's own Ollama 0.40.26 image, the newest stable release on 2026-12-29. The report lists no fixed version. Level 3 only. Reviewed under the maintainer's standing ruling of 2026-09-28. Recheck the next stable Ollama image.",
     "expires": "2027-02-03"
   },
   {
@@ -292,8 +247,8 @@
     "package": "libgcc-s1",
     "version": "14.2.0-4ubuntu2~24.04.2",
     "advisory": "CVE-2026-115455",
-    "target": "ollama/ollama:0.40.25@sha256:151985a4d3005beb98698707ed1b55f71b891cf339c8af3e8917e63e52694931",
-    "rationale": "December 2026 advisory review. libgcc-s1 14.2.0-4ubuntu2~24.04.2 is inside the vendor's own Ollama 0.40.25 image, the stable image with the fewest advisories. The report lists no fixed version. No newer settled Ollama image is available yet. Level 3 only. Reviewed under the maintainer's standing ruling of 2026-09-28. Recheck the next stable Ollama image.",
+    "target": "ollama/ollama:0.40.26@sha256:e9bc8a42cd42adeb2b53c7d8d0da89044b8f70e4a77980a6cf8093d0f61a96d0",
+    "rationale": "December 2026 advisory review. libgcc-s1 14.2.0-4ubuntu2~24.04.2 is inside the vendor's own Ollama 0.40.26 image, the newest stable release on 2026-12-29. The report lists no fixed version. Level 3 only. Reviewed under the maintainer's standing ruling of 2026-09-28. Recheck the next stable Ollama image.",
     "expires": "2027-02-03"
   },
   {
@@ -301,8 +256,8 @@
     "package": "libgcc-s1",
     "version": "14.2.0-4ubuntu2~24.04.2",
     "advisory": "CVE-2026-115456",
-    "target": "ollama/ollama:0.40.25@sha256:151985a4d3005beb98698707ed1b55f71b891cf339c8af3e8917e63e52694931",
-    "rationale": "December 2026 advisory review. libgcc-s1 14.2.0-4ubuntu2~24.04.2 is inside the vendor's own Ollama 0.40.25 image, the stable image with the fewest advisories. The report lists no fixed version. No newer settled Ollama image is available yet. Level 3 only. Reviewed under the maintainer's standing ruling of 2026-09-28. Recheck the next stable Ollama image.",
+    "target": "ollama/ollama:0.40.26@sha256:e9bc8a42cd42adeb2b53c7d8d0da89044b8f70e4a77980a6cf8093d0f61a96d0",
+    "rationale": "December 2026 advisory review. libgcc-s1 14.2.0-4ubuntu2~24.04.2 is inside the vendor's own Ollama 0.40.26 image, the newest stable release on 2026-12-29. The report lists no fixed version. Level 3 only. Reviewed under the maintainer's standing ruling of 2026-09-28. Recheck the next stable Ollama image.",
     "expires": "2027-02-03"
   },
   {
@@ -310,8 +265,8 @@
     "package": "libgcc-s1",
     "version": "14.2.0-4ubuntu2~24.04.2",
     "advisory": "CVE-2026-125709",
-    "target": "ollama/ollama:0.40.25@sha256:151985a4d3005beb98698707ed1b55f71b891cf339c8af3e8917e63e52694931",
-    "rationale": "December 2026 advisory review. libgcc-s1 14.2.0-4ubuntu2~24.04.2 is inside the vendor's own Ollama 0.40.25 image, the stable image with the fewest advisories. The report lists no fixed version. No newer settled Ollama image is available yet. Level 3 only. Reviewed under the maintainer's standing ruling of 2026-09-28. Recheck the next stable Ollama image.",
+    "target": "ollama/ollama:0.40.26@sha256:e9bc8a42cd42adeb2b53c7d8d0da89044b8f70e4a77980a6cf8093d0f61a96d0",
+    "rationale": "December 2026 advisory review. libgcc-s1 14.2.0-4ubuntu2~24.04.2 is inside the vendor's own Ollama 0.40.26 image, the newest stable release on 2026-12-29. The report lists no fixed version. Level 3 only. Reviewed under the maintainer's standing ruling of 2026-09-28. Recheck the next stable Ollama image.",
     "expires": "2027-02-03"
   },
   {
@@ -319,8 +274,8 @@
     "package": "libgfortran5",
     "version": "14.2.0-4ubuntu2~24.04.2",
     "advisory": "CVE-2026-114690",
-    "target": "ollama/ollama:0.40.25@sha256:151985a4d3005beb98698707ed1b55f71b891cf339c8af3e8917e63e52694931",
-    "rationale": "December 2026 advisory review. libgfortran5 14.2.0-4ubuntu2~24.04.2 is inside the vendor's own Ollama 0.40.25 image, the stable image with the fewest advisories. The report lists no fixed version. No newer settled Ollama image is available yet. Level 3 only. Reviewed under the maintainer's standing ruling of 2026-09-28. Recheck the next stable Ollama image.",
+    "target": "ollama/ollama:0.40.26@sha256:e9bc8a42cd42adeb2b53c7d8d0da89044b8f70e4a77980a6cf8093d0f61a96d0",
+    "rationale": "December 2026 advisory review. libgfortran5 14.2.0-4ubuntu2~24.04.2 is inside the vendor's own Ollama 0.40.26 image, the newest stable release on 2026-12-29. The report lists no fixed version. Level 3 only. Reviewed under the maintainer's standing ruling of 2026-09-28. Recheck the next stable Ollama image.",
     "expires": "2027-02-03"
   },
   {
@@ -328,8 +283,8 @@
     "package": "libgfortran5",
     "version": "14.2.0-4ubuntu2~24.04.2",
     "advisory": "CVE-2026-114691",
-    "target": "ollama/ollama:0.40.25@sha256:151985a4d3005beb98698707ed1b55f71b891cf339c8af3e8917e63e52694931",
-    "rationale": "December 2026 advisory review. libgfortran5 14.2.0-4ubuntu2~24.04.2 is inside the vendor's own Ollama 0.40.25 image, the stable image with the fewest advisories. The report lists no fixed version. No newer settled Ollama image is available yet. Level 3 only. Reviewed under the maintainer's standing ruling of 2026-09-28. Recheck the next stable Ollama image.",
+    "target": "ollama/ollama:0.40.26@sha256:e9bc8a42cd42adeb2b53c7d8d0da89044b8f70e4a77980a6cf8093d0f61a96d0",
+    "rationale": "December 2026 advisory review. libgfortran5 14.2.0-4ubuntu2~24.04.2 is inside the vendor's own Ollama 0.40.26 image, the newest stable release on 2026-12-29. The report lists no fixed version. Level 3 only. Reviewed under the maintainer's standing ruling of 2026-09-28. Recheck the next stable Ollama image.",
     "expires": "2027-02-03"
   },
   {
@@ -337,8 +292,8 @@
     "package": "libgfortran5",
     "version": "14.2.0-4ubuntu2~24.04.2",
     "advisory": "CVE-2026-115455",
-    "target": "ollama/ollama:0.40.25@sha256:151985a4d3005beb98698707ed1b55f71b891cf339c8af3e8917e63e52694931",
-    "rationale": "December 2026 advisory review. libgfortran5 14.2.0-4ubuntu2~24.04.2 is inside the vendor's own Ollama 0.40.25 image, the stable image with the fewest advisories. The report lists no fixed version. No newer settled Ollama image is available yet. Level 3 only. Reviewed under the maintainer's standing ruling of 2026-09-28. Recheck the next stable Ollama image.",
+    "target": "ollama/ollama:0.40.26@sha256:e9bc8a42cd42adeb2b53c7d8d0da89044b8f70e4a77980a6cf8093d0f61a96d0",
+    "rationale": "December 2026 advisory review. libgfortran5 14.2.0-4ubuntu2~24.04.2 is inside the vendor's own Ollama 0.40.26 image, the newest stable release on 2026-12-29. The report lists no fixed version. Level 3 only. Reviewed under the maintainer's standing ruling of 2026-09-28. Recheck the next stable Ollama image.",
     "expires": "2027-02-03"
   },
   {
@@ -346,8 +301,8 @@
     "package": "libgfortran5",
     "version": "14.2.0-4ubuntu2~24.04.2",
     "advisory": "CVE-2026-115456",
-    "target": "ollama/ollama:0.40.25@sha256:151985a4d3005beb98698707ed1b55f71b891cf339c8af3e8917e63e52694931",
-    "rationale": "December 2026 advisory review. libgfortran5 14.2.0-4ubuntu2~24.04.2 is inside the vendor's own Ollama 0.40.25 image, the stable image with the fewest advisories. The report lists no fixed version. No newer settled Ollama image is available yet. Level 3 only. Reviewed under the maintainer's standing ruling of 2026-09-28. Recheck the next stable Ollama image.",
+    "target": "ollama/ollama:0.40.26@sha256:e9bc8a42cd42adeb2b53c7d8d0da89044b8f70e4a77980a6cf8093d0f61a96d0",
+    "rationale": "December 2026 advisory review. libgfortran5 14.2.0-4ubuntu2~24.04.2 is inside the vendor's own Ollama 0.40.26 image, the newest stable release on 2026-12-29. The report lists no fixed version. Level 3 only. Reviewed under the maintainer's standing ruling of 2026-09-28. Recheck the next stable Ollama image.",
     "expires": "2027-02-03"
   },
   {
@@ -355,8 +310,8 @@
     "package": "libgfortran5",
     "version": "14.2.0-4ubuntu2~24.04.2",
     "advisory": "CVE-2026-125709",
-    "target": "ollama/ollama:0.40.25@sha256:151985a4d3005beb98698707ed1b55f71b891cf339c8af3e8917e63e52694931",
-    "rationale": "December 2026 advisory review. libgfortran5 14.2.0-4ubuntu2~24.04.2 is inside the vendor's own Ollama 0.40.25 image, the stable image with the fewest advisories. The report lists no fixed version. No newer settled Ollama image is available yet. Level 3 only. Reviewed under the maintainer's standing ruling of 2026-09-28. Recheck the next stable Ollama image.",
+    "target": "ollama/ollama:0.40.26@sha256:e9bc8a42cd42adeb2b53c7d8d0da89044b8f70e4a77980a6cf8093d0f61a96d0",
+    "rationale": "December 2026 advisory review. libgfortran5 14.2.0-4ubuntu2~24.04.2 is inside the vendor's own Ollama 0.40.26 image, the newest stable release on 2026-12-29. The report lists no fixed version. Level 3 only. Reviewed under the maintainer's standing ruling of 2026-09-28. Recheck the next stable Ollama image.",
     "expires": "2027-02-03"
   },
   {
@@ -364,8 +319,8 @@
     "package": "libgnutls30t64",
     "version": "3.8.3-1.1ubuntu3.6",
     "advisory": "CVE-2026-127039",
-    "target": "ollama/ollama:0.40.25@sha256:151985a4d3005beb98698707ed1b55f71b891cf339c8af3e8917e63e52694931",
-    "rationale": "December 2026 advisory review. libgnutls30t64 3.8.3-1.1ubuntu3.6 is inside the vendor's own Ollama 0.40.25 image, the stable image with the fewest advisories. The report lists no fixed version. No newer settled Ollama image is available yet. Level 3 only. Reviewed under the maintainer's standing ruling of 2026-09-28. Recheck the next stable Ollama image.",
+    "target": "ollama/ollama:0.40.26@sha256:e9bc8a42cd42adeb2b53c7d8d0da89044b8f70e4a77980a6cf8093d0f61a96d0",
+    "rationale": "December 2026 advisory review. libgnutls30t64 3.8.3-1.1ubuntu3.6 is inside the vendor's own Ollama 0.40.26 image, the newest stable release on 2026-12-29. The report lists no fixed version. Level 3 only. Reviewed under the maintainer's standing ruling of 2026-09-28. Recheck the next stable Ollama image.",
     "expires": "2027-02-03"
   },
   {
@@ -373,8 +328,8 @@
     "package": "libgnutls30t64",
     "version": "3.8.3-1.1ubuntu3.6",
     "advisory": "CVE-2026-127040",
-    "target": "ollama/ollama:0.40.25@sha256:151985a4d3005beb98698707ed1b55f71b891cf339c8af3e8917e63e52694931",
-    "rationale": "December 2026 advisory review. libgnutls30t64 3.8.3-1.1ubuntu3.6 is inside the vendor's own Ollama 0.40.25 image, the stable image with the fewest advisories. The report lists no fixed version. No newer settled Ollama image is available yet. Level 3 only. Reviewed under the maintainer's standing ruling of 2026-09-28. Recheck the next stable Ollama image.",
+    "target": "ollama/ollama:0.40.26@sha256:e9bc8a42cd42adeb2b53c7d8d0da89044b8f70e4a77980a6cf8093d0f61a96d0",
+    "rationale": "December 2026 advisory review. libgnutls30t64 3.8.3-1.1ubuntu3.6 is inside the vendor's own Ollama 0.40.26 image, the newest stable release on 2026-12-29. The report lists no fixed version. Level 3 only. Reviewed under the maintainer's standing ruling of 2026-09-28. Recheck the next stable Ollama image.",
     "expires": "2027-02-03"
   },
   {
@@ -382,8 +337,8 @@
     "package": "libgnutls30t64",
     "version": "3.8.3-1.1ubuntu3.6",
     "advisory": "CVE-2026-67693",
-    "target": "ollama/ollama:0.40.25@sha256:151985a4d3005beb98698707ed1b55f71b891cf339c8af3e8917e63e52694931",
-    "rationale": "December 2026 advisory review. libgnutls30t64 3.8.3-1.1ubuntu3.6 is inside the vendor's own Ollama 0.40.25 image, the stable image with the fewest advisories. The report lists no fixed version. No newer settled Ollama image is available yet. Level 3 only. Reviewed under the maintainer's standing ruling of 2026-09-28. Recheck the next stable Ollama image.",
+    "target": "ollama/ollama:0.40.26@sha256:e9bc8a42cd42adeb2b53c7d8d0da89044b8f70e4a77980a6cf8093d0f61a96d0",
+    "rationale": "December 2026 advisory review. libgnutls30t64 3.8.3-1.1ubuntu3.6 is inside the vendor's own Ollama 0.40.26 image, the newest stable release on 2026-12-29. The report lists no fixed version. Level 3 only. Reviewed under the maintainer's standing ruling of 2026-09-28. Recheck the next stable Ollama image.",
     "expires": "2027-02-03"
   },
   {
@@ -391,8 +346,8 @@
     "package": "libgnutls30t64",
     "version": "3.8.3-1.1ubuntu3.6",
     "advisory": "CVE-2026-88647",
-    "target": "ollama/ollama:0.40.25@sha256:151985a4d3005beb98698707ed1b55f71b891cf339c8af3e8917e63e52694931",
-    "rationale": "December 2026 advisory review. libgnutls30t64 3.8.3-1.1ubuntu3.6 is inside the vendor's own Ollama 0.40.25 image, the stable image with the fewest advisories. The report lists no fixed version. No newer settled Ollama image is available yet. Level 3 only. Reviewed under the maintainer's standing ruling of 2026-09-28. Recheck the next stable Ollama image.",
+    "target": "ollama/ollama:0.40.26@sha256:e9bc8a42cd42adeb2b53c7d8d0da89044b8f70e4a77980a6cf8093d0f61a96d0",
+    "rationale": "December 2026 advisory review. libgnutls30t64 3.8.3-1.1ubuntu3.6 is inside the vendor's own Ollama 0.40.26 image, the newest stable release on 2026-12-29. The report lists no fixed version. Level 3 only. Reviewed under the maintainer's standing ruling of 2026-09-28. Recheck the next stable Ollama image.",
     "expires": "2027-02-03"
   },
   {
@@ -400,8 +355,8 @@
     "package": "libgnutls30t64",
     "version": "3.8.3-1.1ubuntu3.6",
     "advisory": "CVE-2026-88648",
-    "target": "ollama/ollama:0.40.25@sha256:151985a4d3005beb98698707ed1b55f71b891cf339c8af3e8917e63e52694931",
-    "rationale": "December 2026 advisory review. libgnutls30t64 3.8.3-1.1ubuntu3.6 is inside the vendor's own Ollama 0.40.25 image, the stable image with the fewest advisories. The report lists no fixed version. No newer settled Ollama image is available yet. Level 3 only. Reviewed under the maintainer's standing ruling of 2026-09-28. Recheck the next stable Ollama image.",
+    "target": "ollama/ollama:0.40.26@sha256:e9bc8a42cd42adeb2b53c7d8d0da89044b8f70e4a77980a6cf8093d0f61a96d0",
+    "rationale": "December 2026 advisory review. libgnutls30t64 3.8.3-1.1ubuntu3.6 is inside the vendor's own Ollama 0.40.26 image, the newest stable release on 2026-12-29. The report lists no fixed version. Level 3 only. Reviewed under the maintainer's standing ruling of 2026-09-28. Recheck the next stable Ollama image.",
     "expires": "2027-02-03"
   },
   {
@@ -409,8 +364,8 @@
     "package": "libgnutls30t64",
     "version": "3.8.3-1.1ubuntu3.6",
     "advisory": "CVE-2026-95184",
-    "target": "ollama/ollama:0.40.25@sha256:151985a4d3005beb98698707ed1b55f71b891cf339c8af3e8917e63e52694931",
-    "rationale": "December 2026 advisory review. libgnutls30t64 3.8.3-1.1ubuntu3.6 is inside the vendor's own Ollama 0.40.25 image, the stable image with the fewest advisories. The report lists no fixed version. No newer settled Ollama image is available yet. Level 3 only. Reviewed under the maintainer's standing ruling of 2026-09-28. Recheck the next stable Ollama image.",
+    "target": "ollama/ollama:0.40.26@sha256:e9bc8a42cd42adeb2b53c7d8d0da89044b8f70e4a77980a6cf8093d0f61a96d0",
+    "rationale": "December 2026 advisory review. libgnutls30t64 3.8.3-1.1ubuntu3.6 is inside the vendor's own Ollama 0.40.26 image, the newest stable release on 2026-12-29. The report lists no fixed version. Level 3 only. Reviewed under the maintainer's standing ruling of 2026-09-28. Recheck the next stable Ollama image.",
     "expires": "2027-02-03"
   },
   {
@@ -418,8 +373,8 @@
     "package": "libgnutls30t64",
     "version": "3.8.3-1.1ubuntu3.6",
     "advisory": "CVE-2026-95210",
-    "target": "ollama/ollama:0.40.25@sha256:151985a4d3005beb98698707ed1b55f71b891cf339c8af3e8917e63e52694931",
-    "rationale": "December 2026 advisory review. libgnutls30t64 3.8.3-1.1ubuntu3.6 is inside the vendor's own Ollama 0.40.25 image, the stable image with the fewest advisories. The report lists no fixed version. No newer settled Ollama image is available yet. Level 3 only. Reviewed under the maintainer's standing ruling of 2026-09-28. Recheck the next stable Ollama image.",
+    "target": "ollama/ollama:0.40.26@sha256:e9bc8a42cd42adeb2b53c7d8d0da89044b8f70e4a77980a6cf8093d0f61a96d0",
+    "rationale": "December 2026 advisory review. libgnutls30t64 3.8.3-1.1ubuntu3.6 is inside the vendor's own Ollama 0.40.26 image, the newest stable release on 2026-12-29. The report lists no fixed version. Level 3 only. Reviewed under the maintainer's standing ruling of 2026-09-28. Recheck the next stable Ollama image.",
     "expires": "2027-02-03"
   },
   {
@@ -427,8 +382,8 @@
     "package": "libicu74",
     "version": "74.2-1ubuntu3.3",
     "advisory": "CVE-2026-137326",
-    "target": "ollama/ollama:0.40.25@sha256:151985a4d3005beb98698707ed1b55f71b891cf339c8af3e8917e63e52694931",
-    "rationale": "December 2026 advisory review. libicu74 74.2-1ubuntu3.3 is inside the vendor's own Ollama 0.40.25 image, the stable image with the fewest advisories. The report lists no fixed version. No newer settled Ollama image is available yet. Level 3 only. Reviewed under the maintainer's standing ruling of 2026-09-28. Recheck the next stable Ollama image.",
+    "target": "ollama/ollama:0.40.26@sha256:e9bc8a42cd42adeb2b53c7d8d0da89044b8f70e4a77980a6cf8093d0f61a96d0",
+    "rationale": "December 2026 advisory review. libicu74 74.2-1ubuntu3.3 is inside the vendor's own Ollama 0.40.26 image, the newest stable release on 2026-12-29. The report lists no fixed version. Level 3 only. Reviewed under the maintainer's standing ruling of 2026-09-28. Recheck the next stable Ollama image.",
     "expires": "2027-02-03"
   },
   {
@@ -436,8 +391,8 @@
     "package": "libssl3t64",
     "version": "3.0.13-0ubuntu3.18",
     "advisory": "CVE-2026-120666",
-    "target": "ollama/ollama:0.40.25@sha256:151985a4d3005beb98698707ed1b55f71b891cf339c8af3e8917e63e52694931",
-    "rationale": "December 2026 advisory review. libssl3t64 3.0.13-0ubuntu3.18 is inside the vendor's own Ollama 0.40.25 image, the stable image with the fewest advisories. The report lists no fixed version. No newer settled Ollama image is available yet. Level 3 only. Reviewed under the maintainer's standing ruling of 2026-09-28. Recheck the next stable Ollama image.",
+    "target": "ollama/ollama:0.40.26@sha256:e9bc8a42cd42adeb2b53c7d8d0da89044b8f70e4a77980a6cf8093d0f61a96d0",
+    "rationale": "December 2026 advisory review. libssl3t64 3.0.13-0ubuntu3.18 is inside the vendor's own Ollama 0.40.26 image, the newest stable release on 2026-12-29. The report lists no fixed version. Level 3 only. Reviewed under the maintainer's standing ruling of 2026-09-28. Recheck the next stable Ollama image.",
     "expires": "2027-02-03"
   },
   {
@@ -445,8 +400,8 @@
     "package": "libssl3t64",
     "version": "3.0.13-0ubuntu3.18",
     "advisory": "CVE-2026-121481",
-    "target": "ollama/ollama:0.40.25@sha256:151985a4d3005beb98698707ed1b55f71b891cf339c8af3e8917e63e52694931",
-    "rationale": "December 2026 advisory review. libssl3t64 3.0.13-0ubuntu3.18 is inside the vendor's own Ollama 0.40.25 image, the stable image with the fewest advisories. The report lists no fixed version. No newer settled Ollama image is available yet. Level 3 only. Reviewed under the maintainer's standing ruling of 2026-09-28. Recheck the next stable Ollama image.",
+    "target": "ollama/ollama:0.40.26@sha256:e9bc8a42cd42adeb2b53c7d8d0da89044b8f70e4a77980a6cf8093d0f61a96d0",
+    "rationale": "December 2026 advisory review. libssl3t64 3.0.13-0ubuntu3.18 is inside the vendor's own Ollama 0.40.26 image, the newest stable release on 2026-12-29. The report lists no fixed version. Level 3 only. Reviewed under the maintainer's standing ruling of 2026-09-28. Recheck the next stable Ollama image.",
     "expires": "2027-02-03"
   },
   {
@@ -454,8 +409,8 @@
     "package": "libssl3t64",
     "version": "3.0.13-0ubuntu3.18",
     "advisory": "CVE-2026-95690",
-    "target": "ollama/ollama:0.40.25@sha256:151985a4d3005beb98698707ed1b55f71b891cf339c8af3e8917e63e52694931",
-    "rationale": "December 2026 advisory review. libssl3t64 3.0.13-0ubuntu3.18 is inside the vendor's own Ollama 0.40.25 image, the stable image with the fewest advisories. The report lists no fixed version. No newer settled Ollama image is available yet. Level 3 only. Reviewed under the maintainer's standing ruling of 2026-09-28. Recheck the next stable Ollama image.",
+    "target": "ollama/ollama:0.40.26@sha256:e9bc8a42cd42adeb2b53c7d8d0da89044b8f70e4a77980a6cf8093d0f61a96d0",
+    "rationale": "December 2026 advisory review. libssl3t64 3.0.13-0ubuntu3.18 is inside the vendor's own Ollama 0.40.26 image, the newest stable release on 2026-12-29. The report lists no fixed version. Level 3 only. Reviewed under the maintainer's standing ruling of 2026-09-28. Recheck the next stable Ollama image.",
     "expires": "2027-02-03"
   },
   {
@@ -463,8 +418,8 @@
     "package": "libstdc++6",
     "version": "14.2.0-4ubuntu2~24.04.2",
     "advisory": "CVE-2026-114690",
-    "target": "ollama/ollama:0.40.25@sha256:151985a4d3005beb98698707ed1b55f71b891cf339c8af3e8917e63e52694931",
-    "rationale": "December 2026 advisory review. libstdc++6 14.2.0-4ubuntu2~24.04.2 is inside the vendor's own Ollama 0.40.25 image, the stable image with the fewest advisories. The report lists no fixed version. No newer settled Ollama image is available yet. Level 3 only. Reviewed under the maintainer's standing ruling of 2026-09-28. Recheck the next stable Ollama image.",
+    "target": "ollama/ollama:0.40.26@sha256:e9bc8a42cd42adeb2b53c7d8d0da89044b8f70e4a77980a6cf8093d0f61a96d0",
+    "rationale": "December 2026 advisory review. libstdc++6 14.2.0-4ubuntu2~24.04.2 is inside the vendor's own Ollama 0.40.26 image, the newest stable release on 2026-12-29. The report lists no fixed version. Level 3 only. Reviewed under the maintainer's standing ruling of 2026-09-28. Recheck the next stable Ollama image.",
     "expires": "2027-02-03"
   },
   {
@@ -472,8 +427,8 @@
     "package": "libstdc++6",
     "version": "14.2.0-4ubuntu2~24.04.2",
     "advisory": "CVE-2026-114691",
-    "target": "ollama/ollama:0.40.25@sha256:151985a4d3005beb98698707ed1b55f71b891cf339c8af3e8917e63e52694931",
-    "rationale": "December 2026 advisory review. libstdc++6 14.2.0-4ubuntu2~24.04.2 is inside the vendor's own Ollama 0.40.25 image, the stable image with the fewest advisories. The report lists no fixed version. No newer settled Ollama image is available yet. Level 3 only. Reviewed under the maintainer's standing ruling of 2026-09-28. Recheck the next stable Ollama image.",
+    "target": "ollama/ollama:0.40.26@sha256:e9bc8a42cd42adeb2b53c7d8d0da89044b8f70e4a77980a6cf8093d0f61a96d0",
+    "rationale": "December 2026 advisory review. libstdc++6 14.2.0-4ubuntu2~24.04.2 is inside the vendor's own Ollama 0.40.26 image, the newest stable release on 2026-12-29. The report lists no fixed version. Level 3 only. Reviewed under the maintainer's standing ruling of 2026-09-28. Recheck the next stable Ollama image.",
     "expires": "2027-02-03"
   },
   {
@@ -481,8 +436,8 @@
     "package": "libstdc++6",
     "version": "14.2.0-4ubuntu2~24.04.2",
     "advisory": "CVE-2026-115455",
-    "target": "ollama/ollama:0.40.25@sha256:151985a4d3005beb98698707ed1b55f71b891cf339c8af3e8917e63e52694931",
-    "rationale": "December 2026 advisory review. libstdc++6 14.2.0-4ubuntu2~24.04.2 is inside the vendor's own Ollama 0.40.25 image, the stable image with the fewest advisories. The report lists no fixed version. No newer settled Ollama image is available yet. Level 3 only. Reviewed under the maintainer's standing ruling of 2026-09-28. Recheck the next stable Ollama image.",
+    "target": "ollama/ollama:0.40.26@sha256:e9bc8a42cd42adeb2b53c7d8d0da89044b8f70e4a77980a6cf8093d0f61a96d0",
+    "rationale": "December 2026 advisory review. libstdc++6 14.2.0-4ubuntu2~24.04.2 is inside the vendor's own Ollama 0.40.26 image, the newest stable release on 2026-12-29. The report lists no fixed version. Level 3 only. Reviewed under the maintainer's standing ruling of 2026-09-28. Recheck the next stable Ollama image.",
     "expires": "2027-02-03"
   },
   {
@@ -490,8 +445,8 @@
     "package": "libstdc++6",
     "version": "14.2.0-4ubuntu2~24.04.2",
     "advisory": "CVE-2026-115456",
-    "target": "ollama/ollama:0.40.25@sha256:151985a4d3005beb98698707ed1b55f71b891cf339c8af3e8917e63e52694931",
-    "rationale": "December 2026 advisory review. libstdc++6 14.2.0-4ubuntu2~24.04.2 is inside the vendor's own Ollama 0.40.25 image, the stable image with the fewest advisories. The report lists no fixed version. No newer settled Ollama image is available yet. Level 3 only. Reviewed under the maintainer's standing ruling of 2026-09-28. Recheck the next stable Ollama image.",
+    "target": "ollama/ollama:0.40.26@sha256:e9bc8a42cd42adeb2b53c7d8d0da89044b8f70e4a77980a6cf8093d0f61a96d0",
+    "rationale": "December 2026 advisory review. libstdc++6 14.2.0-4ubuntu2~24.04.2 is inside the vendor's own Ollama 0.40.26 image, the newest stable release on 2026-12-29. The report lists no fixed version. Level 3 only. Reviewed under the maintainer's standing ruling of 2026-09-28. Recheck the next stable Ollama image.",
     "expires": "2027-02-03"
   },
   {
@@ -499,8 +454,8 @@
     "package": "libstdc++6",
     "version": "14.2.0-4ubuntu2~24.04.2",
     "advisory": "CVE-2026-125709",
-    "target": "ollama/ollama:0.40.25@sha256:151985a4d3005beb98698707ed1b55f71b891cf339c8af3e8917e63e52694931",
-    "rationale": "December 2026 advisory review. libstdc++6 14.2.0-4ubuntu2~24.04.2 is inside the vendor's own Ollama 0.40.25 image, the stable image with the fewest advisories. The report lists no fixed version. No newer settled Ollama image is available yet. Level 3 only. Reviewed under the maintainer's standing ruling of 2026-09-28. Recheck the next stable Ollama image.",
+    "target": "ollama/ollama:0.40.26@sha256:e9bc8a42cd42adeb2b53c7d8d0da89044b8f70e4a77980a6cf8093d0f61a96d0",
+    "rationale": "December 2026 advisory review. libstdc++6 14.2.0-4ubuntu2~24.04.2 is inside the vendor's own Ollama 0.40.26 image, the newest stable release on 2026-12-29. The report lists no fixed version. Level 3 only. Reviewed under the maintainer's standing ruling of 2026-09-28. Recheck the next stable Ollama image.",
     "expires": "2027-02-03"
   },
   {
@@ -508,8 +463,8 @@
     "package": "libsystemd0",
     "version": "255.4-1ubuntu8.19",
     "advisory": "CVE-2026-40228",
-    "target": "ollama/ollama:0.40.25@sha256:151985a4d3005beb98698707ed1b55f71b891cf339c8af3e8917e63e52694931",
-    "rationale": "December 2026 advisory review. libsystemd0 255.4-1ubuntu8.19 is inside the vendor's own Ollama 0.40.25 image, the stable image with the fewest advisories. The report lists no fixed version. No newer settled Ollama image is available yet. Level 3 only. Reviewed under the maintainer's standing ruling of 2026-09-28. Recheck the next stable Ollama image.",
+    "target": "ollama/ollama:0.40.26@sha256:e9bc8a42cd42adeb2b53c7d8d0da89044b8f70e4a77980a6cf8093d0f61a96d0",
+    "rationale": "December 2026 advisory review. libsystemd0 255.4-1ubuntu8.19 is inside the vendor's own Ollama 0.40.26 image, the newest stable release on 2026-12-29. The report lists no fixed version. Level 3 only. Reviewed under the maintainer's standing ruling of 2026-09-28. Recheck the next stable Ollama image.",
     "expires": "2027-02-03"
   },
   {
@@ -517,8 +472,8 @@
     "package": "libudev1",
     "version": "255.4-1ubuntu8.19",
     "advisory": "CVE-2026-40228",
-    "target": "ollama/ollama:0.40.25@sha256:151985a4d3005beb98698707ed1b55f71b891cf339c8af3e8917e63e52694931",
-    "rationale": "December 2026 advisory review. libudev1 255.4-1ubuntu8.19 is inside the vendor's own Ollama 0.40.25 image, the stable image with the fewest advisories. The report lists no fixed version. No newer settled Ollama image is available yet. Level 3 only. Reviewed under the maintainer's standing ruling of 2026-09-28. Recheck the next stable Ollama image.",
+    "target": "ollama/ollama:0.40.26@sha256:e9bc8a42cd42adeb2b53c7d8d0da89044b8f70e4a77980a6cf8093d0f61a96d0",
+    "rationale": "December 2026 advisory review. libudev1 255.4-1ubuntu8.19 is inside the vendor's own Ollama 0.40.26 image, the newest stable release on 2026-12-29. The report lists no fixed version. Level 3 only. Reviewed under the maintainer's standing ruling of 2026-09-28. Recheck the next stable Ollama image.",
     "expires": "2027-02-03"
   },
   {
@@ -526,8 +481,8 @@
     "package": "libxml2",
     "version": "2.9.14+dfsg-1.3ubuntu3.10",
     "advisory": "CVE-2026-137067",
-    "target": "ollama/ollama:0.40.25@sha256:151985a4d3005beb98698707ed1b55f71b891cf339c8af3e8917e63e52694931",
-    "rationale": "December 2026 advisory review. libxml2 2.9.14+dfsg-1.3ubuntu3.10 is inside the vendor's own Ollama 0.40.25 image, the stable image with the fewest advisories. The report lists no fixed version. No newer settled Ollama image is available yet. Level 3 only. Reviewed under the maintainer's standing ruling of 2026-09-28. Recheck the next stable Ollama image.",
+    "target": "ollama/ollama:0.40.26@sha256:e9bc8a42cd42adeb2b53c7d8d0da89044b8f70e4a77980a6cf8093d0f61a96d0",
+    "rationale": "December 2026 advisory review. libxml2 2.9.14+dfsg-1.3ubuntu3.10 is inside the vendor's own Ollama 0.40.26 image, the newest stable release on 2026-12-29. The report lists no fixed version. Level 3 only. Reviewed under the maintainer's standing ruling of 2026-09-28. Recheck the next stable Ollama image.",
     "expires": "2027-02-03"
   },
   {
@@ -535,8 +490,8 @@
     "package": "libxml2",
     "version": "2.9.14+dfsg-1.3ubuntu3.10",
     "advisory": "CVE-2026-137068",
-    "target": "ollama/ollama:0.40.25@sha256:151985a4d3005beb98698707ed1b55f71b891cf339c8af3e8917e63e52694931",
-    "rationale": "December 2026 advisory review. libxml2 2.9.14+dfsg-1.3ubuntu3.10 is inside the vendor's own Ollama 0.40.25 image, the stable image with the fewest advisories. The report lists no fixed version. No newer settled Ollama image is available yet. Level 3 only. Reviewed under the maintainer's standing ruling of 2026-09-28. Recheck the next stable Ollama image.",
+    "target": "ollama/ollama:0.40.26@sha256:e9bc8a42cd42adeb2b53c7d8d0da89044b8f70e4a77980a6cf8093d0f61a96d0",
+    "rationale": "December 2026 advisory review. libxml2 2.9.14+dfsg-1.3ubuntu3.10 is inside the vendor's own Ollama 0.40.26 image, the newest stable release on 2026-12-29. The report lists no fixed version. Level 3 only. Reviewed under the maintainer's standing ruling of 2026-09-28. Recheck the next stable Ollama image.",
     "expires": "2027-02-03"
   },
   {
@@ -544,8 +499,8 @@
     "package": "libxml2",
     "version": "2.9.14+dfsg-1.3ubuntu3.10",
     "advisory": "CVE-2026-137069",
-    "target": "ollama/ollama:0.40.25@sha256:151985a4d3005beb98698707ed1b55f71b891cf339c8af3e8917e63e52694931",
-    "rationale": "December 2026 advisory review. libxml2 2.9.14+dfsg-1.3ubuntu3.10 is inside the vendor's own Ollama 0.40.25 image, the stable image with the fewest advisories. The report lists no fixed version. No newer settled Ollama image is available yet. Level 3 only. Reviewed under the maintainer's standing ruling of 2026-09-28. Recheck the next stable Ollama image.",
+    "target": "ollama/ollama:0.40.26@sha256:e9bc8a42cd42adeb2b53c7d8d0da89044b8f70e4a77980a6cf8093d0f61a96d0",
+    "rationale": "December 2026 advisory review. libxml2 2.9.14+dfsg-1.3ubuntu3.10 is inside the vendor's own Ollama 0.40.26 image, the newest stable release on 2026-12-29. The report lists no fixed version. Level 3 only. Reviewed under the maintainer's standing ruling of 2026-09-28. Recheck the next stable Ollama image.",
     "expires": "2027-02-03"
   },
   {
@@ -553,8 +508,8 @@
     "package": "libxml2",
     "version": "2.9.14+dfsg-1.3ubuntu3.10",
     "advisory": "CVE-2026-137072",
-    "target": "ollama/ollama:0.40.25@sha256:151985a4d3005beb98698707ed1b55f71b891cf339c8af3e8917e63e52694931",
-    "rationale": "December 2026 advisory review. libxml2 2.9.14+dfsg-1.3ubuntu3.10 is inside the vendor's own Ollama 0.40.25 image, the stable image with the fewest advisories. The report lists no fixed version. No newer settled Ollama image is available yet. Level 3 only. Reviewed under the maintainer's standing ruling of 2026-09-28. Recheck the next stable Ollama image.",
+    "target": "ollama/ollama:0.40.26@sha256:e9bc8a42cd42adeb2b53c7d8d0da89044b8f70e4a77980a6cf8093d0f61a96d0",
+    "rationale": "December 2026 advisory review. libxml2 2.9.14+dfsg-1.3ubuntu3.10 is inside the vendor's own Ollama 0.40.26 image, the newest stable release on 2026-12-29. The report lists no fixed version. Level 3 only. Reviewed under the maintainer's standing ruling of 2026-09-28. Recheck the next stable Ollama image.",
     "expires": "2027-02-03"
   },
   {
@@ -562,8 +517,8 @@
     "package": "libxml2",
     "version": "2.9.14+dfsg-1.3ubuntu3.10",
     "advisory": "CVE-2026-137073",
-    "target": "ollama/ollama:0.40.25@sha256:151985a4d3005beb98698707ed1b55f71b891cf339c8af3e8917e63e52694931",
-    "rationale": "December 2026 advisory review. libxml2 2.9.14+dfsg-1.3ubuntu3.10 is inside the vendor's own Ollama 0.40.25 image, the stable image with the fewest advisories. The report lists no fixed version. No newer settled Ollama image is available yet. Level 3 only. Reviewed under the maintainer's standing ruling of 2026-09-28. Recheck the next stable Ollama image.",
+    "target": "ollama/ollama:0.40.26@sha256:e9bc8a42cd42adeb2b53c7d8d0da89044b8f70e4a77980a6cf8093d0f61a96d0",
+    "rationale": "December 2026 advisory review. libxml2 2.9.14+dfsg-1.3ubuntu3.10 is inside the vendor's own Ollama 0.40.26 image, the newest stable release on 2026-12-29. The report lists no fixed version. Level 3 only. Reviewed under the maintainer's standing ruling of 2026-09-28. Recheck the next stable Ollama image.",
     "expires": "2027-02-03"
   },
   {
@@ -571,8 +526,8 @@
     "package": "libxml2",
     "version": "2.9.14+dfsg-1.3ubuntu3.10",
     "advisory": "CVE-2026-137074",
-    "target": "ollama/ollama:0.40.25@sha256:151985a4d3005beb98698707ed1b55f71b891cf339c8af3e8917e63e52694931",
-    "rationale": "December 2026 advisory review. libxml2 2.9.14+dfsg-1.3ubuntu3.10 is inside the vendor's own Ollama 0.40.25 image, the stable image with the fewest advisories. The report lists no fixed version. No newer settled Ollama image is available yet. Level 3 only. Reviewed under the maintainer's standing ruling of 2026-09-28. Recheck the next stable Ollama image.",
+    "target": "ollama/ollama:0.40.26@sha256:e9bc8a42cd42adeb2b53c7d8d0da89044b8f70e4a77980a6cf8093d0f61a96d0",
+    "rationale": "December 2026 advisory review. libxml2 2.9.14+dfsg-1.3ubuntu3.10 is inside the vendor's own Ollama 0.40.26 image, the newest stable release on 2026-12-29. The report lists no fixed version. Level 3 only. Reviewed under the maintainer's standing ruling of 2026-09-28. Recheck the next stable Ollama image.",
     "expires": "2027-02-03"
   },
   {
@@ -580,8 +535,8 @@
     "package": "libxml2",
     "version": "2.9.14+dfsg-1.3ubuntu3.10",
     "advisory": "CVE-2026-137075",
-    "target": "ollama/ollama:0.40.25@sha256:151985a4d3005beb98698707ed1b55f71b891cf339c8af3e8917e63e52694931",
-    "rationale": "December 2026 advisory review. libxml2 2.9.14+dfsg-1.3ubuntu3.10 is inside the vendor's own Ollama 0.40.25 image, the stable image with the fewest advisories. The report lists no fixed version. No newer settled Ollama image is available yet. Level 3 only. Reviewed under the maintainer's standing ruling of 2026-09-28. Recheck the next stable Ollama image.",
+    "target": "ollama/ollama:0.40.26@sha256:e9bc8a42cd42adeb2b53c7d8d0da89044b8f70e4a77980a6cf8093d0f61a96d0",
+    "rationale": "December 2026 advisory review. libxml2 2.9.14+dfsg-1.3ubuntu3.10 is inside the vendor's own Ollama 0.40.26 image, the newest stable release on 2026-12-29. The report lists no fixed version. Level 3 only. Reviewed under the maintainer's standing ruling of 2026-09-28. Recheck the next stable Ollama image.",
     "expires": "2027-02-03"
   },
   {
@@ -589,8 +544,8 @@
     "package": "libxml2",
     "version": "2.9.14+dfsg-1.3ubuntu3.10",
     "advisory": "CVE-2026-137082",
-    "target": "ollama/ollama:0.40.25@sha256:151985a4d3005beb98698707ed1b55f71b891cf339c8af3e8917e63e52694931",
-    "rationale": "December 2026 advisory review. libxml2 2.9.14+dfsg-1.3ubuntu3.10 is inside the vendor's own Ollama 0.40.25 image, the stable image with the fewest advisories. The report lists no fixed version. No newer settled Ollama image is available yet. Level 3 only. Reviewed under the maintainer's standing ruling of 2026-09-28. Recheck the next stable Ollama image.",
+    "target": "ollama/ollama:0.40.26@sha256:e9bc8a42cd42adeb2b53c7d8d0da89044b8f70e4a77980a6cf8093d0f61a96d0",
+    "rationale": "December 2026 advisory review. libxml2 2.9.14+dfsg-1.3ubuntu3.10 is inside the vendor's own Ollama 0.40.26 image, the newest stable release on 2026-12-29. The report lists no fixed version. Level 3 only. Reviewed under the maintainer's standing ruling of 2026-09-28. Recheck the next stable Ollama image.",
     "expires": "2027-02-03"
   },
   {
@@ -598,8 +553,8 @@
     "package": "login",
     "version": "1:4.13+dfsg1-4ubuntu3.2",
     "advisory": "CVE-2026-150246",
-    "target": "ollama/ollama:0.40.25@sha256:151985a4d3005beb98698707ed1b55f71b891cf339c8af3e8917e63e52694931",
-    "rationale": "December 2026 advisory review. login 1:4.13+dfsg1-4ubuntu3.2 is inside the vendor's own Ollama 0.40.25 image, the stable image with the fewest advisories. Reported package fix in 1:4.13+dfsg1-4ubuntu3.4. No newer settled Ollama image is available yet. Level 3 only. Reviewed under the maintainer's standing ruling of 2026-09-28. Recheck the next stable Ollama image.",
+    "target": "ollama/ollama:0.40.26@sha256:e9bc8a42cd42adeb2b53c7d8d0da89044b8f70e4a77980a6cf8093d0f61a96d0",
+    "rationale": "December 2026 advisory review. login 1:4.13+dfsg1-4ubuntu3.2 is inside the vendor's own Ollama 0.40.26 image, the newest stable release on 2026-12-29. Reported package fix in 1:4.13+dfsg1-4ubuntu3.4. Level 3 only. Reviewed under the maintainer's standing ruling of 2026-09-28. Recheck the next stable Ollama image.",
     "expires": "2027-02-03"
   },
   {
@@ -607,8 +562,8 @@
     "package": "login",
     "version": "1:4.13+dfsg1-4ubuntu3.2",
     "advisory": "CVE-2024-56433",
-    "target": "ollama/ollama:0.40.25@sha256:151985a4d3005beb98698707ed1b55f71b891cf339c8af3e8917e63e52694931",
-    "rationale": "December 2026 advisory review. login 1:4.13+dfsg1-4ubuntu3.2 is inside the vendor's own Ollama 0.40.25 image, the stable image with the fewest advisories. The report lists no fixed version. No newer settled Ollama image is available yet. Level 3 only. Reviewed under the maintainer's standing ruling of 2026-09-28. Recheck the next stable Ollama image.",
+    "target": "ollama/ollama:0.40.26@sha256:e9bc8a42cd42adeb2b53c7d8d0da89044b8f70e4a77980a6cf8093d0f61a96d0",
+    "rationale": "December 2026 advisory review. login 1:4.13+dfsg1-4ubuntu3.2 is inside the vendor's own Ollama 0.40.26 image, the newest stable release on 2026-12-29. The report lists no fixed version. Level 3 only. Reviewed under the maintainer's standing ruling of 2026-09-28. Recheck the next stable Ollama image.",
     "expires": "2027-02-03"
   },
   {
@@ -616,8 +571,8 @@
     "package": "openssl",
     "version": "3.0.13-0ubuntu3.18",
     "advisory": "CVE-2026-120666",
-    "target": "ollama/ollama:0.40.25@sha256:151985a4d3005beb98698707ed1b55f71b891cf339c8af3e8917e63e52694931",
-    "rationale": "December 2026 advisory review. openssl 3.0.13-0ubuntu3.18 is inside the vendor's own Ollama 0.40.25 image, the stable image with the fewest advisories. The report lists no fixed version. No newer settled Ollama image is available yet. Level 3 only. Reviewed under the maintainer's standing ruling of 2026-09-28. Recheck the next stable Ollama image.",
+    "target": "ollama/ollama:0.40.26@sha256:e9bc8a42cd42adeb2b53c7d8d0da89044b8f70e4a77980a6cf8093d0f61a96d0",
+    "rationale": "December 2026 advisory review. openssl 3.0.13-0ubuntu3.18 is inside the vendor's own Ollama 0.40.26 image, the newest stable release on 2026-12-29. The report lists no fixed version. Level 3 only. Reviewed under the maintainer's standing ruling of 2026-09-28. Recheck the next stable Ollama image.",
     "expires": "2027-02-03"
   },
   {
@@ -625,8 +580,8 @@
     "package": "openssl",
     "version": "3.0.13-0ubuntu3.18",
     "advisory": "CVE-2026-121481",
-    "target": "ollama/ollama:0.40.25@sha256:151985a4d3005beb98698707ed1b55f71b891cf339c8af3e8917e63e52694931",
-    "rationale": "December 2026 advisory review. openssl 3.0.13-0ubuntu3.18 is inside the vendor's own Ollama 0.40.25 image, the stable image with the fewest advisories. The report lists no fixed version. No newer settled Ollama image is available yet. Level 3 only. Reviewed under the maintainer's standing ruling of 2026-09-28. Recheck the next stable Ollama image.",
+    "target": "ollama/ollama:0.40.26@sha256:e9bc8a42cd42adeb2b53c7d8d0da89044b8f70e4a77980a6cf8093d0f61a96d0",
+    "rationale": "December 2026 advisory review. openssl 3.0.13-0ubuntu3.18 is inside the vendor's own Ollama 0.40.26 image, the newest stable release on 2026-12-29. The report lists no fixed version. Level 3 only. Reviewed under the maintainer's standing ruling of 2026-09-28. Recheck the next stable Ollama image.",
     "expires": "2027-02-03"
   },
   {
@@ -634,8 +589,8 @@
     "package": "openssl",
     "version": "3.0.13-0ubuntu3.18",
     "advisory": "CVE-2026-95690",
-    "target": "ollama/ollama:0.40.25@sha256:151985a4d3005beb98698707ed1b55f71b891cf339c8af3e8917e63e52694931",
-    "rationale": "December 2026 advisory review. openssl 3.0.13-0ubuntu3.18 is inside the vendor's own Ollama 0.40.25 image, the stable image with the fewest advisories. The report lists no fixed version. No newer settled Ollama image is available yet. Level 3 only. Reviewed under the maintainer's standing ruling of 2026-09-28. Recheck the next stable Ollama image.",
+    "target": "ollama/ollama:0.40.26@sha256:e9bc8a42cd42adeb2b53c7d8d0da89044b8f70e4a77980a6cf8093d0f61a96d0",
+    "rationale": "December 2026 advisory review. openssl 3.0.13-0ubuntu3.18 is inside the vendor's own Ollama 0.40.26 image, the newest stable release on 2026-12-29. The report lists no fixed version. Level 3 only. Reviewed under the maintainer's standing ruling of 2026-09-28. Recheck the next stable Ollama image.",
     "expires": "2027-02-03"
   },
   {
@@ -643,8 +598,8 @@
     "package": "passwd",
     "version": "1:4.13+dfsg1-4ubuntu3.2",
     "advisory": "CVE-2026-150246",
-    "target": "ollama/ollama:0.40.25@sha256:151985a4d3005beb98698707ed1b55f71b891cf339c8af3e8917e63e52694931",
-    "rationale": "December 2026 advisory review. passwd 1:4.13+dfsg1-4ubuntu3.2 is inside the vendor's own Ollama 0.40.25 image, the stable image with the fewest advisories. Reported package fix in 1:4.13+dfsg1-4ubuntu3.4. No newer settled Ollama image is available yet. Level 3 only. Reviewed under the maintainer's standing ruling of 2026-09-28. Recheck the next stable Ollama image.",
+    "target": "ollama/ollama:0.40.26@sha256:e9bc8a42cd42adeb2b53c7d8d0da89044b8f70e4a77980a6cf8093d0f61a96d0",
+    "rationale": "December 2026 advisory review. passwd 1:4.13+dfsg1-4ubuntu3.2 is inside the vendor's own Ollama 0.40.26 image, the newest stable release on 2026-12-29. Reported package fix in 1:4.13+dfsg1-4ubuntu3.4. Level 3 only. Reviewed under the maintainer's standing ruling of 2026-09-28. Recheck the next stable Ollama image.",
     "expires": "2027-02-03"
   },
   {
@@ -652,8 +607,8 @@
     "package": "passwd",
     "version": "1:4.13+dfsg1-4ubuntu3.2",
     "advisory": "CVE-2024-56433",
-    "target": "ollama/ollama:0.40.25@sha256:151985a4d3005beb98698707ed1b55f71b891cf339c8af3e8917e63e52694931",
-    "rationale": "December 2026 advisory review. passwd 1:4.13+dfsg1-4ubuntu3.2 is inside the vendor's own Ollama 0.40.25 image, the stable image with the fewest advisories. The report lists no fixed version. No newer settled Ollama image is available yet. Level 3 only. Reviewed under the maintainer's standing ruling of 2026-09-28. Recheck the next stable Ollama image.",
+    "target": "ollama/ollama:0.40.26@sha256:e9bc8a42cd42adeb2b53c7d8d0da89044b8f70e4a77980a6cf8093d0f61a96d0",
+    "rationale": "December 2026 advisory review. passwd 1:4.13+dfsg1-4ubuntu3.2 is inside the vendor's own Ollama 0.40.26 image, the newest stable release on 2026-12-29. The report lists no fixed version. Level 3 only. Reviewed under the maintainer's standing ruling of 2026-09-28. Recheck the next stable Ollama image.",
     "expires": "2027-02-03"
   },
   {
@@ -661,8 +616,8 @@
     "package": "perl-base",
     "version": "5.38.2-3.2ubuntu0.7",
     "advisory": "CVE-2026-139841",
-    "target": "ollama/ollama:0.40.25@sha256:151985a4d3005beb98698707ed1b55f71b891cf339c8af3e8917e63e52694931",
-    "rationale": "December 2026 advisory review. perl-base 5.38.2-3.2ubuntu0.7 is inside the vendor's own Ollama 0.40.25 image, the stable image with the fewest advisories. Reported package fix in 5.38.2-3.2ubuntu0.9. No newer settled Ollama image is available yet. Level 3 only. Reviewed under the maintainer's standing ruling of 2026-09-28. Recheck the next stable Ollama image.",
+    "target": "ollama/ollama:0.40.26@sha256:e9bc8a42cd42adeb2b53c7d8d0da89044b8f70e4a77980a6cf8093d0f61a96d0",
+    "rationale": "December 2026 advisory review. perl-base 5.38.2-3.2ubuntu0.7 is inside the vendor's own Ollama 0.40.26 image, the newest stable release on 2026-12-29. Reported package fix in 5.38.2-3.2ubuntu0.9. Level 3 only. Reviewed under the maintainer's standing ruling of 2026-09-28. Recheck the next stable Ollama image.",
     "expires": "2027-02-03"
   },
   {
@@ -670,8 +625,8 @@
     "package": "perl-base",
     "version": "5.38.2-3.2ubuntu0.7",
     "advisory": "CVE-2026-139842",
-    "target": "ollama/ollama:0.40.25@sha256:151985a4d3005beb98698707ed1b55f71b891cf339c8af3e8917e63e52694931",
-    "rationale": "December 2026 advisory review. perl-base 5.38.2-3.2ubuntu0.7 is inside the vendor's own Ollama 0.40.25 image, the stable image with the fewest advisories. Reported package fix in 5.38.2-3.2ubuntu0.9. No newer settled Ollama image is available yet. Level 3 only. Reviewed under the maintainer's standing ruling of 2026-09-28. Recheck the next stable Ollama image.",
+    "target": "ollama/ollama:0.40.26@sha256:e9bc8a42cd42adeb2b53c7d8d0da89044b8f70e4a77980a6cf8093d0f61a96d0",
+    "rationale": "December 2026 advisory review. perl-base 5.38.2-3.2ubuntu0.7 is inside the vendor's own Ollama 0.40.26 image, the newest stable release on 2026-12-29. Reported package fix in 5.38.2-3.2ubuntu0.9. Level 3 only. Reviewed under the maintainer's standing ruling of 2026-09-28. Recheck the next stable Ollama image.",
     "expires": "2027-02-03"
   },
   {
@@ -679,8 +634,8 @@
     "package": "perl-base",
     "version": "5.38.2-3.2ubuntu0.7",
     "advisory": "CVE-2026-139843",
-    "target": "ollama/ollama:0.40.25@sha256:151985a4d3005beb98698707ed1b55f71b891cf339c8af3e8917e63e52694931",
-    "rationale": "December 2026 advisory review. perl-base 5.38.2-3.2ubuntu0.7 is inside the vendor's own Ollama 0.40.25 image, the stable image with the fewest advisories. Reported package fix in 5.38.2-3.2ubuntu0.9. No newer settled Ollama image is available yet. Level 3 only. Reviewed under the maintainer's standing ruling of 2026-09-28. Recheck the next stable Ollama image.",
+    "target": "ollama/ollama:0.40.26@sha256:e9bc8a42cd42adeb2b53c7d8d0da89044b8f70e4a77980a6cf8093d0f61a96d0",
+    "rationale": "December 2026 advisory review. perl-base 5.38.2-3.2ubuntu0.7 is inside the vendor's own Ollama 0.40.26 image, the newest stable release on 2026-12-29. Reported package fix in 5.38.2-3.2ubuntu0.9. Level 3 only. Reviewed under the maintainer's standing ruling of 2026-09-28. Recheck the next stable Ollama image.",
     "expires": "2027-02-03"
   },
   {
@@ -688,8 +643,8 @@
     "package": "perl-base",
     "version": "5.38.2-3.2ubuntu0.7",
     "advisory": "CVE-2026-139845",
-    "target": "ollama/ollama:0.40.25@sha256:151985a4d3005beb98698707ed1b55f71b891cf339c8af3e8917e63e52694931",
-    "rationale": "December 2026 advisory review. perl-base 5.38.2-3.2ubuntu0.7 is inside the vendor's own Ollama 0.40.25 image, the stable image with the fewest advisories. Reported package fix in 5.38.2-3.2ubuntu0.9. No newer settled Ollama image is available yet. Level 3 only. Reviewed under the maintainer's standing ruling of 2026-09-28. Recheck the next stable Ollama image.",
+    "target": "ollama/ollama:0.40.26@sha256:e9bc8a42cd42adeb2b53c7d8d0da89044b8f70e4a77980a6cf8093d0f61a96d0",
+    "rationale": "December 2026 advisory review. perl-base 5.38.2-3.2ubuntu0.7 is inside the vendor's own Ollama 0.40.26 image, the newest stable release on 2026-12-29. Reported package fix in 5.38.2-3.2ubuntu0.9. Level 3 only. Reviewed under the maintainer's standing ruling of 2026-09-28. Recheck the next stable Ollama image.",
     "expires": "2027-02-03"
   },
   {
@@ -697,8 +652,8 @@
     "package": "perl-base",
     "version": "5.38.2-3.2ubuntu0.7",
     "advisory": "CVE-2026-148636",
-    "target": "ollama/ollama:0.40.25@sha256:151985a4d3005beb98698707ed1b55f71b891cf339c8af3e8917e63e52694931",
-    "rationale": "December 2026 advisory review. perl-base 5.38.2-3.2ubuntu0.7 is inside the vendor's own Ollama 0.40.25 image, the stable image with the fewest advisories. Reported package fix in 5.38.2-3.2ubuntu0.8. No newer settled Ollama image is available yet. Level 3 only. Reviewed under the maintainer's standing ruling of 2026-09-28. Recheck the next stable Ollama image.",
+    "target": "ollama/ollama:0.40.26@sha256:e9bc8a42cd42adeb2b53c7d8d0da89044b8f70e4a77980a6cf8093d0f61a96d0",
+    "rationale": "December 2026 advisory review. perl-base 5.38.2-3.2ubuntu0.7 is inside the vendor's own Ollama 0.40.26 image, the newest stable release on 2026-12-29. Reported package fix in 5.38.2-3.2ubuntu0.8. Level 3 only. Reviewed under the maintainer's standing ruling of 2026-09-28. Recheck the next stable Ollama image.",
     "expires": "2027-02-03"
   },
   {
@@ -706,8 +661,8 @@
     "package": "perl-base",
     "version": "5.38.2-3.2ubuntu0.7",
     "advisory": "CVE-2026-151128",
-    "target": "ollama/ollama:0.40.25@sha256:151985a4d3005beb98698707ed1b55f71b891cf339c8af3e8917e63e52694931",
-    "rationale": "December 2026 advisory review. perl-base 5.38.2-3.2ubuntu0.7 is inside the vendor's own Ollama 0.40.25 image, the stable image with the fewest advisories. Reported package fix in 5.38.2-3.2ubuntu0.9. No newer settled Ollama image is available yet. Level 3 only. Reviewed under the maintainer's standing ruling of 2026-09-28. Recheck the next stable Ollama image.",
+    "target": "ollama/ollama:0.40.26@sha256:e9bc8a42cd42adeb2b53c7d8d0da89044b8f70e4a77980a6cf8093d0f61a96d0",
+    "rationale": "December 2026 advisory review. perl-base 5.38.2-3.2ubuntu0.7 is inside the vendor's own Ollama 0.40.26 image, the newest stable release on 2026-12-29. Reported package fix in 5.38.2-3.2ubuntu0.9. Level 3 only. Reviewed under the maintainer's standing ruling of 2026-09-28. Recheck the next stable Ollama image.",
     "expires": "2027-02-03"
   },
   {
@@ -715,8 +670,8 @@
     "package": "perl-base",
     "version": "5.38.2-3.2ubuntu0.7",
     "advisory": "CVE-2026-151129",
-    "target": "ollama/ollama:0.40.25@sha256:151985a4d3005beb98698707ed1b55f71b891cf339c8af3e8917e63e52694931",
-    "rationale": "December 2026 advisory review. perl-base 5.38.2-3.2ubuntu0.7 is inside the vendor's own Ollama 0.40.25 image, the stable image with the fewest advisories. Reported package fix in 5.38.2-3.2ubuntu0.9. No newer settled Ollama image is available yet. Level 3 only. Reviewed under the maintainer's standing ruling of 2026-09-28. Recheck the next stable Ollama image.",
+    "target": "ollama/ollama:0.40.26@sha256:e9bc8a42cd42adeb2b53c7d8d0da89044b8f70e4a77980a6cf8093d0f61a96d0",
+    "rationale": "December 2026 advisory review. perl-base 5.38.2-3.2ubuntu0.7 is inside the vendor's own Ollama 0.40.26 image, the newest stable release on 2026-12-29. Reported package fix in 5.38.2-3.2ubuntu0.9. Level 3 only. Reviewed under the maintainer's standing ruling of 2026-09-28. Recheck the next stable Ollama image.",
     "expires": "2027-02-03"
   },
   {
@@ -724,8 +679,8 @@
     "package": "perl-base",
     "version": "5.38.2-3.2ubuntu0.7",
     "advisory": "CVE-2026-40558",
-    "target": "ollama/ollama:0.40.25@sha256:151985a4d3005beb98698707ed1b55f71b891cf339c8af3e8917e63e52694931",
-    "rationale": "December 2026 advisory review. perl-base 5.38.2-3.2ubuntu0.7 is inside the vendor's own Ollama 0.40.25 image, the stable image with the fewest advisories. Reported package fix in 5.38.2-3.2ubuntu0.8~surge1. No newer settled Ollama image is available yet. Level 3 only. Reviewed under the maintainer's standing ruling of 2026-09-28. Recheck the next stable Ollama image.",
+    "target": "ollama/ollama:0.40.26@sha256:e9bc8a42cd42adeb2b53c7d8d0da89044b8f70e4a77980a6cf8093d0f61a96d0",
+    "rationale": "December 2026 advisory review. perl-base 5.38.2-3.2ubuntu0.7 is inside the vendor's own Ollama 0.40.26 image, the newest stable release on 2026-12-29. Reported package fix in 5.38.2-3.2ubuntu0.8~surge1. Level 3 only. Reviewed under the maintainer's standing ruling of 2026-09-28. Recheck the next stable Ollama image.",
     "expires": "2027-02-03"
   }
 ]
