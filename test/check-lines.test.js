@@ -8,7 +8,7 @@ import { spawnSync } from 'node:child_process';
 function fixture(t) {
   const root = mkdtempSync(join(tmpdir(), 'line-cap-'));
   t.after(() => rmSync(root, { recursive: true, force: true }));
-  for (const folder of ['bin', 'src', 'templates', 'scripts']) mkdirSync(join(root, folder));
+  for (const folder of ['bin', 'src', 'templates', 'scripts', 'fuzz']) mkdirSync(join(root, folder));
   copyFileSync(new URL('../scripts/check-lines.js', import.meta.url), join(root, 'scripts', 'check-lines.mjs'));
   return root;
 }
@@ -28,16 +28,16 @@ test('line cap accepts 160 characters, CRLF and non-JavaScript files', t => {
 
 test('line cap reports every violation in nested JS and MJS across all source roots', t => {
   const root = fixture(t);
-  for (const folder of ['bin', 'src', 'templates', 'scripts']) {
+  for (const folder of ['bin', 'src', 'templates', 'scripts', 'fuzz']) {
     mkdirSync(join(root, folder, 'nested'));
     writeFileSync(join(root, folder, 'nested', 'long.mjs'), 'a'.repeat(160) + '\n' + 'a'.repeat(161));
   }
   writeFileSync(join(root, 'src', 'unicode.js'), '😀'.repeat(81));
   const result = run(root);
   assert.equal(result.status, 1);
-  for (const folder of ['bin', 'src', 'templates', 'scripts']) {
+  for (const folder of ['bin', 'src', 'templates', 'scripts', 'fuzz']) {
     assert.ok(result.stderr.includes(join(folder, 'nested', 'long.mjs') + ':2: 161 characters'));
   }
   assert.match(result.stderr, /unicode.js:1: 162 characters/);
-  assert.match(result.stdout, /5 over-limit lines/);
+  assert.match(result.stdout, /6 over-limit lines/);
 });
