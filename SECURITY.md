@@ -8,6 +8,16 @@ Existing documents stay by default. `--force` explicitly replaces them; `--updat
 
 Completed reviews and current guarantees: [security review history](docs/security-review-history.md), [guarantees](docs/guarantees.md) and [changelog](CHANGELOG.md).
 
+## Verify a release
+
+`npm audit signatures` checks an installed copy. For a download from GitHub, releases after 1.4.1 attach the npm tarball and its signed provenance. With both files in one folder:
+
+```sh
+gh attestation verify model-orchestrator-X.Y.Z.tgz --bundle model-orchestrator-X.Y.Z.tgz.intoto.jsonl --digest-alg sha512 --repo aunysillyme/model-orchestrator --signer-workflow aunysillyme/model-orchestrator/.github/workflows/release.yml --source-ref refs/tags/vX.Y.Z
+```
+
+A pass means this repository's release workflow published that exact file from that tag.
+
 ## Reporting a vulnerability
 
 Use [GitHub's private vulnerability reporting](https://github.com/aunysillyme/model-orchestrator/security/advisories/new) on this repository (Security tab, "Report a vulnerability"). That opens a private advisory only the maintainer can read. Please do not open a public issue for anything that could let the installer write outside the named folders, run code it should not, expose a key, or let `cli-run` exit 0 for a lane that produced nothing.
