@@ -23,6 +23,6 @@ function check(folder) {
   }
 }
 
-for (const folder of ['bin', 'src', 'templates', 'scripts']) check(join(root, folder));
+for (const folder of ['bin', 'src', 'templates', 'scripts', 'fuzz']) check(join(root, folder));
 console.log(`Line check: ${checked} files, ${failures} over-limit lines (maximum ${limit}).`);
 if (failures) process.exitCode = 1;

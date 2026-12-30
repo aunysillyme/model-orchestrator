@@ -13,7 +13,8 @@ Thanks for looking. Two kinds of contribution land well here: a **failure you hi
 npm ci                   # install exact development tools from package-lock.json
 npm run lint             # Biome recommended rules, including rendered hook templates
 npm run typecheck        # non-strict checkJs over src/ and bin/, without emitting files
-npm run check:lines      # maximum 160 characters in bin/, src/, templates/, scripts/ JS/MJS
+npm run check:lines      # maximum 160 characters in bin/, src/, templates/, scripts/, fuzz/ JS/MJS
+npm run fuzz             # fast-check property tests; needs Node 22.12+; FUZZ_RUNS=20000 searches longer
 npm test                 # node --test: the suite prints the current number, fixture and stub tests, no live vendor call
 npm run dry-run          # plan a level 2 install and write nothing
 node bin/cli.js --help
@@ -21,7 +22,7 @@ node bin/cli.js --help
 
 CI runs the same on Ubuntu, macOS and Windows across Node 18, 20, 22 and 24, then packs the tarball and installs it into a clean consumer project. Check the CI matrix for platform behavior beyond your local machine.
 
-The separate Node 22 lint job runs `npm ci` and all three static checks. Runtime stays dependency-free. Biome and TypeScript are exact-pinned development tools; keep `package-lock.json` in version control. The formatter is disabled. Wrap source lines by hand and preserve rendered string bytes. After template edits, run `npm run gen:agensi` and `npm run gen:plugin`.
+The separate Node 22 lint job runs `npm ci` and all three static checks. Runtime stays dependency-free. Biome, TypeScript and fast-check are exact-pinned development tools; keep `package-lock.json` in version control. The formatter is disabled. Wrap source lines by hand and preserve rendered string bytes. After template edits, run `npm run gen:agensi` and `npm run gen:plugin`.
 
 `src/node-compat.d.ts` supplies a minimal offline Node boundary without another dependency. Its Node APIs are permissive, so this first non-strict check verifies project code and internal callers, rather than full Node API contracts. The declaration is excluded from the published package. No JavaScript file disables type checking.
 

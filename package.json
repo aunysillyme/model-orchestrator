@@ -31,6 +31,7 @@
   "scripts": {
     "start": "node bin/cli.js",
     "test": "node --test",
+    "fuzz": "node --test fuzz/properties.js",
     "prepublishOnly": "npm test",
     "dry-run": "node bin/cli.js --yes --level 2 --ais claude-code,codex,grok --dir ./tmp-dry-run --dry",
     "gen:catalog": "node scripts/gen-catalog.js",
@@ -40,7 +41,7 @@
     "proof:demo": "node proof/scripts/record-gate.js",
     "gen:agensi": "node scripts/gen-agensi.js",
     "pack:agensi": "node scripts/pack-agensi.js",
-    "lint": "biome lint bin src templates scripts test && node scripts/lint-templates.js",
+    "lint": "biome lint bin src templates scripts test fuzz && node scripts/lint-templates.js",
     "typecheck": "tsc -p jsconfig.json && tsc --allowJs --checkJs --noEmit --skipLibCheck --module NodeNext --target ES2022 src/node-compat.d.ts scripts/check-set.mjs",
     "check:lines": "node scripts/check-lines.js"
   },
@@ -123,6 +124,7 @@
   "funding": "https://github.com/sponsors/aunysillyme",
   "devDependencies": {
     "@biomejs/biome": "2.6.10",
+    "fast-check": "5.0.1",
     "typescript": "7.0.2"
   }
 }
