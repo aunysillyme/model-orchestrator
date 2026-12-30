@@ -7,7 +7,7 @@ import { posix } from 'node:path';
 import { test } from 'node:test';
 import * as fc from 'fast-check';
 import {
-  LANES, badRouteValue, briefVerifyCommands, parseFallbacks, redact, safeJudge, selectFallback, unfence, validOpenCodeModel
+  LANES, badRouteValue, briefVerifyCommands, judgeCodex, parseFallbacks, redact, safeJudge, selectFallback, unfence, validOpenCodeModel
 } from '../bin/cli-run.mjs';
 import { validateActivationOwnership } from '../src/activation-ownership.js';
 import { formatClassRoute, parseClasses, resolveCapabilityClass, takeClassFlags } from '../src/classes.js';
@@ -64,7 +64,8 @@ const output = fc.oneof(
 
 test('no vendor output crashes a judge, and a pass always carries an answer', async () => {
   await check(lane, fc.integer({ min: 0, max: 255 }), output, text, (name, rc, out, err) => {
-    const verdict = safeJudge(name, rc, out, err);
+    // Codex answers in a file, so its judge gets arbitrary text for the contents.
+    const verdict = name === 'codex' ? judgeCodex(rc, out, err, err) : safeJudge(name, rc, out, err);
     assert.notEqual(verdict.reason, 'judge_raised', verdict.detail);
     // Success and an answer must arrive together: neither may appear without the other.
     assert.equal(verdict.reason === 'ok', typeof verdict.text === 'string' && verdict.text.trim() !== '');
@@ -152,6 +153,16 @@ test('verify commands come only from the verify section, one line each', async (
       assert.ok(command.trim() && !command.includes('\n'));
       assert.doesNotMatch(command, /^(```|~~~)/);
     }
+  });
+});
+
+test('commands before the heading, after the next heading or in a fence are never returned', async () => {
+  const lines = (label) => fc.array(fc.nat({ max: 99 }).map((n) => `${label} ${n}`), { maxLength: 5 });
+  const heading = pick('## Verify commands', '**Verify commands.**');
+  const end = pick('# End', '## Next', '**Next.**');
+  await check(lines('before'), heading, lines('run'), lines('fenced'), lines('run'), end, lines('after'), (before, start, a, fenced, b, stop, after) => {
+    const brief = [...before, start, ...a, '```', ...fenced, '```', ...b, stop, ...after].join('\n');
+    assert.deepEqual(briefVerifyCommands(brief), [...a, ...b]);
   });
 });
 
