@@ -10,6 +10,7 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ### Added
 
+- GitHub releases carry the npm tarball and its signed provenance. [SECURITY.md](SECURITY.md) shows how to verify a download.
 - Property tests with fast-check for the runner, routing, model lists and activation records. They run in CI and with `npm run fuzz`.
 - Level 2 now assigns a job to the helper in all 42 ordered CLI pairs. The 16 previously idle helpers get a limited task on public material.
 - Preview a Level 2 setup with `--dry-run --json`, set approved model choices with `--pins` and check the result with `--verify`. Supply a worker report separately to compare the observed handoff with the plan.

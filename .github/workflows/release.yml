@@ -5,7 +5,9 @@
 # The publish job runs in the GitHub environment `release`, which deploys from v* tags only.
 # Its approval step was removed on 2026-10-05; a pushed tag publishes once the tests pass.
 # What it proves: the tag, package.json and the tests agree before anything is published.
-# What it does NOT do: create the GitHub release page (RELEASING.md step 5) or bump versions.
+# After npm accepts the package, the last job creates the GitHub release with the same tarball and its
+# signed provenance attached, so a download can be checked without npm.
+# What it does NOT do: bump versions or write the changelog.
 name: release
 
 on:
@@ -52,7 +54,8 @@ jobs:
           name: release-package
           path: ${{ runner.temp }}/release/*.tgz
           if-no-files-found: error
-          retention-days: 1
+          # Long enough to rerun a failed github-release job; npm refuses the same version twice.
+          retention-days: 30
 
   publish:
     needs: verify
@@ -80,3 +83,57 @@ jobs:
           set -- ./release/*.tgz
           test "$#" -eq 1 && test -f "$1"
           npm publish "$1" --provenance --access public
+
+  # Separate from publish so the job that can write to the repository cannot also sign or publish.
+  # npm serves the provenance shortly after a publish; it is verified here before it is attached.
+  # Rerunning is safe: an existing release only gets its files replaced.
+  github-release:
+    needs: publish
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: release-package
+          path: release
+      - name: Fetch and verify the provenance npm holds for this tarball
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+          REPO: ${{ github.repository }}
+        run: |
+          set -eu
+          tarball="release/model-orchestrator-${TAG#v}.tgz"
+          bundle="$tarball.intoto.jsonl"
+          url="https://registry.npmjs.org/-/npm/v1/attestations/model-orchestrator@${TAG#v}"
+          test -f "$tarball"
+          attempt=1
+          until curl -fsS --max-time 20 "$url" -o attestations.json &&
+            jq -ce '[.attestations[] | select(.predicateType == "https://slsa.dev/provenance/v1")][0].bundle // empty' \
+              attestations.json > "$bundle"; do
+            test "$attempt" -lt 30 || { echo "npm has no provenance for $TAG yet; rerun this job"; exit 1; }
+            attempt=$((attempt + 1))
+            sleep 10
+          done
+          gh attestation verify "$tarball" --bundle "$bundle" --digest-alg sha512 --repo "$REPO" \
+            --signer-workflow "$REPO/.github/workflows/release.yml" --source-ref "refs/tags/$TAG"
+      - name: Create the release, or attach the files to an existing one
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          set -eu
+          tar -xOf release/*.tgz package/CHANGELOG.md | awk -v head="## [${TAG#v}]" '
+            index($0, "## [") == 1 { on = index($0, head) == 1; next }
+            /^\[[^]]+\]: / { on = 0 }
+            on' > notes.md
+          grep -q '[^[:space:]]' notes.md || { echo "CHANGELOG.md has no section for $TAG"; exit 1; }
+          if gh release view "$TAG" > /dev/null 2>&1; then
+            gh release upload "$TAG" release/*.tgz release/*.intoto.jsonl --clobber
+            # An interrupted create leaves a draft behind.
+            gh release edit "$TAG" --draft=false
+          else
+            gh release create "$TAG" release/*.tgz release/*.intoto.jsonl --verify-tag --title "${TAG#v}" --notes-file notes.md
+          fi

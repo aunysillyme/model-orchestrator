@@ -5,12 +5,17 @@ name: Notify aunysillyme.dev
     types: [published]
   push:
     tags: ['v*', '*-v*']
+  # A release created by the release workflow raises no release event, so follow that workflow instead.
+  workflow_run:
+    workflows: [release]
+    types: [completed]
   workflow_dispatch:
 
 permissions: {}
 
 jobs:
   notify:
+    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
     runs-on: ubuntu-latest
     steps:
       - name: Trigger the dev site build

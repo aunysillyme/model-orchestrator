@@ -83,3 +83,18 @@ test('release uses a reviewed exact npm version with Node 24 trusted publishing'
   assert.ok(workflow.indexOf('id-token: write') > workflow.indexOf('  publish:'));
   assert.ok(workflow.indexOf('tag and package.json') < workflow.indexOf('npm pack --silent'));
 });
+
+test('release files are attached by a job that can neither sign nor publish, after verification', () => {
+  const workflow = readFileSync(new URL('../.github/workflows/release.yml', import.meta.url), 'utf8');
+  const start = workflow.indexOf('  github-release:');
+  assert.ok(start > workflow.indexOf('  publish:'));
+  const job = workflow.slice(start);
+  assert.equal((workflow.match(/contents:\s*write/g) || []).length, 1);
+  assert.match(job, /contents:\s*write/);
+  assert.match(job, /needs: publish/);
+  assert.doesNotMatch(job, /id-token|npm publish|environment:/);
+  assert.match(job, /gh attestation verify "\$tarball" --bundle "\$bundle"/);
+  assert.ok(job.indexOf('gh attestation verify') < job.indexOf('gh release create'));
+  assert.match(job, /\.intoto\.jsonl/);
+  assert.ok(job.indexOf('--draft=false') > job.indexOf('gh release upload'));
+});
